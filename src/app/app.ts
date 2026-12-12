@@ -97,9 +97,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private lastMouseUpdate = 0;
   private lastSpiderfyActive = false;
   private hoveredRegionId: string | number | null = null;
+  private initDataPromise: Promise<void> | null = null;
 
   readonly mapLoaded = signal<boolean>(false);
   readonly loadingData = signal<boolean>(true);
+  readonly initialSplashVisible = signal<boolean>(true);
+  readonly initialSplashFading = signal<boolean>(false);
   readonly sidebarIconUrls = signal<Record<string, string>>({});
   readonly loading3D = signal<boolean>(false);
   readonly error3D = signal<string | null>(null);
@@ -107,14 +110,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   // Sidebars & Popovers
   readonly leftSidebarOpen = signal<boolean>(true);
   readonly activeLeftTab = signal<
-    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings'
+    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about'
   >('all');
   readonly rightSidebarOpen = signal<boolean>(false);
   readonly rightTab = signal<'progress' | 'markers' | 'presets' | 'tools'>('progress');
   readonly layersMenuOpen = signal<boolean>(false);
 
   readonly leftNavTabs: {
-    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings';
+    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about';
     label: string;
   }[] = [
     { id: 'all', label: 'All Categories' },
@@ -125,6 +128,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     { id: 'style', label: 'Shops & Style' },
     { id: 'food', label: 'Food & Drink' },
     { id: 'settings', label: 'Settings' },
+    { id: 'about', label: 'About' },
   ];
 
   readonly activeLeftTabTitle = computed(() => {
@@ -137,12 +141,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       style: 'SHOPS & STYLE',
       food: 'FOOD & DRINK',
       settings: 'SETTINGS',
+      about: 'ABOUT',
     };
     return titles[this.activeLeftTab()] || 'MAP FILTERS';
   });
 
   selectLeftTab(
-    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings'
+    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about'
   ): void {
     if (this.leftSidebarOpen() && this.activeLeftTab() === tab) {
       this.leftSidebarOpen.set(false);
@@ -517,11 +522,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.markerPopup.setLngLat([m.lng, m.lat]).setDOMContent(hostEl).addTo(this.map);
   }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     this.restoreSidebarExpandedState();
     this.clockTimer = setInterval(() => {
       this.currentTimeLabel.set(this.formatPauseTime());
     }, 30000);
+    this.initDataPromise = this.loadInitialData();
+  }
+
+  private async loadInitialData(): Promise<void> {
     await Promise.all([this.i18n.init('en'), this.blipIcons.init()]);
     await this.mapData.loadAll();
     this.tracking.initialize(this.mapData.categories());
@@ -754,13 +763,30 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.ngZone.run(() => {
         this.mapLoaded.set(true);
       });
-      await this.syncMarkersToMap();
-      await this.syncRegionLabelsToMap();
-      this.syncCustomMarkersToMap();
 
-      if (this.tracking.is3DMode()) {
-        void this.apply3DMode(true, false);
-      }
+      // Wait for datasets + blip atlas AND initial 3D geometry in parallel
+      await Promise.all([
+        this.initDataPromise ?? Promise.resolve(),
+        this.tracking.is3DMode() ? this.apply3DMode(true, false) : Promise.resolve(),
+      ]);
+
+      // Await all active marker icons & region labels before dismissing the splash screen
+      await Promise.all([
+        this.syncMarkersToMap(true),
+        this.syncRegionLabelsToMap(),
+      ]);
+      this.syncCustomMarkersToMap();
+      this.render3dMarkerOverlay();
+      this.map.triggerRepaint();
+
+      this.ngZone.run(() => {
+        this.initialSplashFading.set(true);
+      });
+      setTimeout(() => {
+        this.ngZone.run(() => {
+          this.initialSplashVisible.set(false);
+        });
+      }, 450);
 
       const sel = this.selectedMarker();
       if (sel) {
@@ -1216,7 +1242,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     await Promise.all(missing.map((name) => this.loadSingleIcon(name)));
   }
 
-  private async syncMarkersToMap(): Promise<void> {
+  private async syncMarkersToMap(awaitAllVisibleIcons = false): Promise<void> {
     if (!this.map) return;
     const src = this.map.getSource('markers-source') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
@@ -1234,24 +1260,26 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const catLabelMap = new Map(cats.map((c) => [c.key, c.label]));
     const activeMarkers: MapMarker[] = [];
     const viewportIcons = new Set<string>();
+    const allActiveIcons = new Set<string>();
 
     for (const cat of cats) {
       if (!visibleCats.has(cat.key)) continue;
       for (const m of cat.markers) {
         if (hideCollected && collected[m.key]) continue;
         activeMarkers.push(m);
-        if (
-          m.icon &&
-          !this.loadedIconSet.has(m.icon) &&
-          bounds.contains([m.lng, m.lat])
-        ) {
-          viewportIcons.add(m.icon);
+        if (m.icon && !this.loadedIconSet.has(m.icon)) {
+          allActiveIcons.add(m.icon);
+          if (bounds.contains([m.lng, m.lat])) {
+            viewportIcons.add(m.icon);
+          }
         }
       }
     }
 
-    // Load only icons currently visible in the viewport without blocking GeoJSON update
-    if (viewportIcons.size > 0) {
+    // On initial splash load, await every visible category's icons so no pink fallback circles appear
+    if (awaitAllVisibleIcons && allActiveIcons.size > 0) {
+      await this.ensureIconsLoaded([...allActiveIcons]);
+    } else if (viewportIcons.size > 0) {
       void this.ensureIconsLoaded([...viewportIcons]);
     }
 
