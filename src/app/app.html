@@ -141,76 +141,155 @@
     }
   </div>
 
-  <!-- Left Sidebar Toggle Button -->
-  <button
-    type="button"
-    (click)="leftSidebarOpen.set(!leftSidebarOpen())"
-    class="fixed top-14 z-30 w-9 h-9 rounded-lg bg-[#282033]/95 border border-white/15 hover:border-[#f4a6ce] flex items-center justify-center shadow-lg transition-all cursor-pointer"
-    [style.left.px]="leftSidebarOpen() ? 332 : 12"
-    [title]="leftSidebarOpen() ? 'Close menu' : 'Open menu'"
-  >
-    <span class="text-sm font-bold">{{ leftSidebarOpen() ? '◀' : '▶' }}</span>
-  </button>
+  <!-- Reusable Left Rail Icon Template -->
+  <ng-template #leftRailButtons let-expanded="expanded">
+    @for (tab of leftNavTabs; track tab.id) {
+      <button
+        type="button"
+        (click)="selectLeftTab(tab.id)"
+        [title]="tab.label"
+        class="w-9 h-9 flex items-center justify-center transition cursor-pointer"
+        [ngClass]="
+          expanded
+            ? activeLeftTab() === tab.id
+              ? 'bg-white/15 border border-white/45 text-white shadow-inner'
+              : 'text-white/80 hover:text-white hover:bg-white/10 border border-transparent'
+            : activeLeftTab() === tab.id
+              ? 'bg-gradient-to-br from-white via-white/90 to-white/45 text-[#141820] shadow'
+              : 'text-white/90 hover:text-white hover:bg-white/12'
+        "
+      >
+        @switch (tab.id) {
+          @case ('all') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" />
+            </svg>
+          }
+          @case ('activities') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M20.57 14.86L22 13.43 20.57 12 17 15.57 8.43 7 12 3.43 10.57 2 9.14 3.43 7.71 2 5.57 4.14 4.14 2.71 2.71 4.14l1.43 1.43L2 7.71l1.43 1.43L2 10.57 3.43 12 7 8.43 15.57 17 12 20.57 13.43 22l1.43-1.43L16.29 22l2.14-2.14 1.43 1.43 1.43-1.43-1.43-1.43L22 16.29z" />
+            </svg>
+          }
+          @case ('search') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+          }
+          @case ('vehicles') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z" />
+            </svg>
+          }
+          @case ('robberies') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M3 7h17v3.5h-4.5l-.8 2.5H11l-1.5 5.5H5.5L7 12H3V7zm18 1h1.5v2H21V8z" />
+            </svg>
+          }
+          @case ('style') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M16 4l4 2.5-1.5 3.5-2.5-1V20H8V9l-2.5 1L4 6.5 8 4c.8 1.2 2.2 2 4 2s3.2-.8 4-2z" />
+            </svg>
+          }
+          @case ('food') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z" />
+            </svg>
+          }
+        }
+      </button>
+    }
+  </ng-template>
 
-  <!-- LEFT SIDEBAR (GTAVIMap Menu) -->
+  <!-- Minimal Left Icon Rail (when collapsed) -->
+  @if (!leftSidebarOpen()) {
+    <aside
+      class="fixed top-14 left-3 z-30 w-11 bg-[#141820]/90 backdrop-blur-md border border-white/12 shadow-2xl py-1.5 flex flex-col items-center gap-1"
+      aria-label="Map categories rail"
+    >
+      <ng-container *ngTemplateOutlet="leftRailButtons; context: { expanded: false }"></ng-container>
+    </aside>
+  }
+
+  <!-- Expanded Left Pause-Menu Panel -->
   @if (leftSidebarOpen()) {
-    <aside class="fixed top-11 left-0 bottom-0 w-80 z-25 bg-[#181420f7] border-r border-[#eea8cf38] flex flex-col shadow-2xl backdrop-blur-md">
+    <aside class="fixed top-11 left-0 bottom-0 w-[356px] z-25 bg-gradient-to-r from-[#12161e]/96 via-[#151a24]/88 to-[#181e29]/48 backdrop-blur-md flex flex-col">
       <!-- Header -->
-      <header class="relative px-4 pt-4 pb-3 border-b border-white/10 flex flex-col items-center">
-        <button
-          type="button"
-          (click)="aboutOpen.set(true)"
-          class="absolute top-3 left-3 w-7 h-7 rounded-full bg-white/10 hover:bg-[#f4a6ce]/30 text-xs font-bold flex items-center justify-center transition cursor-pointer"
-          title="About the map"
-        >
-          ?
-        </button>
-        <img src="assets/images/logo.png" alt="GTA VI" class="h-12 object-contain" />
-        <small class="font-artdeco tracking-[0.2em] text-[11px] text-[#f4a6ce] mt-1">
-          {{ i18n.t('ui.map.interactive', undefined, 'INTERACTIVE MAP') }}
-        </small>
-      </header>
-
-      <!-- Bulk Actions & Search -->
-      <div class="p-3 border-b border-white/10 space-y-2">
-        <div class="grid grid-cols-3 gap-1.5">
+      <header class="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h2 class="font-artdeco text-[26px] leading-none tracking-[0.04em] uppercase text-white truncate">
+            {{ activeLeftTabTitle() }}
+          </h2>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
-            (click)="showAllCategories()"
-            class="px-2 py-1.5 rounded bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer"
+            (click)="aboutOpen.set(true)"
+            class="w-7 h-7 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+            title="About the map"
           >
-            {{ i18n.t('ui.menu.show_all', undefined, 'Show all') }}
+            ?
           </button>
           <button
             type="button"
-            (click)="tracking.hideAllCategories()"
-            class="px-2 py-1.5 rounded bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer"
+            (click)="leftSidebarOpen.set(false)"
+            class="w-7 h-7 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs font-bold flex items-center justify-center transition cursor-pointer"
+            title="Collapse to minimal bar"
           >
-            {{ i18n.t('ui.menu.hide_all', undefined, 'Hide all') }}
-          </button>
-          <button
-            type="button"
-            (click)="tracking.setHideCollected(!tracking.hideCollected())"
-            class="px-2 py-1.5 rounded text-[11px] font-medium transition cursor-pointer"
-            [class.bg-[#f4a6ce]]="tracking.hideCollected()"
-            [class.text-white]="tracking.hideCollected()"
-            [class.bg-white/8]="!tracking.hideCollected()"
-          >
-            {{ tracking.hideCollected() ? 'Hiding Done' : 'Hide Done' }}
+            ◀
           </button>
         </div>
+      </header>
 
-        <input
-          type="search"
-          [ngModel]="tracking.searchQuery()"
-          (ngModelChange)="tracking.searchQuery.set($event)"
-          [placeholder]="i18n.t('ui.search.placeholder', undefined, 'Search markers')"
-          class="w-full px-3 py-1.5 rounded-md bg-[#18121e] border border-white/15 focus:border-[#f4a6ce] focus:outline-none text-xs text-white placeholder-[#c5b1cd]/60"
-        />
-      </div>
+      <!-- Two-Column Body: Left Icon Rail + Right Content -->
+      <div class="flex-1 flex min-h-0">
+        <nav
+          class="w-12 shrink-0 flex flex-col items-center gap-1 pt-1 pb-3"
+          aria-label="Map category tabs"
+        >
+          <ng-container *ngTemplateOutlet="leftRailButtons; context: { expanded: true }"></ng-container>
+        </nav>
 
-      <!-- Scrollable Sidebar Content -->
-      <div class="flex-1 overflow-y-auto px-3 py-2 space-y-3">
+        <div class="flex-1 min-w-0 flex flex-col min-h-0 pr-3">
+          <!-- Bulk Actions & Search -->
+          <div class="pb-2.5 border-b border-white/15 space-y-2">
+            <div class="grid grid-cols-3 gap-1.5">
+              <button
+                type="button"
+                (click)="showAllCategories()"
+                class="px-2 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer"
+              >
+                {{ i18n.t('ui.menu.show_all', undefined, 'Show all') }}
+              </button>
+              <button
+                type="button"
+                (click)="tracking.hideAllCategories()"
+                class="px-2 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer"
+              >
+                {{ i18n.t('ui.menu.hide_all', undefined, 'Hide all') }}
+              </button>
+              <button
+                type="button"
+                (click)="tracking.setHideCollected(!tracking.hideCollected())"
+                class="px-2 py-1.5 rounded-[2px] text-[11px] font-medium transition cursor-pointer"
+                [class.bg-[#f4a6ce]]="tracking.hideCollected()"
+                [class.text-white]="tracking.hideCollected()"
+                [class.bg-white/8]="!tracking.hideCollected()"
+              >
+                {{ tracking.hideCollected() ? 'Hiding Done' : 'Hide Done' }}
+              </button>
+            </div>
+
+            <input
+              type="search"
+              [ngModel]="tracking.searchQuery()"
+              (ngModelChange)="tracking.searchQuery.set($event)"
+              [placeholder]="i18n.t('ui.search.placeholder', undefined, 'Search markers')"
+              class="w-full px-2.5 py-1.5 rounded-[2px] bg-black/35 border border-white/15 focus:border-[#f4a6ce] focus:outline-none text-xs text-white placeholder-white/45"
+            />
+          </div>
+
+          <!-- Scrollable Sidebar Content -->
+          <div class="flex-1 overflow-y-auto py-2 space-y-3">
         @if (loadingData()) {
           <p class="text-xs text-center text-[#c5b1cd] py-6">Loading GTA VI datasets...</p>
         } @else if (tracking.searchQuery().trim()) {
@@ -239,20 +318,20 @@
         } @else {
           <!-- 5 Main Sections -->
           @for (sec of mainSections; track sec.key) {
-            @if (categoriesForSection(sec.key).length > 0) {
-              <section class="border-b border-white/8 pb-2">
+            @if (isSectionInLeftTab(sec.key) && categoriesForSection(sec.key).length > 0) {
+              <section class="border-b border-white/15 pb-2">
                 <button
                   type="button"
                   (click)="toggleSection(sec.key)"
-                  class="w-full flex items-center justify-between py-1.5 text-xs font-semibold uppercase tracking-wider text-[#f4a6ce] hover:text-white transition cursor-pointer"
+                  class="w-full flex items-center justify-between py-1.5 font-artdeco text-[15px] tracking-[0.06em] uppercase text-white/90 hover:text-white transition cursor-pointer"
                 >
                   <span>{{ sectionLabel(sec.key) }}</span>
-                  <span>{{ expandedSections()[sec.key] ? '▾' : '▸' }}</span>
+                  <span class="text-xs font-sans text-white/60">{{ expandedSections()[sec.key] ? '▾' : '▸' }}</span>
                 </button>
-                @if (expandedSections()[sec.key]) {
+                @if (expandedSections()[sec.key] || activeLeftTab() !== 'all') {
                   <div class="grid grid-cols-1 gap-1 mt-1">
                     @if (sec.key === 'locations') {
-                      @if (poiCategories().length > 0) {
+                      @if (showLocationsSubgroup('poi') && poiCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
                           <button
                             type="button"
@@ -277,7 +356,7 @@
                           }
                         </div>
                       }
-                      @if (transportCategories().length > 0) {
+                      @if (showLocationsSubgroup('transport') && transportCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
                           <button
                             type="button"
@@ -302,7 +381,7 @@
                           }
                         </div>
                       }
-                      @if (shopLocationCategories().length > 0) {
+                      @if (showLocationsSubgroup('shops') && shopLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
                           <button
                             type="button"
@@ -327,7 +406,7 @@
                           }
                         </div>
                       }
-                      @if (styleLocationCategories().length > 0) {
+                      @if (showLocationsSubgroup('style') && styleLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
                           <button
                             type="button"
@@ -352,7 +431,7 @@
                           }
                         </div>
                       }
-                      @if (foodDrinkLocationCategories().length > 0) {
+                      @if (showLocationsSubgroup('food') && foodDrinkLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
                           <button
                             type="button"
@@ -591,7 +670,7 @@
           }
 
           <!-- Vehicles Section -->
-          @if (categoriesForSection('vehicles').length > 0) {
+          @if (showVehiclesSection() && categoriesForSection('vehicles').length > 0) {
             <section class="border-b border-white/8 pb-2">
               <button
                 type="button"
@@ -667,7 +746,8 @@
           }
 
           <!-- Wildlife Section -->
-          <section class="border-b border-white/8 pb-2">
+          @if (showWildlifeSection()) {
+          <section class="border-b border-white/15 pb-2">
             <button
               type="button"
               (click)="toggleSection('wildlife')"
@@ -911,7 +991,10 @@
             }
             </section>
           }
+          }
         }
+          </div>
+        </div>
       </div>
     </aside>
   }

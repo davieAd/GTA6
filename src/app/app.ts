@@ -27,7 +27,11 @@ import { I18nService, SUPPORTED_LANGUAGES } from './services/i18n.service';
 import { BlipIconService } from './services/blip-icon.service';
 import { MAIN_SECTIONS, MapDataService } from './services/map-data.service';
 import { MAX_SAVE_BYTES, SaveParserService } from './services/save-parser.service';
-import { Native3DLayerHandle, Native3DService } from './services/native-3d.service';
+import {
+  Native3DLayerHandle,
+  Native3DService,
+  RegionHoverWallHandle,
+} from './services/native-3d.service';
 import { TrackingService } from './services/tracking.service';
 import {
   GTAVI_MAP_CONFIG,
@@ -65,6 +69,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   map: maplibregl.Map | null = null;
   private markerPopup: maplibregl.Popup | null = null;
   private native3dLayer: Native3DLayerHandle | null = null;
+  private hoverWall3dLayer: RegionHoverWallHandle | null = null;
   private native3dAbort: AbortController | null = null;
   private loadedIconSet = new Set<string>();
   private loadingIcons = new Map<string, Promise<void>>();
@@ -98,9 +103,79 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   // Sidebars & Popovers
   readonly leftSidebarOpen = signal<boolean>(true);
+  readonly activeLeftTab = signal<
+    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food'
+  >('all');
   readonly rightSidebarOpen = signal<boolean>(false);
   readonly rightTab = signal<'progress' | 'markers' | 'presets' | 'tools'>('progress');
   readonly layersMenuOpen = signal<boolean>(false);
+
+  readonly leftNavTabs: {
+    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food';
+    label: string;
+  }[] = [
+    { id: 'all', label: 'All Categories' },
+    { id: 'activities', label: 'Activities' },
+    { id: 'search', label: 'Search & Collections' },
+    { id: 'vehicles', label: 'Vehicles' },
+    { id: 'robberies', label: 'Robberies' },
+    { id: 'style', label: 'Shops & Style' },
+    { id: 'food', label: 'Food & Drink' },
+  ];
+
+  readonly activeLeftTabTitle = computed(() => {
+    const titles: Record<string, string> = {
+      all: 'MAP FILTERS',
+      activities: 'ACTIVITIES',
+      search: 'COLLECTIONS',
+      vehicles: 'VEHICLES',
+      robberies: 'ROBBERIES',
+      style: 'SHOPS & STYLE',
+      food: 'FOOD & DRINK',
+    };
+    return titles[this.activeLeftTab()] || 'MAP FILTERS';
+  });
+
+  selectLeftTab(
+    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food'
+  ): void {
+    if (this.leftSidebarOpen() && this.activeLeftTab() === tab) {
+      this.leftSidebarOpen.set(false);
+    } else {
+      this.activeLeftTab.set(tab);
+      this.leftSidebarOpen.set(true);
+    }
+  }
+
+  isSectionInLeftTab(secKey: string): boolean {
+    const tab = this.activeLeftTab();
+    if (tab === 'all') return true;
+    if (tab === 'activities') return secKey === 'activities';
+    if (tab === 'search') return secKey === 'collections' || secKey === 'easter-eggs';
+    if (tab === 'vehicles') return secKey === 'locations';
+    if (tab === 'robberies') return secKey === 'robberies';
+    if (tab === 'style' || tab === 'food') return secKey === 'locations';
+    return true;
+  }
+
+  showLocationsSubgroup(group: 'poi' | 'transport' | 'shops' | 'style' | 'food'): boolean {
+    const tab = this.activeLeftTab();
+    if (tab === 'all') return true;
+    if (tab === 'vehicles') return group === 'transport';
+    if (tab === 'style') return group === 'poi' || group === 'shops' || group === 'style';
+    if (tab === 'food') return group === 'food';
+    return false;
+  }
+
+  showVehiclesSection(): boolean {
+    const tab = this.activeLeftTab();
+    return tab === 'all' || tab === 'vehicles';
+  }
+
+  showWildlifeSection(): boolean {
+    const tab = this.activeLeftTab();
+    return tab === 'all' || tab === 'activities';
+  }
 
   // Accordion states
   readonly expandedSections = signal<{ [key: string]: boolean }>({
@@ -402,6 +477,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
     this.native3dAbort?.abort();
     this.native3dLayer?.dispose();
+    this.hoverWall3dLayer?.dispose();
     this.map?.remove();
   }
 
@@ -718,6 +794,16 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.map.addLayer(lineSpec);
     }
 
+    if (!this.hoverWall3dLayer) {
+      this.hoverWall3dLayer = this.native3d.createHoverWallLayer((lngLat, alt) =>
+        maplibregl.MercatorCoordinate.fromLngLat(lngLat, alt)
+      );
+    }
+    this.hoverWall3dLayer.setEnabled(this.tracking.is3DMode());
+    if (!this.map.getLayer(this.hoverWall3dLayer.id)) {
+      this.map.addLayer(this.hoverWall3dLayer);
+    }
+
     const regionFillLayers = [
       'region-boundaries-fill-3',
       'region-boundaries-fill-2',
@@ -731,6 +817,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         { hover: false }
       );
       this.hoveredRegionId = null;
+      this.hoverWall3dLayer?.setGeometry(null);
     };
 
     this.map.on('mousemove', (e) => {
@@ -750,12 +837,26 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       const nextId = bestHit?.id ?? null;
       if (nextId === this.hoveredRegionId) return;
       clearHoveredRegion();
-      if (nextId !== null) {
+      if (nextId !== null && bestHit) {
         this.hoveredRegionId = nextId;
         this.map.setFeatureState(
           { source: 'region-boundaries-source', id: nextId },
           { hover: true }
         );
+        if (this.tracking.is3DMode()) {
+          const regionId = bestHit.properties?.['id'];
+          const fullFeat =
+            regionId !== undefined
+              ? this.mapData.regionBoundaries().features.find((f) => f.properties?.['id'] === regionId)
+              : undefined;
+          const geom = (fullFeat?.geometry ?? bestHit.geometry) as
+            | GeoJSON.Polygon
+            | GeoJSON.MultiPolygon
+            | undefined;
+          if (geom && (geom.type === 'Polygon' || geom.type === 'MultiPolygon')) {
+            this.hoverWall3dLayer?.setGeometry(geom);
+          }
+        }
       }
     });
 
@@ -1555,6 +1656,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.native3dAbort = null;
 
     if (!next) {
+      this.hoverWall3dLayer?.setEnabled(false);
       if (this.native3dLayer && this.map.getLayer(this.native3dLayer.id)) {
         this.map.removeLayer(this.native3dLayer.id);
       }
@@ -1603,6 +1705,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         this.map.setPaintProperty('background', 'background-color', this.native3dLayer.backgroundColor);
       }
       this.map.dragRotate.enable();
+      this.hoverWall3dLayer?.setEnabled(true);
       this.map.easeTo({ pitch: 50, duration: 500 });
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
