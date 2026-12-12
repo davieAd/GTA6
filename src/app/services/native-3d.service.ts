@@ -27,11 +27,69 @@ export interface RegionHoverWallHandle extends maplibregl.CustomLayerInterface {
 })
 export class Native3DService {
   private readonly basePath = 'assets/tiles/native-3d-v3/';
+  private readonly cacheName = 'gtavi-3d-v3';
+
+  private async openCache(): Promise<Cache | null> {
+    if (typeof caches === 'undefined') return null;
+    try {
+      return await caches.open(this.cacheName);
+    } catch {
+      return null;
+    }
+  }
+
+  private async fetchCachedBuffer(
+    url: string,
+    signal: AbortSignal,
+    gzipped = false
+  ): Promise<ArrayBuffer> {
+    const cache = await this.openCache();
+    const cacheKey = url.replace(/\.gz$/, '');
+    if (cache) {
+      const hit = await cache.match(cacheKey);
+      if (hit) return hit.arrayBuffer();
+    }
+
+    const resp = await fetch(url, { signal });
+    if (!resp.ok) throw new Error(`3D map HTTP ${resp.status}`);
+
+    let buf = await resp.arrayBuffer();
+    const head = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+    const isGzipMagic = head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
+    if (gzipped && isGzipMagic && typeof DecompressionStream !== 'undefined') {
+      const decompressed = new Response(
+        new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))
+      );
+      buf = await decompressed.arrayBuffer();
+    }
+
+    if (cache) {
+      void cache
+        .put(
+          cacheKey,
+          new Response(buf.slice(0), { headers: { 'Content-Type': 'application/octet-stream' } })
+        )
+        .catch(() => {});
+    }
+    return buf;
+  }
 
   private async fetchPalette(theme: 'day' | 'night', signal: AbortSignal): Promise<any> {
-    const resp = await fetch(`${this.basePath}${theme}.json`, { signal });
+    const url = `${this.basePath}${theme}.json`;
+    const cache = await this.openCache();
+    if (cache) {
+      const hit = await cache.match(url);
+      if (hit) return hit.json();
+    }
+    const resp = await fetch(url, { signal });
     if (!resp.ok) throw new Error(`3D map ${theme} material HTTP ${resp.status}`);
-    return resp.json();
+    const text = await resp.text();
+    if (cache) {
+      void cache
+        .put(url, new Response(text, { headers: { 'Content-Type': 'application/json' } }))
+        .catch(() => {});
+    }
+    return JSON.parse(text);
   }
 
   private decodePalette(raw: any, theme: 'day' | 'night', userData: any): ThemePalette {
@@ -113,11 +171,10 @@ export class Native3DService {
     initialTheme: 'day' | 'night' = 'day'
   ): Promise<Native3DLayerHandle> {
     await MeshoptDecoder.ready;
-    const glbBuf = await fetch(`${this.basePath}geometry.glb`, { signal }).then((r) => {
-      if (!r.ok) throw new Error(`3D map HTTP ${r.status}`);
-      return r.arrayBuffer();
-    });
-    const rawPalette = await this.fetchPalette(initialTheme, signal);
+    const [glbBuf, rawPalette] = await Promise.all([
+      this.fetchCachedBuffer(`${this.basePath}geometry.glb.gz`, signal, true),
+      this.fetchPalette(initialTheme, signal),
+    ]);
 
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
