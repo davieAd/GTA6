@@ -3,6 +3,7 @@ import {
   Component,
   ElementRef,
   HostListener,
+  NgZone,
   OnDestroy,
   OnInit,
   ViewChild,
@@ -50,11 +51,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly tracking = inject(TrackingService);
   private readonly saveParser = inject(SaveParserService);
   private readonly native3d = inject(Native3DService);
+  private readonly ngZone = inject(NgZone);
 
   readonly languages = SUPPORTED_LANGUAGES;
   readonly mainSections = MAIN_SECTIONS;
 
   @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('marker3dCanvas') marker3dCanvas?: ElementRef<HTMLCanvasElement>;
   @ViewChild('popupHost') popupHost?: ElementRef<HTMLDivElement>;
   @ViewChild('storySaveInput') storySaveInput!: ElementRef<HTMLInputElement>;
   @ViewChild('storageImportInput') storageImportInput!: ElementRef<HTMLInputElement>;
@@ -65,9 +68,27 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private native3dAbort: AbortController | null = null;
   private loadedIconSet = new Set<string>();
   private loadingIcons = new Map<string, Promise<void>>();
+  private iconCanvasCache = new Map<string, HTMLCanvasElement | HTMLImageElement>();
+  private activeRenderMarkers: {
+    marker: MapMarker;
+    lng: number;
+    lat: number;
+    categoryLabel: string;
+    collected: boolean;
+  }[] = [];
+  private last3dHitTargets: {
+    marker: MapMarker;
+    categoryLabel: string;
+    collected: boolean;
+    x: number;
+    y: number;
+    r: number;
+  }[] = [];
+  private is3dOverlayVisible = false;
   private customDomMarkers = new Map<string, maplibregl.Marker>();
   private lastMouseUpdate = 0;
   private lastSpiderfyActive = false;
+  private hoveredRegionId: string | number | null = null;
 
   readonly mapLoaded = signal<boolean>(false);
   readonly loadingData = signal<boolean>(true);
@@ -298,7 +319,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     effect(() => {
       if (!this.mapLoaded()) return;
-      this.syncRegionLabelsToMap();
+      void this.syncRegionLabelsToMap();
     });
 
     effect(() => {
@@ -355,7 +376,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    this.initMap();
+    this.ngZone.runOutsideAngular(() => {
+      this.initMap();
+    });
   }
 
   ngOnDestroy(): void {
@@ -381,30 +404,76 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     maplibregl.setWorkerUrl('assets/maplibre-gl-worker.js');
     if (!pmtilesProtocolRegistered) {
       if (typeof Worker !== 'undefined') {
-        const pmtilesWorker = new Worker(new URL('./workers/pmtiles.worker', import.meta.url), {
-          type: 'module',
-        });
+        const poolSize = Math.min(4, Math.max(2, navigator.hardwareConcurrency || 3));
+        const workers = Array.from({ length: poolSize }, () => ({
+          worker: new Worker(new URL('./workers/pmtiles.worker', import.meta.url), {
+            type: 'module',
+          }),
+          inFlight: 0,
+        }));
+        let nextWorkerIdx = 0;
         let reqId = 1;
         const pending = new Map<
           number,
-          { resolve: (val: any) => void; reject: (err: any) => void }
+          {
+            resolve: (val: any) => void;
+            reject: (err: any) => void;
+            slot: { worker: Worker; inFlight: number };
+            abortSignal: AbortSignal;
+            onAbort: () => void;
+          }
         >();
-        pmtilesWorker.onmessage = (ev: MessageEvent) => {
-          const { id, result, error } = ev.data;
-          const entry = pending.get(id);
-          if (!entry) return;
-          pending.delete(id);
-          if (error) entry.reject(new Error(error));
-          else entry.resolve(result);
+
+        for (const slot of workers) {
+          slot.worker.onmessage = (ev: MessageEvent) => {
+            const { id, result, error } = ev.data;
+            const entry = pending.get(id);
+            if (!entry) return;
+            pending.delete(id);
+            entry.slot.inFlight = Math.max(0, entry.slot.inFlight - 1);
+            entry.abortSignal.removeEventListener('abort', entry.onAbort);
+            if (error) entry.reject(new Error(error));
+            else entry.resolve(result);
+          };
+        }
+
+        const pickWorker = () => {
+          let best = workers[nextWorkerIdx % workers.length];
+          for (let i = 1; i < workers.length; i++) {
+            const candidate = workers[(nextWorkerIdx + i) % workers.length];
+            if (candidate.inFlight < best.inFlight) {
+              best = candidate;
+            }
+          }
+          nextWorkerIdx = (nextWorkerIdx + 1) % workers.length;
+          return best;
         };
+
         maplibregl.addProtocol('pmtiles', (params, abortController) => {
+          if (abortController.signal.aborted) {
+            return Promise.reject(new DOMException('Aborted', 'AbortError'));
+          }
           return new Promise((resolve, reject) => {
             const id = reqId++;
-            pending.set(id, { resolve, reject });
-            abortController.signal.addEventListener('abort', () => {
+            const slot = pickWorker();
+            slot.inFlight++;
+            const onAbort = () => {
+              const entry = pending.get(id);
+              if (!entry) return;
               pending.delete(id);
+              entry.slot.inFlight = Math.max(0, entry.slot.inFlight - 1);
+              entry.slot.worker.postMessage({ id, abort: true });
+              entry.reject(new DOMException('Aborted', 'AbortError'));
+            };
+            pending.set(id, {
+              resolve,
+              reject,
+              slot,
+              abortSignal: abortController.signal,
+              onAbort,
             });
-            pmtilesWorker.postMessage({ id, params: { url: params.url, type: params.type } });
+            abortController.signal.addEventListener('abort', onAbort, { once: true });
+            slot.worker.postMessage({ id, params: { url: params.url, type: params.type } });
           });
         });
       } else {
@@ -446,6 +515,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             id: 'tiles-layer',
             type: 'raster',
             source: 'gtavi-tiles',
+            paint: {
+              'raster-fade-duration': 150,
+            },
           },
         ],
       },
@@ -453,6 +525,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       zoom: GTAVI_MAP_CONFIG.zoom,
       minZoom: GTAVI_MAP_CONFIG.minZoom,
       maxZoom: GTAVI_MAP_CONFIG.maxZoom,
+      maxTileCacheSize: 512,
+      fadeDuration: 150,
+      refreshExpiredTiles: false,
       renderWorldCopies: false,
       boxZoom: false,
       dragRotate: false,
@@ -464,9 +539,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.map.on('load', async () => {
       if (!this.map) return;
       this.setupMapLayers();
-      this.mapLoaded.set(true);
+      this.ngZone.run(() => {
+        this.mapLoaded.set(true);
+      });
       await this.syncMarkersToMap();
-      this.syncRegionLabelsToMap();
+      await this.syncRegionLabelsToMap();
       this.syncCustomMarkersToMap();
 
       const sel = this.selectedMarker();
@@ -475,45 +552,93 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
+    this.map.on('render', () => {
+      this.render3dMarkerOverlay();
+    });
+
     this.map.on('mousemove', (e) => {
+      if (e.originalEvent.buttons !== 0 || this.map?.isMoving()) return;
       const now = performance.now();
       if (now - this.lastMouseUpdate < 50) return;
       this.lastMouseUpdate = now;
-      this.cursorLng.set(e.lngLat.lng);
-      this.cursorLat.set(e.lngLat.lat);
-      if (this.hoveredMarker()) {
-        this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
+
+      const isPitched = (this.map?.getPitch() ?? 0) > 0.01;
+      const hit3d = isPitched ? this.hitTest3dMarker(e.point.x, e.point.y) : null;
+      if (isPitched && this.map) {
+        this.map.getCanvas().style.cursor = hit3d ? 'pointer' : '';
       }
+
+      const prevHover = this.hoveredMarker();
+      const hoverChanged = isPitched && (!!hit3d !== !!prevHover || (hit3d && prevHover && hit3d.marker.title !== prevHover.title));
+      const hasHover = isPitched ? !!hit3d : !!prevHover;
+      const lngChanged = Math.abs(e.lngLat.lng - this.cursorLng()) > 1e-5;
+      const latChanged = Math.abs(e.lngLat.lat - this.cursorLat()) > 1e-5;
+      if (!hasHover && !hoverChanged && !lngChanged && !latChanged) return;
+
+      this.ngZone.run(() => {
+        if (lngChanged) this.cursorLng.set(e.lngLat.lng);
+        if (latChanged) this.cursorLat.set(e.lngLat.lat);
+        if (isPitched) {
+          if (hit3d) {
+            this.hoveredMarker.set({
+              title: hit3d.marker.title,
+              category: hit3d.categoryLabel,
+              collected: hit3d.collected,
+            });
+            this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
+          } else if (prevHover) {
+            this.hoveredMarker.set(null);
+          }
+        } else if (hasHover) {
+          this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
+        }
+      });
     });
 
     this.map.on('click', (e) => {
-      this.contextMenuPos.set(null);
-      this.layersMenuOpen.set(false);
       const tool = this.tracking.activeTool();
-      if (tool === 'distance') {
-        this.distancePoints.update((pts) => [...pts, [e.lngLat.lng, e.lngLat.lat]]);
-        return;
-      }
-      if (tool === 'radius') {
-        this.radiusCenter.set([e.lngLat.lng, e.lngLat.lat]);
-        return;
-      }
+      const hasOpenOverlay = this.contextMenuPos() !== null || this.layersMenuOpen();
+      const isPitched = (this.map?.getPitch() ?? 0) > 0.01;
+      const hit3d =
+        isPitched && tool !== 'distance' && tool !== 'radius'
+          ? this.hitTest3dMarker(e.point.x, e.point.y)
+          : null;
+      if (!hasOpenOverlay && tool !== 'distance' && tool !== 'radius' && !hit3d) return;
+
+      this.ngZone.run(() => {
+        if (this.contextMenuPos() !== null) this.contextMenuPos.set(null);
+        if (this.layersMenuOpen()) this.layersMenuOpen.set(false);
+        if (tool === 'distance') {
+          this.distancePoints.update((pts) => [...pts, [e.lngLat.lng, e.lngLat.lat]]);
+          return;
+        }
+        if (tool === 'radius') {
+          this.radiusCenter.set([e.lngLat.lng, e.lngLat.lat]);
+          return;
+        }
+        if (hit3d) {
+          this.selectedMarker.set(hit3d.marker);
+          this.copiedLink.set(false);
+        }
+      });
     });
 
     this.map.on('contextmenu', (e) => {
       e.preventDefault();
-      this.contextMenuPos.set({
-        x: e.point.x,
-        y: e.point.y,
-        lng: e.lngLat.lng,
-        lat: e.lngLat.lat,
+      this.ngZone.run(() => {
+        this.contextMenuPos.set({
+          x: e.point.x,
+          y: e.point.y,
+          lng: e.lngLat.lng,
+          lat: e.lngLat.lat,
+        });
       });
     });
 
     this.map.on('zoomend', () => {
       if (!this.map || !this.tracking.spiderfyEnabled()) return;
       const isSpiderfyNow = this.map.getZoom() >= 15;
-      if (isSpiderfyNow || this.lastSpiderfyActive) {
+      if (isSpiderfyNow !== this.lastSpiderfyActive) {
         void this.syncMarkersToMap();
       }
     });
@@ -528,6 +653,98 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private setupMapLayers(): void {
     if (!this.map) return;
 
+    // 0. Region Boundaries & Hover Highlighting (Levels 1: Counties, 2: Areas/Cities, 3: Districts/Subdistricts)
+    this.map.addSource('region-boundaries-source', {
+      type: 'geojson',
+      data: this.mapData.regionBoundaries(),
+      generateId: true,
+    });
+
+    const boundaryTiers: Array<{ level: number; minzoom: number; maxzoom?: number }> = [
+      { level: 1, minzoom: 8, maxzoom: 11.9 },
+      { level: 2, minzoom: 10.35, maxzoom: 13.15 },
+      { level: 3, minzoom: 12.35 },
+    ];
+
+    for (const tier of boundaryTiers) {
+      const fillSpec: maplibregl.LayerSpecification = {
+        id: `region-boundaries-fill-${tier.level}`,
+        type: 'fill',
+        source: 'region-boundaries-source',
+        minzoom: tier.minzoom,
+        ...(tier.maxzoom !== undefined ? { maxzoom: tier.maxzoom } : {}),
+        filter: ['==', ['get', 'level'], tier.level],
+        paint: {
+          'fill-color': '#000000',
+          'fill-opacity': 0,
+        },
+      };
+      const lineSpec: maplibregl.LayerSpecification = {
+        id: `region-boundaries-line-${tier.level}`,
+        type: 'line',
+        source: 'region-boundaries-source',
+        minzoom: tier.minzoom,
+        ...(tier.maxzoom !== undefined ? { maxzoom: tier.maxzoom } : {}),
+        filter: ['==', ['get', 'level'], tier.level],
+        layout: {
+          'line-join': 'round',
+          'line-cap': 'round',
+        },
+        paint: {
+          'line-color': '#FFFFFF',
+          'line-width': 2,
+          'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.9, 0],
+        },
+      };
+      this.map.addLayer(fillSpec);
+      this.map.addLayer(lineSpec);
+    }
+
+    const regionFillLayers = [
+      'region-boundaries-fill-3',
+      'region-boundaries-fill-2',
+      'region-boundaries-fill-1',
+    ];
+
+    const clearHoveredRegion = () => {
+      if (!this.map || this.hoveredRegionId === null) return;
+      this.map.setFeatureState(
+        { source: 'region-boundaries-source', id: this.hoveredRegionId },
+        { hover: false }
+      );
+      this.hoveredRegionId = null;
+    };
+
+    this.map.on('mousemove', (e) => {
+      if (!this.map) return;
+      const activeLayers = regionFillLayers.filter((id) => this.map!.getLayer(id));
+      if (activeLayers.length === 0) {
+        clearHoveredRegion();
+        return;
+      }
+      const hits = this.map.queryRenderedFeatures(e.point, { layers: activeLayers });
+      // Pick the most specific visible region under the cursor (Level 3 > Level 2 > Level 1)
+      let bestHit: maplibregl.MapGeoJSONFeature | undefined;
+      for (const layerId of regionFillLayers) {
+        bestHit = hits.find((f) => f.layer?.id === layerId && f.id !== undefined);
+        if (bestHit) break;
+      }
+      const nextId = bestHit?.id ?? null;
+      if (nextId === this.hoveredRegionId) return;
+      clearHoveredRegion();
+      if (nextId !== null) {
+        this.hoveredRegionId = nextId;
+        this.map.setFeatureState(
+          { source: 'region-boundaries-source', id: nextId },
+          { hover: true }
+        );
+      }
+    });
+
+    this.map.on('mouseout', () => {
+      clearHoveredRegion();
+    });
+
     // 1. Regions labels (canvas-rendered Art Deco labels so no external glyphs PBF needed)
     this.map.addSource('regions-source', {
       type: 'geojson',
@@ -540,7 +757,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       filter: ['all', ['>=', ['zoom'], ['get', 'minZoom']], ['<', ['zoom'], ['get', 'maxZoom']]],
       layout: {
         'icon-image': ['get', 'imageId'],
-        'icon-size': ['get', 'iconSize'],
+        'icon-size': [
+          'interpolate',
+          ['exponential', 2],
+          ['zoom'],
+          8,
+          ['get', 'baseScale'],
+          14.5,
+          ['*', ['get', 'baseScale'], 90.509668],
+        ],
+        'icon-pitch-alignment': 'viewport',
+        'icon-rotation-alignment': 'viewport',
         'icon-allow-overlap': false,
       },
     });
@@ -573,6 +800,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       layout: {
         'icon-image': ['get', 'icon'],
         'icon-size': ['*', 0.6, ['*', ['get', 'scale'], ['get', 'sizeMult']]],
+        'icon-pitch-alignment': 'viewport',
+        'icon-rotation-alignment': 'viewport',
         'icon-padding': 0,
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
@@ -647,8 +876,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       const key = feat.properties['key'];
       const found = this.mapData.allMarkers().find((m) => m.key === key);
       if (found) {
-        this.selectedMarker.set(found);
-        this.copiedLink.set(false);
+        this.ngZone.run(() => {
+          this.selectedMarker.set(found);
+          this.copiedLink.set(false);
+        });
       }
     };
 
@@ -657,17 +888,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.map.getCanvas().style.cursor = 'pointer';
       const feat = e.features?.[0];
       if (!feat?.properties) return;
-      this.hoveredMarker.set({
-        title: feat.properties['title'] || '',
-        category: feat.properties['categoryLabel'] || '',
-        collected: !!feat.properties['collected'],
+      this.ngZone.run(() => {
+        this.hoveredMarker.set({
+          title: feat.properties['title'] || '',
+          category: feat.properties['categoryLabel'] || '',
+          collected: !!feat.properties['collected'],
+        });
+        this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
       });
     };
 
     const handleMarkerLeave = () => {
       if (!this.map) return;
       this.map.getCanvas().style.cursor = '';
-      this.hoveredMarker.set(null);
+      this.ngZone.run(() => {
+        this.hoveredMarker.set(null);
+      });
     };
 
     for (const layerId of ['markers-symbol', 'markers-circle-fallback']) {
@@ -688,11 +924,25 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const prom = this.blipIcons
       .renderIconImageData(name)
       .then((imgData) => {
-        if (imgData && this.map && !this.map.hasImage(name)) {
-          this.map.addImage(name, imgData, { pixelRatio: 1 });
+        if (imgData) {
+          if (imgData instanceof HTMLImageElement) {
+            this.iconCanvasCache.set(name, imgData);
+          } else {
+            const c = document.createElement('canvas');
+            c.width = imgData.width;
+            c.height = imgData.height;
+            c.getContext('2d')?.putImageData(imgData, 0, 0);
+            this.iconCanvasCache.set(name, c);
+          }
+          if (this.map && !this.map.hasImage(name)) {
+            this.map.addImage(name, imgData, { pixelRatio: 1 });
+          }
         }
         this.loadedIconSet.add(name);
         this.loadingIcons.delete(name);
+        if (this.map && this.map.getPitch() > 0.01) {
+          this.render3dMarkerOverlay();
+        }
       })
       .catch(() => {
         this.loadingIcons.delete(name);
@@ -761,6 +1011,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     const offsetRadius = 0.00018 * Math.pow(2, 14 - Math.min(zoom, 17));
     const features: any[] = [];
+    const renderItems: typeof this.activeRenderMarkers = [];
 
     if (spiderfyActive) {
       for (const group of coordGroups.values()) {
@@ -772,52 +1023,199 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             lng += Math.cos(angle) * offsetRadius;
             lat += Math.sin(angle) * offsetRadius;
           }
+          const categoryLabel = catLabelMap.get(m.categoryKey) ?? '';
+          const isCollected = !!collected[m.key];
+          renderItems.push({ marker: m, lng, lat, categoryLabel, collected: isCollected });
           features.push({
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [lng, lat] },
             properties: {
               key: m.key,
               title: m.title,
-              categoryLabel: catLabelMap.get(m.categoryKey) ?? '',
+              categoryLabel,
               icon: m.icon,
               hasIcon: !!m.icon,
               scale: m.scale || 0.45,
               sizeMult,
-              collected: !!collected[m.key],
+              collected: isCollected,
             },
           });
         });
       }
     } else {
       for (const m of activeMarkers) {
+        const categoryLabel = catLabelMap.get(m.categoryKey) ?? '';
+        const isCollected = !!collected[m.key];
+        renderItems.push({
+          marker: m,
+          lng: m.lng,
+          lat: m.lat,
+          categoryLabel,
+          collected: isCollected,
+        });
         features.push({
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [m.lng, m.lat] },
           properties: {
             key: m.key,
             title: m.title,
-            categoryLabel: catLabelMap.get(m.categoryKey) ?? '',
+            categoryLabel,
             icon: m.icon,
             hasIcon: !!m.icon,
             scale: m.scale || 0.45,
             sizeMult,
-            collected: !!collected[m.key],
+            collected: isCollected,
           },
         });
       }
     }
 
+    this.activeRenderMarkers = renderItems;
     src.setData({ type: 'FeatureCollection', features });
+    if (this.map.getPitch() > 0.01) {
+      this.render3dMarkerOverlay();
+    }
   }
 
-  private ensureRegionLabelImage(imageId: string, text: string): void {
+  private hitTest3dMarker(x: number, y: number) {
+    for (let i = this.last3dHitTargets.length - 1; i >= 0; i--) {
+      const t = this.last3dHitTargets[i];
+      const dx = x - t.x;
+      const dy = y - t.y;
+      if (dx * dx + dy * dy <= t.r * t.r) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  private render3dMarkerOverlay(): void {
+    const canvas = this.marker3dCanvas?.nativeElement;
+    if (!this.map || !canvas) return;
+
+    const pitched = this.map.getPitch() > 0.01;
+    if (!pitched) {
+      if (this.is3dOverlayVisible) {
+        if (this.map.getLayer('markers-symbol')) {
+          this.map.setLayoutProperty('markers-symbol', 'visibility', 'visible');
+        }
+        if (this.map.getLayer('markers-circle-fallback')) {
+          this.map.setLayoutProperty('markers-circle-fallback', 'visibility', 'visible');
+        }
+        const ctx = canvas.getContext('2d');
+        ctx?.clearRect(0, 0, canvas.width, canvas.height);
+        this.last3dHitTargets = [];
+        this.is3dOverlayVisible = false;
+      }
+      return;
+    }
+
+    if (!this.is3dOverlayVisible) {
+      if (this.map.getLayer('markers-symbol')) {
+        this.map.setLayoutProperty('markers-symbol', 'visibility', 'none');
+      }
+      if (this.map.getLayer('markers-circle-fallback')) {
+        this.map.setLayoutProperty('markers-circle-fallback', 'visibility', 'none');
+      }
+      this.is3dOverlayVisible = true;
+    }
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(width * dpr);
+    const targetH = Math.round(height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const hits: typeof this.last3dHitTargets = [];
+    const sizeMult = this.tracking.markerSize();
+    const pad = 32;
+
+    for (const item of this.activeRenderMarkers) {
+      const pt = this.map.project([item.lng, item.lat]);
+      if (pt.x < -pad || pt.x > width + pad || pt.y < -pad || pt.y > height + pad) {
+        continue;
+      }
+
+      const m = item.marker;
+      if (m.icon) {
+        if (!this.loadedIconSet.has(m.icon)) {
+          void this.loadSingleIcon(m.icon);
+        }
+        const cached = this.iconCanvasCache.get(m.icon);
+        if (cached) {
+          const drawSize = cached.width * 0.6 * (m.scale || 0.45) * sizeMult;
+          ctx.globalAlpha = item.collected ? 0.35 : 1;
+          ctx.drawImage(cached, pt.x - drawSize / 2, pt.y - drawSize / 2, drawSize, drawSize);
+          hits.push({
+            marker: m,
+            categoryLabel: item.categoryLabel,
+            collected: item.collected,
+            x: pt.x,
+            y: pt.y,
+            r: Math.max(10, drawSize * 0.6),
+          });
+          continue;
+        }
+      }
+
+      const r = 6 * sizeMult;
+      ctx.globalAlpha = item.collected ? 0.45 : 0.95;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = item.collected ? '#4ade80' : '#ff4fa3';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#18121e';
+      ctx.stroke();
+      hits.push({
+        marker: m,
+        categoryLabel: item.categoryLabel,
+        collected: item.collected,
+        x: pt.x,
+        y: pt.y,
+        r: Math.max(10, r + 3),
+      });
+    }
+
+    ctx.globalAlpha = 1;
+    this.last3dHitTargets = hits;
+  }
+
+  private ensureRegionLabelImage(
+    imageId: string,
+    text: string,
+    opts: {
+      uppercase?: boolean;
+      letterSpacingEm?: number;
+      fillColor: string;
+      haloColor: string;
+      opacity?: number;
+    }
+  ): void {
     if (!this.map || this.map.hasImage(imageId)) return;
-    const font = '700 36px "GtaArtDeco", "ChaletLondon", sans-serif';
+    const fontPx = 64;
+    const font = `700 ${fontPx}px "GtaArtDeco", "ChaletComprime", sans-serif`;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const displayText = opts.uppercase ? text.toUpperCase() : text;
+    const trackingPx = (opts.letterSpacingEm ?? 0) * fontPx;
     ctx.font = font;
-    const lines = text.split(/\s+/).reduce<string[]>((acc, word) => {
+
+    const lines = displayText.split(/\s+/).reduce<string[]>((acc, word) => {
       const last = acc.length - 1;
       if (last >= 0 && acc[last].length + word.length < 22) {
         acc[last] += ` ${word}`;
@@ -826,47 +1224,136 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
       return acc;
     }, []);
-    const maxW = Math.max(10, ...lines.map((l) => ctx.measureText(l).width));
-    canvas.width = Math.ceil(maxW) + 16;
-    canvas.height = lines.length * 42 + 8;
+
+    const measureLine = (line: string): number => {
+      if (!trackingPx || line.length <= 1) return ctx.measureText(line).width;
+      let total = 0;
+      for (let i = 0; i < line.length; i++) {
+        total += ctx.measureText(line[i]).width;
+        if (i < line.length - 1) total += trackingPx;
+      }
+      return total;
+    };
+
+    const lineHeight = 76;
+    const maxW = Math.max(16, ...lines.map(measureLine));
+    canvas.width = Math.ceil(maxW) + 28;
+    canvas.height = lines.length * lineHeight + 16;
+
     ctx.font = font;
-    ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#191627';
-    ctx.lineWidth = 6;
-    ctx.fillStyle = '#f8eff8';
+    ctx.globalAlpha = opts.opacity ?? 1;
+    ctx.strokeStyle = opts.haloColor;
+    ctx.lineWidth = 8;
+    ctx.fillStyle = opts.fillColor;
+
     lines.forEach((line, idx) => {
-      const y = 4 + idx * 42 + 21;
-      ctx.strokeText(line, canvas.width / 2, y);
-      ctx.fillText(line, canvas.width / 2, y);
+      const y = 8 + idx * lineHeight + lineHeight / 2;
+      if (!trackingPx || line.length <= 1) {
+        ctx.textAlign = 'center';
+        ctx.strokeText(line, canvas.width / 2, y);
+        ctx.fillText(line, canvas.width / 2, y);
+      } else {
+        ctx.textAlign = 'left';
+        const lineW = measureLine(line);
+        let x = (canvas.width - lineW) / 2;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          ctx.strokeText(ch, x, y);
+          ctx.fillText(ch, x, y);
+          x += ctx.measureText(ch).width + trackingPx;
+        }
+      }
     });
+
     this.map.addImage(imageId, ctx.getImageData(0, 0, canvas.width, canvas.height), {
       pixelRatio: 2,
     });
   }
 
-  private syncRegionLabelsToMap(): void {
+  private async syncRegionLabelsToMap(): Promise<void> {
     if (!this.map) return;
+
+    const boundarySrc = this.map.getSource('region-boundaries-source') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (boundarySrc) {
+      boundarySrc.setData(this.mapData.regionBoundaries());
+    }
+
     const src = this.map.getSource('regions-source') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
     if (!this.tracking.regionLabelsEnabled()) {
       src.setData({ type: 'FeatureCollection', features: [] });
       return;
     }
+
+    if (typeof document !== 'undefined' && document.fonts?.load) {
+      try {
+        await document.fonts.load('700 64px "GtaArtDeco"');
+      } catch {
+        // Ignore font load errors and proceed with fallback
+      }
+    }
+
     const lang = this.i18n.currentLang();
-    const tierScale: Record<string, number> = { major: 1.35, regional: 1.1, local: 0.85 };
+    // Base B sizes matching MapGenie (0.0548 * B * 2^(z-8)), normalized by 32px (64px canvas @ pixelRatio 2)
+    const tierStyles: Record<
+      string,
+      {
+        B: number;
+        uppercase?: boolean;
+        letterSpacingEm?: number;
+        fillColor: string;
+        haloColor: string;
+        opacity?: number;
+      }
+    > = {
+      state: {
+        B: 140,
+        uppercase: true,
+        letterSpacingEm: 0.38,
+        fillColor: '#FFFFFF',
+        haloColor: '#20202C',
+        opacity: 0.5,
+      },
+      county: {
+        B: 112,
+        uppercase: true,
+        fillColor: '#FFFFFF',
+        haloColor: '#20202C',
+      },
+      area: {
+        B: 48,
+        fillColor: '#FFFFFF',
+        haloColor: '#20202C',
+      },
+      district: {
+        B: 24,
+        fillColor: '#E6E6E6',
+        haloColor: '#20202C',
+      },
+      place: {
+        B: 16,
+        fillColor: '#E6E6E6',
+        haloColor: '#000000',
+      },
+    };
+
     const features: any[] = this.mapData.regions().map((r) => {
       const fallback = lang === 'pt' && r.titlePt ? r.titlePt : (r.title || r.key);
       const label = this.i18n.t(`regions.${r.key}`, undefined, fallback);
-      const imageId = `region-label-${r.key}-${lang}`;
-      this.ensureRegionLabelImage(imageId, label);
+      const tier = r.tier ?? (r.level === 0 ? 'state' : r.level === 1 ? 'county' : r.level === 3 ? 'district' : 'area');
+      const style = tierStyles[tier] ?? tierStyles['area'];
+      const imageId = `region-label-${r.key}-${lang}-${tier}`;
+      this.ensureRegionLabelImage(imageId, label, style);
       return {
         type: 'Feature',
         geometry: { type: 'Point', coordinates: [r.lng, r.lat] },
         properties: {
           imageId,
-          iconSize: tierScale[r.tier || 'regional'] ?? 1,
+          baseScale: (0.0548 * style.B) / 32,
           minZoom: r.minZoom ?? 8,
           maxZoom: r.maxZoom ?? 18,
         },
@@ -1049,11 +1536,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         await this.native3dLayer.setTheme(theme);
       }
 
-      const beforeId = this.map.getLayer('region-labels')
-        ? 'region-labels'
-        : this.map.getLayer('markers-circle-fallback')
-          ? 'markers-circle-fallback'
-          : undefined;
+      const beforeId = this.map.getLayer('region-boundaries-fill-1')
+        ? 'region-boundaries-fill-1'
+        : this.map.getLayer('region-labels')
+          ? 'region-labels'
+          : this.map.getLayer('markers-circle-fallback')
+            ? 'markers-circle-fallback'
+            : undefined;
 
       if (!this.map.getLayer(this.native3dLayer.id)) {
         this.map.addLayer(this.native3dLayer, beforeId);

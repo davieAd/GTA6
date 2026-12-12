@@ -1,6 +1,8 @@
 ﻿<div class="relative w-screen h-screen overflow-hidden bg-[#181420] text-[#fff3fa] select-none">
   <!-- MapLibre GL Container -->
   <div #mapContainer class="w-full h-full"></div>
+  <!-- Crisp 2D Marker Overlay for 3D Pitched Mode -->
+  <canvas #marker3dCanvas class="absolute inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
 
   <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
   <div class="fixed top-3 right-3 z-20 flex items-center gap-2">

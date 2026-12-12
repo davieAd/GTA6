@@ -124,3 +124,8 @@ body {
 .maplibregl-canvas-container.maplibregl-interactive canvas.maplibregl-canvas:active {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 44 44'%3E%3Cg transform='rotate(-45 22 22)'%3E%3Ccircle cx='22' cy='22' r='18' fill='none' stroke='%2314161c' stroke-width='5' stroke-dasharray='0 3.20 21.87 3.20' stroke-opacity='.8'/%3E%3Ccircle cx='22' cy='22' r='18' fill='none' stroke='%23e4e5ea' stroke-width='3' stroke-dasharray='0 4.00 20.27 4.00'/%3E%3C/g%3E%3C/svg%3E") 24 24, crosshair;
 }
+
+.maplibregl-control-container,
+.maplibregl-popup {
+  z-index: 5;
+}

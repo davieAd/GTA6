@@ -62,29 +62,44 @@ export class Native3DService {
     return { background, colors: out };
   }
 
-  private applyPaletteToGeometry(geom: THREE.BufferGeometry, palette: ThemePalette): void {
+  private buildPaletteColorAttribute(
+    geom: THREE.BufferGeometry,
+    palette: ThemePalette
+  ): THREE.BufferAttribute | null {
     const palAttr = geom.getAttribute('_palette');
     const posAttr = geom.getAttribute('position');
     if (!palAttr || palAttr.itemSize !== 1 || palAttr.count !== posAttr.count) {
-      return;
+      return null;
     }
-    let colorAttr = geom.getAttribute('color') as THREE.BufferAttribute | undefined;
-    if (!colorAttr) {
-      colorAttr = new THREE.BufferAttribute(new Uint16Array(palAttr.count * 3), 3, true);
-      geom.setAttribute('color', colorAttr);
-    }
-    const arr = colorAttr.array as Uint16Array;
+    const count = palAttr.count;
+    const arr = new Uint16Array(count * 3);
     const colors = palette.colors;
-    for (let i = 0; i < palAttr.count; i++) {
-      const idx = palAttr.getX(i) * 3;
-      if (idx >= 0 && idx + 2 < colors.length) {
-        const j = i * 3;
-        arr[j] = colors[idx];
-        arr[j + 1] = colors[idx + 1];
-        arr[j + 2] = colors[idx + 2];
+    const colorLen = colors.length;
+    const palArr = palAttr instanceof THREE.BufferAttribute ? palAttr.array : null;
+
+    if (palArr) {
+      for (let i = 0, j = 0; i < count; i++, j += 3) {
+        const idx = palArr[i] * 3;
+        if (idx >= 0 && idx + 2 < colorLen) {
+          arr[j] = colors[idx];
+          arr[j + 1] = colors[idx + 1];
+          arr[j + 2] = colors[idx + 2];
+        }
+      }
+    } else {
+      for (let i = 0, j = 0; i < count; i++, j += 3) {
+        const idx = palAttr.getX(i) * 3;
+        if (idx >= 0 && idx + 2 < colorLen) {
+          arr[j] = colors[idx];
+          arr[j + 1] = colors[idx + 1];
+          arr[j + 2] = colors[idx + 2];
+        }
       }
     }
+
+    const colorAttr = new THREE.BufferAttribute(arr, 3, true);
     colorAttr.needsUpdate = true;
+    return colorAttr;
   }
 
   async createLayer(
@@ -103,6 +118,7 @@ export class Native3DService {
     const gltf = await loader.parseAsync(glbBuf, this.basePath);
     const userData = gltf.scene.userData;
     let activePalette = this.decodePalette(rawPalette, initialTheme, userData);
+    let activeTheme: 'day' | 'night' = initialTheme;
 
     const internalAbort = new AbortController();
     const paletteCache = new Map<string, Promise<ThemePalette>>([
@@ -113,6 +129,10 @@ export class Native3DService {
     const scene = new THREE.Scene();
     const camera = new THREE.Camera();
     const colorGeoms: THREE.BufferGeometry[] = [];
+    const initialAttrs: THREE.BufferAttribute[] = [];
+    const themeColorAttrs = new Map<string, THREE.BufferAttribute[]>([
+      [initialTheme, initialAttrs],
+    ]);
     const materials = new Set<THREE.Material>();
     const matByPriority = new Map<number, THREE.Material>();
     let waterMat: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial | null = null;
@@ -147,8 +167,12 @@ export class Native3DService {
       }
 
       if (priority !== 1 && geom.getAttribute('_palette')) {
-        this.applyPaletteToGeometry(geom, activePalette);
-        colorGeoms.push(geom);
+        const attr = this.buildPaletteColorAttribute(geom, activePalette);
+        if (attr) {
+          geom.setAttribute('color', attr);
+          colorGeoms.push(geom);
+          initialAttrs.push(attr);
+        }
       }
 
       let matForPriority = matByPriority.get(priority);
@@ -192,7 +216,7 @@ export class Native3DService {
     let mapRef: maplibregl.Map | null = null;
 
     const decodeFn = this.decodePalette.bind(this);
-    const applyFn = this.applyPaletteToGeometry.bind(this);
+    const buildAttrFn = this.buildPaletteColorAttribute.bind(this);
     const fetchPaletteFn = this.fetchPalette.bind(this);
 
     const layer: Native3DLayerHandle = {
@@ -205,6 +229,7 @@ export class Native3DService {
       async setTheme(theme: 'day' | 'night') {
         if (internalAbort.signal.aborted) return;
         const req = ++themeReqId;
+        if (theme === activeTheme) return;
         let prom = paletteCache.get(theme);
         if (!prom) {
           prom = fetchPaletteFn(theme, internalAbort.signal).then((raw) =>
@@ -215,9 +240,24 @@ export class Native3DService {
         }
         const next = await prom;
         if (internalAbort.signal.aborted || req !== themeReqId || next === activePalette) return;
-        for (const g of colorGeoms) applyFn(g, next);
+
+        let cachedAttrs = themeColorAttrs.get(theme);
+        if (!cachedAttrs) {
+          cachedAttrs = new Array<THREE.BufferAttribute>(colorGeoms.length);
+          for (let i = 0; i < colorGeoms.length; i++) {
+            const attr = buildAttrFn(colorGeoms[i], next);
+            if (attr) cachedAttrs[i] = attr;
+          }
+          themeColorAttrs.set(theme, cachedAttrs);
+        }
+        for (let i = 0; i < colorGeoms.length; i++) {
+          const attr = cachedAttrs[i];
+          if (attr) colorGeoms[i].setAttribute('color', attr);
+        }
+
         (waterMat as any)?.color?.set(next.background);
         activePalette = next;
+        activeTheme = theme;
         mapRef?.triggerRepaint();
       },
       onAdd(map, gl) {
@@ -230,12 +270,16 @@ export class Native3DService {
         renderer.autoClear = false;
         mapRef = map;
       },
-      render(_gl, args: any) {
+      render(gl, args: any) {
         if (!renderer) return;
         const mainMatrix = args?.defaultProjectionData?.mainMatrix ?? args;
         camera.projectionMatrix.fromArray(mainMatrix).multiply(worldMatrix);
         renderer.resetState();
         renderer.render(scene, camera);
+        renderer.resetState();
+        if ('bindVertexArray' in gl) {
+          (gl as WebGL2RenderingContext).bindVertexArray(null);
+        }
       },
       onRemove() {
         renderer?.dispose();
@@ -245,6 +289,7 @@ export class Native3DService {
       dispose() {
         internalAbort.abort();
         paletteCache.clear();
+        themeColorAttrs.clear();
         colorGeoms.length = 0;
         mapRef = null;
         renderer?.dispose();
