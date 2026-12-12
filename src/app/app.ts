@@ -460,13 +460,6 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-    this.map.addControl(
-      new maplibregl.AttributionControl({
-        compact: false,
-        customAttribution: 'Map imagery: Rockstar Games',
-      }),
-      'bottom-right'
-    );
 
     this.map.on('load', async () => {
       if (!this.map) return;
