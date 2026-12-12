@@ -8,8 +8,8 @@ export const GTAVI_GRID = {
 
 export const GTAVI_MAP_CONFIG = {
   bounds: [-1.40625, 0, 0, 1.4061088354351563] as [number, number, number, number],
-  center: [-0.66138746088336, 0.41644054243316] as [number, number],
-  zoom: 14,
+  center: [-0.68, 0.72] as [number, number],
+  zoom: 9.8,
   minZoom: 8,
   maxZoom: 17,
   tileMaxZoom: 17,

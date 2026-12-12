@@ -31,12 +31,16 @@ export class TrackingService {
   // View & UI Settings
   readonly language = signal<string>('en');
   readonly selectedTileset = signal<'game' | 'night'>('game');
-  readonly is3DMode = signal<boolean>(false);
+  readonly is3DMode = signal<boolean>(true);
   readonly markerSize = signal<number>(1);
   readonly regionLabelsEnabled = signal<boolean>(true);
   readonly spiderfyEnabled = signal<boolean>(true);
   readonly showCustomization = signal<boolean>(true);
   readonly showImportExport = signal<boolean>(true);
+  readonly mapCenter = signal<[number, number] | null>(null);
+  readonly mapZoom = signal<number | null>(null);
+  readonly mapPitch = signal<number | null>(null);
+  readonly mapBearing = signal<number | null>(null);
 
   readonly searchQuery = signal<string>('');
   readonly activeTool = signal<'none' | 'distance' | 'radius'>('none');
@@ -95,11 +99,7 @@ export class TrackingService {
           this.profiles.set(parsed.profiles);
           this.activeProfileId.set(parsed.activeProfileId || parsed.profiles[0].id);
           if (parsed.settings) {
-            this.language.set(parsed.settings.language || 'en');
-            this.selectedTileset.set(parsed.settings.tileset || 'game');
-            this.markerSize.set(parsed.settings.markerSize || 1);
-            this.regionLabelsEnabled.set(parsed.settings.regionLabelsEnabled ?? true);
-            this.spiderfyEnabled.set(parsed.settings.spiderfyEnabled ?? true);
+            this.applyLoadedSettings(parsed.settings);
           }
           loaded = true;
         }
@@ -167,11 +167,7 @@ export class TrackingService {
         this.profiles.set(payload.data.profiles);
         this.activeProfileId.set(payload.data.activeProfileId || payload.data.profiles[0].id);
         if (payload.data.settings) {
-          this.language.set(payload.data.settings.language || 'en');
-          this.selectedTileset.set(payload.data.settings.tileset || 'game');
-          this.markerSize.set(payload.data.settings.markerSize || 1);
-          this.regionLabelsEnabled.set(payload.data.settings.regionLabelsEnabled ?? true);
-          this.spiderfyEnabled.set(payload.data.settings.spiderfyEnabled ?? true);
+          this.applyLoadedSettings(payload.data.settings);
         }
         this.saveToLocalStorageOnly();
         this.autoSaveStatus.set('saved');
@@ -191,6 +187,37 @@ export class TrackingService {
     this.saveToStorage();
   }
 
+  private applyLoadedSettings(s: NonNullable<TrackingExportBundle['settings']>): void {
+    this.language.set(s.language || 'en');
+    this.selectedTileset.set(s.tileset || 'game');
+    this.is3DMode.set(s.is3DMode ?? true);
+    this.markerSize.set(s.markerSize || 1);
+    this.regionLabelsEnabled.set(s.regionLabelsEnabled ?? true);
+    this.spiderfyEnabled.set(s.spiderfyEnabled ?? true);
+    this.showCustomization.set(s.showCustomization ?? true);
+    this.showImportExport.set(s.showImportExport ?? true);
+    if (Array.isArray(s.mapCenter) && s.mapCenter.length === 2) {
+      this.mapCenter.set([Number(s.mapCenter[0]), Number(s.mapCenter[1])]);
+    }
+    if (typeof s.mapZoom === 'number' && Number.isFinite(s.mapZoom)) {
+      this.mapZoom.set(s.mapZoom);
+    }
+    if (typeof s.mapPitch === 'number' && Number.isFinite(s.mapPitch)) {
+      this.mapPitch.set(s.mapPitch);
+    }
+    if (typeof s.mapBearing === 'number' && Number.isFinite(s.mapBearing)) {
+      this.mapBearing.set(s.mapBearing);
+    }
+  }
+
+  saveMapView(center: [number, number], zoom: number, pitch: number, bearing: number): void {
+    this.mapCenter.set(center);
+    this.mapZoom.set(zoom);
+    this.mapPitch.set(pitch);
+    this.mapBearing.set(bearing);
+    this.saveToStorage();
+  }
+
   createExportBundle(): TrackingExportBundle {
     return {
       version: 1,
@@ -201,9 +228,16 @@ export class TrackingService {
       settings: {
         language: this.language(),
         tileset: this.selectedTileset(),
+        is3DMode: this.is3DMode(),
         markerSize: this.markerSize(),
         regionLabelsEnabled: this.regionLabelsEnabled(),
         spiderfyEnabled: this.spiderfyEnabled(),
+        showCustomization: this.showCustomization(),
+        showImportExport: this.showImportExport(),
+        ...(this.mapCenter() ? { mapCenter: this.mapCenter()! } : {}),
+        ...(this.mapZoom() !== null ? { mapZoom: this.mapZoom()! } : {}),
+        ...(this.mapPitch() !== null ? { mapPitch: this.mapPitch()! } : {}),
+        ...(this.mapBearing() !== null ? { mapBearing: this.mapBearing()! } : {}),
       },
     };
   }

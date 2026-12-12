@@ -159,9 +159,16 @@ export interface TrackingExportBundle {
   settings?: {
     language: string;
     tileset: 'game' | 'night';
+    is3DMode?: boolean;
     markerSize: number;
     regionLabelsEnabled: boolean;
     spiderfyEnabled: boolean;
+    showCustomization?: boolean;
+    showImportExport?: boolean;
+    mapCenter?: [number, number];
+    mapZoom?: number;
+    mapPitch?: number;
+    mapBearing?: number;
   };
 }
 
