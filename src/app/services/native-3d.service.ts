@@ -16,6 +16,12 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   dispose(): void;
 }
 
+export interface RegionHoverWallHandle extends maplibregl.CustomLayerInterface {
+  setGeometry(geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon | null): void;
+  setEnabled(enabled: boolean): void;
+  dispose(): void;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -306,6 +312,181 @@ export class Native3DService {
       layer.dispose();
       throw new DOMException('Aborted', 'AbortError');
     }
+
+    return layer;
+  }
+
+  /** Creates a MapLibre 3D custom layer that renders an animated fading blue wall on hovered region bounds. */
+  createHoverWallLayer(
+    fromLngLat: (lngLat: [number, number], altitude?: number) => { x: number; y: number; z?: number }
+  ): RegionHoverWallHandle {
+    const scene = new THREE.Scene();
+    const camera = new THREE.Camera();
+    let renderer: THREE.WebGLRenderer | null = null;
+    let mapRef: maplibregl.Map | null = null;
+    let enabled = false;
+    let wallMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
+
+    const uniforms = {
+      uTime: { value: 0 },
+      uHeight: { value: 0.0005 },
+    };
+
+    const material = new THREE.ShaderMaterial({
+      uniforms,
+      vertexShader: `
+        uniform float uHeight;
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 pos = vec3(position.xy, position.z * uHeight);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float fade = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 3.0) * smoothstep(1.0, 0.15, vUv.y);
+          float baseGlow = smoothstep(0.14, 0.0, vUv.y) * 0.45;
+          float wave = 0.85 + 0.15 * sin(vUv.y * 12.0 - uTime * 3.0);
+          float shimmer = 0.90 + 0.10 * sin(vUv.x * 24.0 + uTime * 1.8);
+          vec3 color = mix(vec3(0.08, 0.55, 1.0), vec3(0.45, 0.85, 1.0), 1.0 - vUv.y);
+          float alpha = clamp((fade * 0.65 + baseGlow) * wave * shimmer, 0.0, 0.85);
+          gl_FragColor = vec4(color, alpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      side: THREE.DoubleSide,
+    });
+
+    const clearMesh = () => {
+      if (!wallMesh) return;
+      scene.remove(wallMesh);
+      wallMesh.geometry.dispose();
+      wallMesh = null;
+    };
+
+    const buildWallGeometry = (geom: GeoJSON.Polygon | GeoJSON.MultiPolygon): THREE.BufferGeometry | null => {
+      const rings: number[][][] =
+        geom.type === 'Polygon'
+          ? geom.coordinates
+          : geom.coordinates.flat();
+      if (!rings.length) return null;
+
+      const positions: number[] = [];
+      const uvs: number[] = [];
+      const indices: number[] = [];
+      let vertOffset = 0;
+
+      for (const ring of rings) {
+        if (ring.length < 2) continue;
+        let dist = 0;
+        const pts: { x: number; y: number; u: number }[] = [];
+        for (let i = 0; i < ring.length; i++) {
+          const mc = fromLngLat([ring[i][0], ring[i][1]], 0);
+          if (i > 0) {
+            const prev = pts[i - 1];
+            dist += Math.hypot(mc.x - prev.x, mc.y - prev.y);
+          }
+          pts.push({ x: mc.x, y: mc.y, u: dist });
+        }
+        const totalDist = Math.max(dist, 1e-6);
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          const ua = a.u / totalDist;
+          const ub = b.u / totalDist;
+          // 4 vertices per segment: bottom-a, bottom-b, top-b, top-a
+          positions.push(
+            a.x, a.y, 0,
+            b.x, b.y, 0,
+            b.x, b.y, 1,
+            a.x, a.y, 1
+          );
+          uvs.push(ua, 0, ub, 0, ub, 1, ua, 1);
+          indices.push(
+            vertOffset, vertOffset + 1, vertOffset + 2,
+            vertOffset, vertOffset + 2, vertOffset + 3
+          );
+          vertOffset += 4;
+        }
+      }
+
+      if (!positions.length) return null;
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      return geo;
+    };
+
+    const layer: RegionHoverWallHandle = {
+      id: 'region-hover-wall-3d',
+      type: 'custom',
+      renderingMode: '3d',
+      setEnabled(next: boolean) {
+        enabled = next;
+        if (!next) {
+          clearMesh();
+        }
+        mapRef?.triggerRepaint();
+      },
+      setGeometry(geom) {
+        clearMesh();
+        if (geom && enabled) {
+          const geo = buildWallGeometry(geom);
+          if (geo) {
+            wallMesh = new THREE.Mesh(geo, material);
+            wallMesh.frustumCulled = false;
+            scene.add(wallMesh);
+          }
+        }
+        mapRef?.triggerRepaint();
+      },
+      onAdd(map, gl) {
+        renderer = new THREE.WebGLRenderer({
+          canvas: map.getCanvas(),
+          context: gl,
+          antialias: true,
+          alpha: true,
+        });
+        renderer.autoClear = false;
+        mapRef = map;
+      },
+      render(gl, args: any) {
+        if (!renderer || !enabled || !wallMesh || !mapRef) return;
+        const zoom = mapRef.getZoom();
+        uniforms.uHeight.value = Math.min(0.00024, Math.max(0.000005, 0.000032 * Math.pow(2, 12 - zoom)));
+        uniforms.uTime.value = performance.now() * 0.001;
+
+        const mainMatrix = args?.defaultProjectionData?.mainMatrix ?? args;
+        camera.projectionMatrix.fromArray(mainMatrix);
+        renderer.resetState();
+        renderer.render(scene, camera);
+        renderer.resetState();
+        if ('bindVertexArray' in gl) {
+          (gl as WebGL2RenderingContext).bindVertexArray(null);
+        }
+        mapRef.triggerRepaint();
+      },
+      onRemove() {
+        clearMesh();
+        renderer?.dispose();
+        renderer = null;
+        mapRef = null;
+      },
+      dispose() {
+        clearMesh();
+        material.dispose();
+        renderer?.dispose();
+        renderer = null;
+        mapRef = null;
+        scene.clear();
+      },
+    };
 
     return layer;
   }
