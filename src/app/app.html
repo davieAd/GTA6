@@ -602,31 +602,70 @@
             }
           </div>
         } @else {
+          <ng-template #groupToggle let-cats="cats">
+            <button
+              type="button"
+              role="switch"
+              [attr.aria-checked]="isGroupAllVisible(cats)"
+              (click)="$event.stopPropagation(); toggleCategoryGroup(cats)"
+              title="Toggle all in group"
+              class="relative w-7 h-4 rounded-full transition-colors cursor-pointer border shrink-0"
+              [ngClass]="
+                isGroupAllVisible(cats)
+                  ? 'bg-[#f4a6ce] border-[#f4a6ce]'
+                  : isGroupAnyVisible(cats)
+                    ? 'bg-[#f4a6ce]/45 border-[#f4a6ce]/70'
+                    : 'bg-white/10 border-white/20'
+              "
+            >
+              <span
+                class="block w-2.5 h-2.5 rounded-full bg-white shadow transition-transform"
+                [ngClass]="
+                  isGroupAllVisible(cats)
+                    ? 'translate-x-3.5'
+                    : isGroupAnyVisible(cats)
+                      ? 'translate-x-2'
+                      : 'translate-x-0.5'
+                "
+              ></span>
+            </button>
+          </ng-template>
+
           <!-- 5 Main Sections -->
           @for (sec of mainSections; track sec.key) {
             @if (isSectionInLeftTab(sec.key) && categoriesForSection(sec.key).length > 0) {
               <section class="border-b border-white/15 pb-2">
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabindex="0"
                   (click)="toggleSection(sec.key)"
+                  (keydown.enter)="toggleSection(sec.key)"
                   class="w-full flex items-center justify-between py-1.5 font-artdeco text-[15px] tracking-[0.06em] uppercase text-white/90 hover:text-white transition cursor-pointer"
                 >
                   <span>{{ sectionLabel(sec.key) }}</span>
-                  <span class="text-xs font-sans text-white/60">{{ expandedSections()[sec.key] ? '▾' : '▸' }}</span>
-                </button>
+                  <span class="flex items-center gap-2 shrink-0">
+                    <ng-container *ngTemplateOutlet="groupToggle; context: { cats: categoriesForSection(sec.key) }"></ng-container>
+                    <span class="text-xs font-sans text-white/60">{{ expandedSections()[sec.key] ? '▾' : '▸' }}</span>
+                  </span>
+                </div>
                 @if (expandedSections()[sec.key] || activeLeftTab() !== 'all') {
                   <div class="grid grid-cols-1 gap-1 mt-1">
                     @if (sec.key === 'locations') {
                       @if (showLocationsSubgroup('poi') && poiCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="poiExpanded.set(!poiExpanded())"
+                            (keydown.enter)="poiExpanded.set(!poiExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Points of Interest</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ poiExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: poiCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ poiExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (poiExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of poiCategories(); track cat.key) {
@@ -644,14 +683,19 @@
                       }
                       @if (showLocationsSubgroup('transport') && transportCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="transportExpanded.set(!transportExpanded())"
+                            (keydown.enter)="transportExpanded.set(!transportExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Transport and services</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ transportExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: transportCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ transportExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (transportExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of transportCategories(); track cat.key) {
@@ -669,14 +713,19 @@
                       }
                       @if (showLocationsSubgroup('shops') && shopLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="shopsExpanded.set(!shopsExpanded())"
+                            (keydown.enter)="shopsExpanded.set(!shopsExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Shops</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ shopsExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: shopLocationCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ shopsExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (shopsExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of shopLocationCategories(); track cat.key) {
@@ -694,14 +743,19 @@
                       }
                       @if (showLocationsSubgroup('style') && styleLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="styleExpanded.set(!styleExpanded())"
+                            (keydown.enter)="styleExpanded.set(!styleExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Style</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ styleExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: styleLocationCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ styleExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (styleExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of styleLocationCategories(); track cat.key) {
@@ -719,14 +773,19 @@
                       }
                       @if (showLocationsSubgroup('food') && foodDrinkLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="foodDrinkExpanded.set(!foodDrinkExpanded())"
+                            (keydown.enter)="foodDrinkExpanded.set(!foodDrinkExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Food &amp; Drink</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ foodDrinkExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: foodDrinkLocationCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ foodDrinkExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (foodDrinkExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of foodDrinkLocationCategories(); track cat.key) {
@@ -747,14 +806,19 @@
                     @if (sec.key === 'robberies') {
                       @if (robberyTargetCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="robberyTargetsExpanded.set(!robberyTargetsExpanded())"
+                            (keydown.enter)="robberyTargetsExpanded.set(!robberyTargetsExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Targets</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ robberyTargetsExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: robberyTargetCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ robberyTargetsExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (robberyTargetsExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of robberyTargetCategories(); track cat.key) {
@@ -772,14 +836,19 @@
                       }
                       @if (gangCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="gangsExpanded.set(!gangsExpanded())"
+                            (keydown.enter)="gangsExpanded.set(!gangsExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Gangs &amp; Illegal Operations</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ gangsExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: gangCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ gangsExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (gangsExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of gangCategories(); track cat.key) {
@@ -797,14 +866,19 @@
                       }
                       @if (dropoffCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button
-                            type="button"
+                          <div
+                            role="button"
+                            tabindex="0"
                             (click)="dropoffsExpanded.set(!dropoffsExpanded())"
+                            (keydown.enter)="dropoffsExpanded.set(!dropoffsExpanded())"
                             class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                           >
                             <span>Drop-Offs</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ dropoffsExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: dropoffCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ dropoffsExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (dropoffsExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of dropoffCategories(); track cat.key) {
@@ -825,10 +899,13 @@
                     @if (sec.key === 'collections') {
                       @if (wainkCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button type="button" (click)="wainkExpanded.set(!wainkExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                          <div role="button" tabindex="0" (click)="wainkExpanded.set(!wainkExpanded())" (keydown.enter)="wainkExpanded.set(!wainkExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
                             <span>WAiNK Locations</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ wainkExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: wainkCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ wainkExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (wainkExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of wainkCategories(); track cat.key) {
@@ -846,10 +923,13 @@
                       }
                       @if (explorationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button type="button" (click)="explorationExpanded.set(!explorationExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                          <div role="button" tabindex="0" (click)="explorationExpanded.set(!explorationExpanded())" (keydown.enter)="explorationExpanded.set(!explorationExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
                             <span>Exploration</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ explorationExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: explorationCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ explorationExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (explorationExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of explorationCategories(); track cat.key) {
@@ -867,10 +947,13 @@
                       }
                       @if (cardCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <button type="button" (click)="cardsExpanded.set(!cardsExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                          <div role="button" tabindex="0" (click)="cardsExpanded.set(!cardsExpanded())" (keydown.enter)="cardsExpanded.set(!cardsExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
                             <span>Collectible Cards</span>
-                            <span class="text-[10px] text-[#c5b1cd]">{{ cardsExpanded() ? '▾' : '▸' }}</span>
-                          </button>
+                            <span class="flex items-center gap-2 shrink-0">
+                              <ng-container *ngTemplateOutlet="groupToggle; context: { cats: cardCategories() }"></ng-container>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ cardsExpanded() ? '▾' : '▸' }}</span>
+                            </span>
+                          </div>
                           @if (cardsExpanded()) {
                             <div class="pl-2 mt-1 space-y-0.5">
                               @for (cat of cardCategories(); track cat.key) {
@@ -899,10 +982,13 @@
                       ]; track actGroup.key) {
                         @if (categoriesByGroup('activities', actGroup.key).length > 0) {
                           <div class="rounded bg-white/4 px-1.5 py-1">
-                            <button type="button" (click)="actGroup.toggle.set(!actGroup.expanded)" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                            <div role="button" tabindex="0" (click)="actGroup.toggle.set(!actGroup.expanded)" (keydown.enter)="actGroup.toggle.set(!actGroup.expanded)" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
                               <span>{{ actGroup.label }}</span>
-                              <span class="text-[10px] text-[#c5b1cd]">{{ actGroup.expanded ? '▾' : '▸' }}</span>
-                            </button>
+                              <span class="flex items-center gap-2 shrink-0">
+                                <ng-container *ngTemplateOutlet="groupToggle; context: { cats: categoriesByGroup('activities', actGroup.key) }"></ng-container>
+                                <span class="text-[10px] text-[#c5b1cd]">{{ actGroup.expanded ? '▾' : '▸' }}</span>
+                              </span>
+                            </div>
                             @if (actGroup.expanded) {
                               <div class="pl-2 mt-1 space-y-0.5 max-h-56 overflow-y-auto">
                                 @for (cat of categoriesByGroup('activities', actGroup.key); track cat.key) {
@@ -958,14 +1044,19 @@
           <!-- Vehicles Section -->
           @if (showVehiclesSection() && categoriesForSection('vehicles').length > 0) {
             <section class="border-b border-white/8 pb-2">
-              <button
-                type="button"
+              <div
+                role="button"
+                tabindex="0"
                 (click)="toggleSection('vehicles')"
+                (keydown.enter)="toggleSection('vehicles')"
                 class="w-full flex items-center justify-between py-1.5 text-xs font-semibold uppercase tracking-wider text-[#38bdf8] hover:text-white transition cursor-pointer"
               >
                 <span>Vehicles ({{ categoriesForSection('vehicles').length }})</span>
-                <span>{{ expandedSections()['vehicles'] ? '▾' : '▸' }}</span>
-              </button>
+                <span class="flex items-center gap-2 shrink-0">
+                  <ng-container *ngTemplateOutlet="groupToggle; context: { cats: categoriesForSection('vehicles') }"></ng-container>
+                  <span>{{ expandedSections()['vehicles'] ? '▾' : '▸' }}</span>
+                </span>
+              </div>
               @if (expandedSections()['vehicles']) {
                 <div class="mt-1 space-y-1.5">
                   <div class="flex gap-1.5">
