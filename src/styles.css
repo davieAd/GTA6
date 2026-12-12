@@ -3,7 +3,7 @@
 
 @font-face {
   font-family: 'RobinPro';
-  src: url('/assets/fonts/RobinProRegular.ttf') format('truetype');
+  src: url('assets/fonts/RobinProRegular.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -11,7 +11,7 @@
 
 @font-face {
   font-family: 'ChaletLondon';
-  src: url('/assets/fonts/ChaletLondonNineteenSixty.ttf') format('truetype');
+  src: url('assets/fonts/ChaletLondonNineteenSixty.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -19,7 +19,7 @@
 
 @font-face {
   font-family: 'GtaArtDeco';
-  src: url('/assets/fonts/GtaArtDecoCondensedBold.ttf') format('truetype');
+  src: url('assets/fonts/GtaArtDecoCondensedBold.ttf') format('truetype');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: 'ChaletComprime';
-  src: url('/assets/fonts/ChaletComprimeCologneSixty.ttf') format('truetype');
+  src: url('assets/fonts/ChaletComprimeCologneSixty.ttf') format('truetype');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

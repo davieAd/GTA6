@@ -185,7 +185,11 @@ export class BlipIconService {
       const workerResult = await new Promise<ImageData | null>((resolve) => {
         const id = this.workerNextId++;
         this.workerPending.set(id, resolve);
-        worker.postMessage({ id, iconId, baseOrigin: window.location.origin });
+        worker.postMessage({
+          id,
+          iconId,
+          baseOrigin: new URL('.', document.baseURI).href.replace(/\/$/, ''),
+        });
       });
       if (workerResult) return workerResult;
     }

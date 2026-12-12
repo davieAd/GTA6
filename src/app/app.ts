@@ -72,6 +72,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private native3dLayer: Native3DLayerHandle | null = null;
   private hoverWall3dLayer: RegionHoverWallHandle | null = null;
   private native3dAbort: AbortController | null = null;
+  private mapResizeObserver: ResizeObserver | null = null;
   private loadedIconSet = new Set<string>();
   private loadingIcons = new Map<string, Promise<void>>();
   private iconCanvasCache = new Map<string, HTMLCanvasElement | HTMLImageElement>();
@@ -518,6 +519,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.radiusHandleMarker?.remove();
     this.radiusHandleMarker = null;
     this.native3dAbort?.abort();
+    this.mapResizeObserver?.disconnect();
+    this.mapResizeObserver = null;
     this.native3dLayer?.dispose();
     this.hoverWall3dLayer?.dispose();
     this.map?.remove();
@@ -624,8 +627,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       tileset === 'night' ? GTAVI_MAP_CONFIG.nightBackground : GTAVI_MAP_CONFIG.dayBackground;
     const pmtilesUrl =
       tileset === 'night'
-        ? 'pmtiles://assets/tiles/night_v3.pmtiles'
-        : 'pmtiles://assets/tiles/day_v3.pmtiles';
+        ? `pmtiles://${new URL('assets/tiles/night_v3.pmtiles', document.baseURI).href}`
+        : `pmtiles://${new URL('assets/tiles/day_v3.pmtiles', document.baseURI).href}`;
 
     this.map = new maplibregl.Map({
       container: this.mapContainer.nativeElement,
@@ -651,6 +654,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             id: 'tiles-layer',
             type: 'raster',
             source: 'gtavi-tiles',
+            layout: {
+              visibility: this.tracking.is3DMode() ? 'none' : 'visible',
+            },
             paint: {
               'raster-fade-duration': 150,
             },
@@ -674,8 +680,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
 
+    if (typeof ResizeObserver !== 'undefined') {
+      this.mapResizeObserver?.disconnect();
+      this.mapResizeObserver = new ResizeObserver(() => {
+        this.map?.resize();
+      });
+      this.mapResizeObserver.observe(this.mapContainer.nativeElement);
+    }
+    requestAnimationFrame(() => this.map?.resize());
+
     this.map.on('load', async () => {
       if (!this.map) return;
+      this.map.resize();
       this.setupMapLayers();
       this.ngZone.run(() => {
         this.mapLoaded.set(true);
@@ -1755,8 +1771,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const bg = style === 'night' ? GTAVI_MAP_CONFIG.nightBackground : GTAVI_MAP_CONFIG.dayBackground;
     const url =
       style === 'night'
-        ? 'pmtiles://assets/tiles/night_v3.pmtiles'
-        : 'pmtiles://assets/tiles/day_v3.pmtiles';
+        ? `pmtiles://${new URL('assets/tiles/night_v3.pmtiles', document.baseURI).href}`
+        : `pmtiles://${new URL('assets/tiles/day_v3.pmtiles', document.baseURI).href}`;
 
     if (this.map.getLayer('background')) {
       this.map.setPaintProperty('background', 'background-color', bg);
@@ -1785,8 +1801,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   private async apply3DMode(next: boolean, animate: boolean): Promise<void> {
     if (!this.map) return;
-    this.tracking.is3DMode.set(next);
-    this.error3D.set(null);
+    this.ngZone.run(() => {
+      this.tracking.is3DMode.set(next);
+      this.error3D.set(null);
+    });
 
     this.native3dAbort?.abort();
     this.native3dAbort = null;
@@ -1817,7 +1835,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     try {
       const theme = this.tracking.selectedTileset() === 'night' ? 'night' : 'day';
-      this.loading3D.set(true);
+      this.ngZone.run(() => this.loading3D.set(true));
       if (!this.native3dLayer) {
         const abort = new AbortController();
         this.native3dAbort = abort;
@@ -1851,14 +1869,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       } else if (!animate && this.map.getPitch() < 10) {
         this.map.jumpTo({ pitch: 50 });
       }
+      this.map.resize();
+      this.map.triggerRepaint();
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
-        this.tracking.is3DMode.set(false);
-        this.error3D.set('Failed to load 3D map assets.');
+        this.ngZone.run(() => {
+          this.tracking.is3DMode.set(false);
+          this.error3D.set('Failed to load 3D map assets.');
+        });
         console.error(err);
       }
     } finally {
-      this.loading3D.set(false);
+      this.ngZone.run(() => this.loading3D.set(false));
     }
   }
 
