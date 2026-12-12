@@ -115,7 +115,6 @@ export const MAIN_SECTIONS: Omit<MapSection, 'label'>[] = [
 const DEFAULT_HIDDEN_GROUPS = new Set([
   'easter_eggs',
   'missions',
-  'vehicles',
 ]);
 
 @Injectable({
@@ -201,8 +200,9 @@ export class MapDataService {
       const i18nKey = rawCat.i18nKey ?? rawCat.key;
       const catLabel = this.i18n.t(`base.${i18nKey}.name`);
       const catIcon = rawCat.icon ?? i18nKey;
-      const defaultVisible =
-        !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !groupKey.startsWith('native_vehicle');
+      const isNormalVehicle =
+        groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
+      const defaultVisible = !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !isNormalVehicle;
 
       const mappedMarkers: MapMarker[] = rawCat.markers.map((m) => {
         const [lng, lat] = gameWorldToLngLat(m.x, m.y);

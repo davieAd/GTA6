@@ -53,14 +53,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly mainSections = MAIN_SECTIONS;
 
   @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('popupHost') popupHost?: ElementRef<HTMLDivElement>;
   @ViewChild('storySaveInput') storySaveInput!: ElementRef<HTMLInputElement>;
   @ViewChild('storageImportInput') storageImportInput!: ElementRef<HTMLInputElement>;
 
   map: maplibregl.Map | null = null;
+  private markerPopup: maplibregl.Popup | null = null;
   private native3dLayer: Native3DLayerHandle | null = null;
   private native3dAbort: AbortController | null = null;
   private loadedIconSet = new Set<string>();
   private customDomMarkers = new Map<string, maplibregl.Marker>();
+  private lastMouseUpdate = 0;
+  private lastSpiderfyActive = false;
 
   readonly mapLoaded = signal<boolean>(false);
   readonly loadingData = signal<boolean>(true);
@@ -86,6 +90,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly expandedWildlifeGroups = signal<{ [key: string]: boolean }>({
     unique: true,
   });
+  readonly poiExpanded = signal<boolean>(false);
+  readonly vehicleSearch = signal<string>('');
   readonly selectedWildlifeKey = signal<string | null>(null);
   readonly wildlifeCount = signal<number>(0);
 
@@ -192,6 +198,29 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     return this.mapData.allMarkers().filter((m) => m.collectible).length;
   });
 
+  readonly categoryProgressList = computed<
+    { key: string; label: string; icon: string; done: number; total: number; pct: number }[]
+  >(() => {
+    const col = this.tracking.collectedMarkersMap();
+    return this.mapData
+      .categories()
+      .filter((c) => c.collectible && c.markers.length > 0)
+      .map((c) => {
+        const total = c.collectionSize || c.markers.length;
+        const done = c.markers.filter((m) => !!col[m.key]).length;
+        const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+        return { key: c.key, label: c.label, icon: c.icon, done, total, pct };
+      })
+      .sort((a, b) => b.done - a.done || a.label.localeCompare(b.label));
+  });
+
+  readonly filteredVehicleCategories = computed<MapCategory[]>(() => {
+    const q = this.vehicleSearch().trim().toLowerCase();
+    const list = this.categoriesForSection('vehicles');
+    if (!q) return list;
+    return list.filter((c) => c.label.toLowerCase().includes(q) || c.key.toLowerCase().includes(q));
+  });
+
   readonly checklistItems = computed<MapMarker[]>(() => {
     const cat = this.checklistCategory();
     const status = this.checklistStatus();
@@ -233,6 +262,32 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (!this.mapLoaded()) return;
       this.syncToolsToMap();
     });
+
+    effect(() => {
+      const m = this.selectedMarker();
+      if (!this.mapLoaded() || !this.map) return;
+      this.syncAnchoredPopup(m);
+    });
+  }
+
+  private syncAnchoredPopup(m: MapMarker | null): void {
+    if (!this.map) return;
+    if (!m) {
+      this.markerPopup?.remove();
+      return;
+    }
+    const hostEl = this.popupHost?.nativeElement;
+    if (!hostEl) return;
+
+    if (!this.markerPopup) {
+      this.markerPopup = new maplibregl.Popup({
+        closeButton: false,
+        closeOnClick: false,
+        maxWidth: '340px',
+        offset: 14,
+      });
+    }
+    this.markerPopup.setLngLat([m.lng, m.lat]).setDOMContent(hostEl).addTo(this.map);
   }
 
   async ngOnInit(): Promise<void> {
@@ -350,9 +405,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.map.on('mousemove', (e) => {
+      const now = performance.now();
+      if (now - this.lastMouseUpdate < 50) return;
+      this.lastMouseUpdate = now;
       this.cursorLng.set(e.lngLat.lng);
       this.cursorLat.set(e.lngLat.lat);
-      this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
+      if (this.hoveredMarker()) {
+        this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
+      }
     });
 
     this.map.on('click', (e) => {
@@ -380,7 +440,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.map.on('zoomend', () => {
-      if (this.tracking.spiderfyEnabled()) {
+      if (!this.map || !this.tracking.spiderfyEnabled()) return;
+      const isSpiderfyNow = this.map.getZoom() >= 15;
+      if (isSpiderfyNow || this.lastSpiderfyActive) {
         void this.syncMarkersToMap();
       }
     });
@@ -576,7 +638,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const collected = this.tracking.collectedMarkersMap();
     const hideCollected = this.tracking.hideCollected();
     const sizeMult = this.tracking.markerSize();
-    const spiderfy = this.tracking.spiderfyEnabled();
+    const spiderfyActive = this.tracking.spiderfyEnabled() && this.map.getZoom() >= 15;
+    this.lastSpiderfyActive = spiderfyActive;
     const zoom = this.map.getZoom();
 
     const cats = this.mapData.categories();
@@ -589,15 +652,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       for (const m of cat.markers) {
         if (hideCollected && collected[m.key]) continue;
         activeMarkers.push(m);
-        if (m.icon) neededIcons.add(m.icon);
+        if (m.icon && !this.loadedIconSet.has(m.icon)) neededIcons.add(m.icon);
       }
     }
 
-    await this.ensureIconsLoaded([...neededIcons]);
+    if (neededIcons.size > 0) {
+      await this.ensureIconsLoaded([...neededIcons]);
+    }
 
-    // Optional spiderfy offset for overlapping markers
+    // Optional spiderfy offset for overlapping markers when zoomed in (>= 15)
     const coordGroups = new Map<string, MapMarker[]>();
-    if (spiderfy && zoom >= 12) {
+    if (spiderfyActive) {
       for (const m of activeMarkers) {
         const bucket = `${m.lng.toFixed(5)}:${m.lat.toFixed(5)}`;
         const arr = coordGroups.get(bucket) ?? [];
@@ -609,7 +674,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const offsetRadius = 0.00018 * Math.pow(2, 14 - Math.min(zoom, 17));
     const features: any[] = [];
 
-    if (spiderfy && zoom >= 12) {
+    if (spiderfyActive) {
       for (const group of coordGroups.values()) {
         group.forEach((m, idx) => {
           let lng = m.lng;
@@ -955,6 +1020,41 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     return this.mapData.categories().filter((c) => c.sectionKey === sectionKey);
   }
 
+  poiCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'locations' && c.groupKey === 'points_of_interest');
+  }
+
+  nonPoiLocationCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'locations' && c.groupKey !== 'points_of_interest');
+  }
+
+  hideAllVehicleCategories(): void {
+    const vehicleKeys = new Set(this.categoriesForSection('vehicles').map((c) => c.key));
+    const current = this.tracking.activeProfile()?.visibleCategories ?? [];
+    const remaining = current.filter((k) => !vehicleKeys.has(k));
+    this.tracking.showAllCategories(remaining);
+  }
+
+  openCategoryChecklist(categoryKey: string): void {
+    this.checklistCategory.set(categoryKey);
+    this.checklistOpen.set(true);
+  }
+
+  checklistItemLabel(ck: string): string {
+    const suffix = ck.split(':').pop() || ck;
+    const i18nKey = `ui.popup.robbery_${suffix.replace(/[A-Z]/g, (m) => '_' + m.toLowerCase())}`;
+    if (this.i18n.has(i18nKey)) return this.i18n.t(i18nKey);
+    return suffix
+      .replace(/([A-Z])/g, ' $1')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (c) => c.toUpperCase())
+      .trim();
+  }
+
   categoryLabel(categoryKey: string): string {
     return (
       this.mapData.categories().find((c) => c.key === categoryKey)?.label ||
@@ -1009,10 +1109,16 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   getScreenshotUrl(screenshot: string): string {
     if (/^https?:\/\//.test(screenshot)) return screenshot;
-    if (screenshot.startsWith('media/gtavi/')) {
-      return `https://map-tiles.b-cdn.net/${screenshot}`;
-    }
     return `assets/${screenshot}`;
+  }
+
+  onScreenshotError(event: Event, screenshot: string): void {
+    const img = event.target as HTMLImageElement;
+    if (!img || img.dataset['fallbackTried']) return;
+    img.dataset['fallbackTried'] = '1';
+    if (screenshot.startsWith('media/gtavi/')) {
+      img.src = `https://map-tiles.b-cdn.net/${screenshot}`;
+    }
   }
 
   // Language Change
@@ -1125,11 +1231,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         }))
       );
       this.saveDialogOpen.set(true);
-    } catch {
-      this.showToast(
-        this.i18n.t('ui.save_import.invalid_sarc', undefined, 'Invalid or unsupported GTA VI save file.'),
-        true
-      );
+    } catch (err: any) {
+      const msg =
+        err?.message && String(err.message).includes('ASAV')
+          ? String(err.message)
+          : this.i18n.t('ui.save_import.invalid_sarc', undefined, 'Invalid or unsupported GTA VI save file.');
+      this.showToast(msg, true);
     }
   }
 

@@ -62,9 +62,13 @@ describe('GTAVI Map Core Logic', () => {
     expect(svc.customMarkers()[0].title).toBe('Imported Pin');
   });
 
-  it('rejects invalid SARC save headers', async () => {
+  it('rejects invalid SARC save headers and identifies ASAV containers', async () => {
     const parser = new SaveParserService();
     const badBytes = new Uint8Array(32);
     await expect(parser.parseSaveBytes(badBytes)).rejects.toThrow();
+
+    const asavBytes = new Uint8Array(32);
+    new DataView(asavBytes.buffer).setUint32(0, 1447121729, true);
+    await expect(parser.parseSaveBytes(asavBytes)).rejects.toThrow(/ASAV/);
   });
 });

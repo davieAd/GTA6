@@ -52,8 +52,15 @@ export class SaveParserService {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     const u32 = (offset: number) => view.getUint32(offset, true);
 
-    // Magic: "CRVS" / 0x56435253 = 1447121738, version = 3
-    this.fail(bytes.length >= 16 && bytes.length <= MAX_SAVE_BYTES && u32(0) === 1447121738 && u32(4) === 3);
+    const magic = u32(0);
+    // 0x56415341 ("ASAV") is the unextracted PS5 save container before GarlicTransfer decryption
+    if (magic === 1447121729) {
+      throw new Error(
+        'Detected unextracted PS5 ASAV save container. Use GarlicTransfer to extract/decrypt it into SARC0000–SARC0014 (SARC v3) first.'
+      );
+    }
+    // Magic: 0x5643524A (1447121738), version = 3
+    this.fail(bytes.length >= 16 && bytes.length <= MAX_SAVE_BYTES && magic === 1447121738 && u32(4) === 3);
 
     const primaryCount = u32(8);
     const totalCount = primaryCount + u32(12);
@@ -203,8 +210,8 @@ export class SaveParserService {
   }
 
   async parseSaveBytes(bytes: Uint8Array): Promise<SaveProgressResult> {
-    const idx = await this.getSaveIndex();
     const chunks = this.parseSarcChunks(bytes);
+    const idx = await this.getSaveIndex();
     const inv = this.readInventoryFlags(chunks['$0xe4fcc5fa'] ?? {});
     const statsChunk = chunks['$0x0635cbd9'] ?? {};
 

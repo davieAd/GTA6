@@ -209,7 +209,39 @@
                 </button>
                 @if (expandedSections()[sec.key]) {
                   <div class="grid grid-cols-1 gap-1 mt-1">
-                    @for (cat of categoriesForSection(sec.key); track cat.key) {
+                    @if (sec.key === 'locations' && poiCategories().length > 0) {
+                      <div class="rounded bg-white/4 px-1.5 py-1">
+                        <button
+                          type="button"
+                          (click)="poiExpanded.set(!poiExpanded())"
+                          class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#ff4fa3] cursor-pointer"
+                        >
+                          <span>Points of Interest</span>
+                          <span class="text-[10px] text-[#b3a4c2]">{{ poiExpanded() ? '▾' : '▸' }}</span>
+                        </button>
+                        @if (poiExpanded()) {
+                          <div class="pl-2 mt-1 space-y-0.5">
+                            @for (cat of poiCategories(); track cat.key) {
+                              <div
+                                class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition group"
+                                [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
+                              >
+                                <button
+                                  type="button"
+                                  (click)="tracking.toggleCategoryVisibility(cat.key)"
+                                  class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer"
+                                >
+                                  <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                  <span class="truncate text-white">{{ cat.label }}</span>
+                                </button>
+                                <span class="text-[10px] text-[#b3a4c2]">{{ cat.markers.length }}</span>
+                              </div>
+                            }
+                          </div>
+                        }
+                      </div>
+                    }
+                    @for (cat of (sec.key === 'locations' ? nonPoiLocationCategories() : categoriesForSection(sec.key)); track cat.key) {
                       <div
                         class="flex items-center justify-between px-2 py-1 rounded hover:bg-white/8 text-xs transition group"
                         [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
@@ -223,7 +255,9 @@
                           <span class="truncate text-white">{{ cat.label }}</span>
                         </button>
                         <div class="flex items-center gap-1.5 shrink-0">
-                          <span class="text-[10px] text-[#b3a4c2]">{{ cat.markers.length }}</span>
+                          <span class="text-[10px] text-[#b3a4c2]">
+                            {{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}
+                          </span>
                           <button
                             type="button"
                             (click)="tracking.soloCategory(cat.key)"
@@ -253,18 +287,36 @@
                 <span>{{ expandedSections()['vehicles'] ? '▾' : '▸' }}</span>
               </button>
               @if (expandedSections()['vehicles']) {
-                <div class="grid grid-cols-1 gap-1 mt-1 max-h-64 overflow-y-auto pr-1">
-                  @for (cat of categoriesForSection('vehicles'); track cat.key) {
+                <div class="mt-1 space-y-1.5">
+                  <div class="flex gap-1.5">
+                    <input
+                      type="search"
+                      [ngModel]="vehicleSearch()"
+                      (ngModelChange)="vehicleSearch.set($event)"
+                      placeholder="Filter vehicles..."
+                      class="flex-1 px-2 py-1 rounded bg-[#18121e] border border-white/15 text-[11px] text-white"
+                    />
                     <button
                       type="button"
-                      (click)="tracking.toggleCategoryVisibility(cat.key)"
-                      class="flex items-center justify-between px-2 py-1 rounded hover:bg-white/8 text-xs transition cursor-pointer"
-                      [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
+                      (click)="hideAllVehicleCategories()"
+                      class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] text-white cursor-pointer"
                     >
-                      <span class="truncate text-white">{{ cat.label }}</span>
-                      <span class="text-[10px] text-[#b3a4c2]">{{ cat.markers.length }}</span>
+                      Hide All
                     </button>
-                  }
+                  </div>
+                  <div class="grid grid-cols-1 gap-1 max-h-64 overflow-y-auto pr-1">
+                    @for (cat of filteredVehicleCategories(); track cat.key) {
+                      <button
+                        type="button"
+                        (click)="tracking.toggleCategoryVisibility(cat.key)"
+                        class="flex items-center justify-between px-2 py-1 rounded hover:bg-white/8 text-xs transition cursor-pointer"
+                        [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
+                      >
+                        <span class="truncate text-white">{{ cat.label }}</span>
+                        <span class="text-[10px] text-[#b3a4c2]">{{ cat.markers.length }}</span>
+                      </button>
+                    }
+                  </div>
                 </div>
               }
             </section>
@@ -364,6 +416,25 @@
               {{ i18n.t('ui.menu.clear_markers', undefined, 'Remove my markers') }}
             </button>
 
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>Show customization settings</span>
+              <input
+                type="checkbox"
+                [ngModel]="tracking.showCustomization()"
+                (ngModelChange)="tracking.showCustomization.set($event)"
+                class="accent-[#ff4fa3]"
+              />
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span>Show import/export settings</span>
+              <input
+                type="checkbox"
+                [ngModel]="tracking.showImportExport()"
+                (ngModelChange)="tracking.showImportExport.set($event)"
+                class="accent-[#ff4fa3]"
+              />
+            </label>
+
             <button
               type="button"
               (click)="confirmDialog.set('reset-progress')"
@@ -374,7 +445,8 @@
           </section>
 
           <!-- Customization -->
-          <section class="border-b border-white/8 pb-3 space-y-2 text-xs">
+          @if (tracking.showCustomization()) {
+            <section class="border-b border-white/8 pb-3 space-y-2 text-xs">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#b3a4c2]">
               {{ i18n.t('ui.menu.customization', undefined, 'Customization') }}
             </h2>
@@ -413,10 +485,12 @@
                 class="accent-[#ff4fa3]"
               />
             </label>
-          </section>
+            </section>
+          }
 
           <!-- Import / Export & Tray Auto-Save -->
-          <section class="pb-4 space-y-2 text-xs">
+          @if (tracking.showImportExport()) {
+            <section class="pb-4 space-y-2 text-xs">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#b3a4c2]">
               {{ i18n.t('ui.menu.import_export', undefined, 'Import / Export') }}
             </h2>
@@ -460,7 +534,8 @@
                 </div>
               </div>
             }
-          </section>
+            </section>
+          }
         }
       </div>
     </aside>
@@ -526,6 +601,29 @@
             >
               Open Interactive Checklist
             </button>
+          </div>
+
+          <!-- Per-Category Progress Bars -->
+          <div class="space-y-2">
+            <div class="text-[11px] text-[#b3a4c2] uppercase">Collectibles Breakdown</div>
+            @for (cp of categoryProgressList(); track cp.key) {
+              <button
+                type="button"
+                (click)="openCategoryChecklist(cp.key)"
+                class="w-full text-left p-2 rounded bg-[#18121e] border border-white/8 hover:border-[#ff4fa3]/50 space-y-1 transition cursor-pointer"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <img [src]="'assets/images/icons/' + cp.icon + '.png'" alt="" class="w-3.5 h-3.5 object-contain shrink-0" />
+                    <span class="truncate text-white">{{ cp.label }}</span>
+                  </div>
+                  <span class="text-[10px] text-[#b3a4c2] shrink-0">{{ cp.done }} / {{ cp.total }}</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-[#ff4fa3] to-[#38bdf8]" [style.width.%]="cp.pct"></div>
+                </div>
+              </button>
+            }
           </div>
         }
 
@@ -616,69 +714,76 @@
     </div>
   }
 
-  <!-- Selected Marker Popup Card -->
-  @if (selectedMarker(); as m) {
-    <div class="fixed bottom-12 left-1/2 -translate-x-1/2 z-30 w-80 max-w-[92vw] rounded-xl bg-[#211829]/98 border border-[#ff4fa3]/45 shadow-2xl p-4 space-y-2.5">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h3 class="text-sm font-bold text-white leading-snug">{{ m.title }}</h3>
-          <div class="text-[11px] text-[#ff4fa3]">{{ categoryLabel(m.categoryKey) }}</div>
+  <!-- Anchored MapLibre Popup Host -->
+  <div class="hidden">
+    <div #popupHost class="w-72 p-3.5 space-y-2 text-xs">
+      @if (selectedMarker(); as m) {
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white leading-snug">{{ m.title }}</h3>
+            <div class="text-[11px] text-[#ff4fa3]">{{ categoryLabel(m.categoryKey) }}</div>
+          </div>
+          <button type="button" (click)="selectedMarker.set(null)" class="text-[#b3a4c2] hover:text-white text-lg leading-none cursor-pointer">×</button>
         </div>
-        <button type="button" (click)="selectedMarker.set(null)" class="text-[#b3a4c2] hover:text-white text-lg leading-none cursor-pointer">×</button>
-      </div>
 
-      @if (m.description) {
-        <p class="text-xs text-[#d6cbe0] leading-relaxed max-h-28 overflow-y-auto">{{ m.description }}</p>
-      }
+        @if (m.description) {
+          <p class="text-xs text-[#d6cbe0] leading-relaxed max-h-28 overflow-y-auto">{{ m.description }}</p>
+        }
 
-      @if (m.screenshot) {
-        <button
-          type="button"
-          (click)="lightboxUrl.set(getScreenshotUrl(m.screenshot)); lightboxCaption.set(m.title)"
-          class="w-full rounded-lg overflow-hidden border border-white/15 hover:border-[#ff4fa3] transition cursor-pointer"
-        >
-          <img [src]="getScreenshotUrl(m.screenshot)" [alt]="m.title" class="w-full h-32 object-cover" />
-        </button>
-      }
+        @if (m.screenshot) {
+          <button
+            type="button"
+            (click)="lightboxUrl.set(getScreenshotUrl(m.screenshot)); lightboxCaption.set(m.title)"
+            class="w-full rounded-lg overflow-hidden border border-white/15 hover:border-[#ff4fa3] transition cursor-pointer"
+          >
+            <img
+              [src]="getScreenshotUrl(m.screenshot)"
+              (error)="onScreenshotError($event, m.screenshot)"
+              [alt]="m.title"
+              class="w-full h-32 object-cover"
+            />
+          </button>
+        }
 
-      @if (m.checklistKeys?.length) {
-        <div class="space-y-1 border-t border-white/10 pt-2">
-          @for (ck of m.checklistKeys; track ck) {
-            <label class="flex items-center gap-2 text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                [checked]="tracking.isChecklistDone(ck)"
-                (change)="tracking.toggleChecklistItem(ck)"
-                class="accent-[#ff4fa3]"
-              />
-              <span>{{ ck }}</span>
-            </label>
+        @if (m.checklistKeys?.length) {
+          <div class="space-y-1 border-t border-white/10 pt-2">
+            @for (ck of m.checklistKeys; track ck) {
+              <label class="flex items-center gap-2 text-xs cursor-pointer">
+                <input
+                  type="checkbox"
+                  [checked]="tracking.isChecklistDone(ck)"
+                  (change)="tracking.toggleChecklistItem(ck)"
+                  class="accent-[#ff4fa3]"
+                />
+                <span>{{ checklistItemLabel(ck) }}</span>
+              </label>
+            }
+          </div>
+        }
+
+        <div class="flex items-center gap-2 pt-1">
+          <button
+            type="button"
+            (click)="copyMarkerLink(m)"
+            class="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-xs transition cursor-pointer"
+          >
+            {{ copiedLink() ? 'Copied!' : 'Copy link' }}
+          </button>
+          @if (m.collectible) {
+            <button
+              type="button"
+              (click)="tracking.toggleMarkerCollected(m.key)"
+              class="flex-1 py-1.5 px-3 rounded text-xs font-semibold transition cursor-pointer"
+              [class.bg-emerald-600]="!tracking.isMarkerCollected(m.key)"
+              [class.bg-white/15]="tracking.isMarkerCollected(m.key)"
+            >
+              {{ tracking.isMarkerCollected(m.key) ? 'Remove from collected' : 'Mark as collected' }}
+            </button>
           }
         </div>
       }
-
-      <div class="flex items-center gap-2 pt-1">
-        <button
-          type="button"
-          (click)="copyMarkerLink(m)"
-          class="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-xs transition cursor-pointer"
-        >
-          {{ copiedLink() ? 'Copied!' : 'Copy link' }}
-        </button>
-        @if (m.collectible) {
-          <button
-            type="button"
-            (click)="tracking.toggleMarkerCollected(m.key)"
-            class="flex-1 py-1.5 px-3 rounded text-xs font-semibold transition cursor-pointer"
-            [class.bg-emerald-600]="!tracking.isMarkerCollected(m.key)"
-            [class.bg-white/15]="tracking.isMarkerCollected(m.key)"
-          >
-            {{ tracking.isMarkerCollected(m.key) ? 'Remove from collected' : 'Mark as collected' }}
-          </button>
-        }
-      </div>
     </div>
-  }
+  </div>
 
   <!-- Right-Click Map Context Menu -->
   @if (contextMenuPos(); as ctx) {
@@ -723,19 +828,35 @@
           <span>Description</span>
           <textarea [(ngModel)]="markerFormDesc" name="desc" rows="3" maxlength="500" class="w-full px-3 py-1.5 rounded bg-[#18121e] border border-white/15 text-white"></textarea>
         </label>
-        <div class="grid grid-cols-2 gap-3">
-          <label class="block space-y-1">
-            <span>Icon</span>
-            <select [(ngModel)]="markerFormIcon" name="icon" class="w-full px-2 py-1.5 rounded bg-[#18121e] border border-white/15 text-white">
-              @for (ic of mapData.markerIcons(); track ic) {
-                <option [value]="ic">{{ ic }}</option>
-              }
-            </select>
-          </label>
-          <label class="block space-y-1">
-            <span>Color</span>
-            <input type="color" [(ngModel)]="markerFormColor" name="color" class="w-full h-8 rounded bg-[#18121e] border border-white/15" />
-          </label>
+        <div class="flex items-center gap-3">
+          <div
+            class="w-[46px] h-[46px] shrink-0 border-2 border-white flex items-center justify-center shadow-lg"
+            [style.background-color]="markerFormColor()"
+            [style.border-radius]="markerFormBg() === 'square' ? '8px' : '9999px'"
+          >
+            <img [src]="'assets/images/icons/' + markerFormIcon() + '.png'" alt="Preview" class="w-7 h-7 object-contain" />
+          </div>
+          <div class="grid grid-cols-3 gap-2 flex-1">
+            <label class="block space-y-1">
+              <span>Icon</span>
+              <select [(ngModel)]="markerFormIcon" name="icon" class="w-full px-2 py-1.5 rounded bg-[#18121e] border border-white/15 text-white">
+                @for (ic of mapData.markerIcons(); track ic) {
+                  <option [value]="ic">{{ ic }}</option>
+                }
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span>Shape</span>
+              <select [(ngModel)]="markerFormBg" name="bg" class="w-full px-2 py-1.5 rounded bg-[#18121e] border border-white/15 text-white">
+                <option value="circle">Circle</option>
+                <option value="square">Square</option>
+              </select>
+            </label>
+            <label class="block space-y-1">
+              <span>Color</span>
+              <input type="color" [(ngModel)]="markerFormColor" name="color" class="w-full h-8 rounded bg-[#18121e] border border-white/15" />
+            </label>
+          </div>
         </div>
         <label class="block space-y-1">
           <span>Icon size: {{ (markerFormScale() * 100).toFixed(0) }}%</span>
