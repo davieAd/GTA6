@@ -23,6 +23,7 @@ import {
   SaveProgressResult,
 } from './models/gtavi-map.model';
 import { I18nService, SUPPORTED_LANGUAGES } from './services/i18n.service';
+import { BlipIconService } from './services/blip-icon.service';
 import { MAIN_SECTIONS, MapDataService } from './services/map-data.service';
 import { MAX_SAVE_BYTES, SaveParserService } from './services/save-parser.service';
 import { Native3DLayerHandle, Native3DService } from './services/native-3d.service';
@@ -44,6 +45,7 @@ let pmtilesProtocolRegistered = false;
 })
 export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
+  readonly blipIcons = inject(BlipIconService);
   readonly mapData = inject(MapDataService);
   readonly tracking = inject(TrackingService);
   private readonly saveParser = inject(SaveParserService);
@@ -69,6 +71,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   readonly mapLoaded = signal<boolean>(false);
   readonly loadingData = signal<boolean>(true);
+  readonly sidebarIconUrls = signal<Record<string, string>>({});
   readonly loading3D = signal<boolean>(false);
   readonly error3D = signal<string | null>(null);
 
@@ -206,6 +209,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     return this.mapData.allMarkers().filter((m) => m.collectible).length;
   });
 
+  readonly completionPercent = computed<number>(() => {
+    const total = this.totalCollectibles();
+    if (!total) return 0;
+    return Math.min(100, Math.round((this.tracking.collectedCount() / total) * 1000) / 10);
+  });
+
+  readonly pizzaChartBackground = computed<string>(() => {
+    const pct = this.completionPercent();
+    return `conic-gradient(#f4a6ce 0% ${pct}%, rgba(255, 255, 255, 0.1) ${pct}% 100%)`;
+  });
+
   readonly categoryProgressList = computed<
     { key: string; label: string; icon: string; done: number; total: number; pct: number }[]
   >(() => {
@@ -299,7 +313,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
-    await this.i18n.init('en');
+    await Promise.all([this.i18n.init('en'), this.blipIcons.init()]);
     await this.mapData.loadAll();
     this.tracking.initialize(this.mapData.categories());
 
@@ -310,6 +324,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.loadingData.set(false);
+    void this.preloadSidebarIcons();
     this.checkUrlMarkerParam();
   }
 
@@ -339,8 +354,37 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private initMap(): void {
     maplibregl.setWorkerUrl('assets/maplibre-gl-worker.js');
     if (!pmtilesProtocolRegistered) {
-      const protocol = new Protocol();
-      maplibregl.addProtocol('pmtiles', protocol.tile);
+      if (typeof Worker !== 'undefined') {
+        const pmtilesWorker = new Worker(new URL('./workers/pmtiles.worker', import.meta.url), {
+          type: 'module',
+        });
+        let reqId = 1;
+        const pending = new Map<
+          number,
+          { resolve: (val: any) => void; reject: (err: any) => void }
+        >();
+        pmtilesWorker.onmessage = (ev: MessageEvent) => {
+          const { id, result, error } = ev.data;
+          const entry = pending.get(id);
+          if (!entry) return;
+          pending.delete(id);
+          if (error) entry.reject(new Error(error));
+          else entry.resolve(result);
+        };
+        maplibregl.addProtocol('pmtiles', (params, abortController) => {
+          return new Promise((resolve, reject) => {
+            const id = reqId++;
+            pending.set(id, { resolve, reject });
+            abortController.signal.addEventListener('abort', () => {
+              pending.delete(id);
+            });
+            pmtilesWorker.postMessage({ id, params: { url: params.url, type: params.type } });
+          });
+        });
+      } else {
+        const protocol = new Protocol();
+        maplibregl.addProtocol('pmtiles', protocol.tile);
+      }
       pmtilesProtocolRegistered = true;
     }
 
@@ -392,8 +436,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
     this.map.addControl(
       new maplibregl.AttributionControl({
-        compact: true,
-        customAttribution: 'Map imagery: Rockstar Games | MapLibre',
+        compact: false,
+        customAttribution: 'Map imagery: Rockstar Games',
       }),
       'bottom-right'
     );
@@ -622,23 +666,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const inFlight = this.loadingIcons.get(name);
     if (inFlight) return inFlight;
 
-    const prom = new Promise<void>((resolve) => {
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        if (this.map && !this.map.hasImage(name)) {
-          this.map.addImage(name, img);
+    const prom = this.blipIcons
+      .renderIconImageData(name)
+      .then((imgData) => {
+        if (imgData && this.map && !this.map.hasImage(name)) {
+          this.map.addImage(name, imgData, { pixelRatio: 1 });
         }
         this.loadedIconSet.add(name);
         this.loadingIcons.delete(name);
-        resolve();
-      };
-      img.onerror = () => {
+      })
+      .catch(() => {
         this.loadingIcons.delete(name);
-        resolve();
-      };
-      img.src = `assets/images/icons/${name}.png`;
-    });
+      });
 
     this.loadingIcons.set(name, prom);
     return prom;
@@ -1204,6 +1243,21 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     void navigator.clipboard?.writeText(url);
     this.copiedLink.set(true);
     setTimeout(() => this.copiedLink.set(false), 1800);
+  }
+
+  private async preloadSidebarIcons(): Promise<void> {
+    const uniqueIcons = [...new Set(this.mapData.categories().map((c) => c.icon).filter(Boolean))];
+    const entries = await Promise.all(
+      uniqueIcons.map(async (iconId) => [iconId, await this.blipIcons.getSidebarIconUrl(iconId)] as const)
+    );
+    this.sidebarIconUrls.set(Object.fromEntries(entries));
+  }
+
+  sidebarIconUrl(iconId: string): string {
+    const cached = this.sidebarIconUrls()[iconId];
+    if (cached) return cached;
+    const base = iconId.split('--tint-')[0];
+    return `assets/images/icons/${base}.png`;
   }
 
   getScreenshotUrl(screenshot: string): string {

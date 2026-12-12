@@ -9,6 +9,7 @@ import {
   WildlifeGroup,
 } from '../models/gtavi-map.model';
 import { gameWorldToLngLat } from '../utils/coordinates';
+import { BlipIconService } from './blip-icon.service';
 import { I18nService } from './i18n.service';
 
 export const WILDLIFE_GROUP_DEFS: { key: string; species: string[] }[] = [
@@ -123,6 +124,7 @@ const DEFAULT_HIDDEN_GROUPS = new Set([
 })
 export class MapDataService {
   private readonly i18n = inject(I18nService);
+  private readonly blipIcons = inject(BlipIconService);
 
   readonly markerIcons = signal<string[]>([]);
   readonly categories = signal<MapCategory[]>([]);
@@ -200,7 +202,8 @@ export class MapDataService {
 
       const i18nKey = rawCat.i18nKey ?? rawCat.key;
       const catLabel = this.i18n.t(`base.${i18nKey}.name`);
-      const catIcon = rawCat.icon ?? i18nKey;
+      const catIconRaw = rawCat.icon ?? i18nKey;
+      const catIcon = this.blipIcons.buildIconId(catIconRaw, rawCat.color);
       const isNormalVehicle =
         groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
       const defaultVisible = !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !isNormalVehicle;
@@ -229,13 +232,18 @@ export class MapDataService {
           desc = this.i18n.t(`base.${i18nKey}.description`);
         }
 
+        const rawIcon = (m.icon ?? catIconRaw) as string;
+        const markerColor = (m['color'] ?? rawCat.color) as string | number | undefined;
+        const composedIcon = this.blipIcons.buildIconId(rawIcon, markerColor);
+
         mappedMarkers.push({
           key: m.key,
           categoryKey: rawCat.key,
           groupKey,
           title,
           description: desc,
-          icon: m.icon ?? catIcon,
+          icon: composedIcon,
+          color: markerColor,
           scale: m.scale ?? rawCat.scale ?? 0.45,
           x: m.x,
           y: m.y,

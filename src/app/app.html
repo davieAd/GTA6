@@ -58,7 +58,7 @@
   </div>
 
   <!-- Bottom-Right 3D Map Toggle Button (above MapLibre zoom controls) -->
-  <div class="fixed bottom-28 right-2.5 z-20 flex flex-col items-end gap-1">
+  <div class="fixed bottom-[116px] right-2.5 z-20 flex flex-col items-end gap-1">
     <button
       type="button"
       (click)="toggle3DMode()"
@@ -183,7 +183,7 @@
                 (click)="flyToMarker(m)"
                 class="w-full text-left px-2.5 py-2 rounded bg-white/5 hover:bg-white/12 flex items-center gap-2 transition cursor-pointer"
               >
-                <img [src]="'assets/images/icons/' + m.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                <img [src]="sidebarIconUrl(m.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                 <div class="min-w-0 flex-1">
                   <div class="text-xs font-medium text-white truncate">{{ m.title }}</div>
                   <div class="text-[10px] text-[#c5b1cd] truncate">{{ categoryLabel(m.categoryKey) }}</div>
@@ -225,7 +225,7 @@
                               @for (cat of poiCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition group" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -250,7 +250,7 @@
                               @for (cat of shopLocationCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition group" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -275,7 +275,7 @@
                               @for (cat of styleLocationCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition group" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -300,7 +300,7 @@
                               @for (cat of foodDrinkLocationCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition group" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -328,7 +328,7 @@
                               @for (cat of robberyTargetCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -353,7 +353,7 @@
                               @for (cat of gangCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -378,7 +378,7 @@
                               @for (cat of dropoffCategories(); track cat.key) {
                                 <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                   <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                    <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
                                   <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
@@ -405,7 +405,7 @@
                             @for (cat of cardCategories(); track cat.key) {
                               <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
                                 <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                  <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                  <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                   <span class="truncate text-white">{{ cat.label }}</span>
                                 </button>
                                 <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
@@ -426,7 +426,7 @@
                           (click)="tracking.toggleCategoryVisibility(cat.key)"
                           class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer"
                         >
-                          <img [src]="'assets/images/icons/' + cat.icon + '.png'" alt="" class="w-4 h-4 object-contain shrink-0" />
+                          <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                           <span class="truncate text-white">{{ cat.label }}</span>
                         </button>
                         <div class="flex items-center gap-1.5 shrink-0">
@@ -544,6 +544,37 @@
                 }
               </div>
             }
+          </section>
+
+          <!-- Overall Completion Progress (Pizza Circle) -->
+          <section class="border-b border-white/8 pb-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-[#c5b1cd]">
+                Completion Progress
+              </h2>
+              <button
+                type="button"
+                (click)="rightSidebarOpen.set(true); rightTab.set('progress')"
+                class="text-[10px] text-[#f4a6ce] hover:underline cursor-pointer"
+              >
+                Breakdown
+              </button>
+            </div>
+            <div class="flex items-center gap-3 p-2.5 rounded-lg bg-[#18121e] border border-[#eea8cf38]">
+              <div
+                class="w-12 h-12 rounded-full shrink-0 border border-[#eea8cf80] shadow-inner"
+                [style.background]="pizzaChartBackground()"
+                [title]="completionPercent() + '% complete'"
+              ></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-white leading-tight">
+                  {{ tracking.collectedCount() }} / {{ totalCollectibles() }}
+                </div>
+                <div class="text-[11px] text-[#f4a6ce] font-semibold">
+                  {{ completionPercent() }}% Complete
+                </div>
+              </div>
+            </div>
           </section>
 
           <!-- Save Progress (PS5 SARC0000 - SARC0014) -->
@@ -763,11 +794,20 @@
             </div>
           </div>
 
-          <!-- Overall Progress -->
-          <div class="p-3 rounded-lg bg-[#18121e] border border-white/10 space-y-1.5">
-            <div class="flex justify-between">
-              <span class="text-[#c5b1cd]">Collected Markers</span>
-              <strong class="text-white">{{ tracking.collectedCount() }} / {{ totalCollectibles() }}</strong>
+          <!-- Overall Progress (Pizza Circle) -->
+          <div class="p-3 rounded-lg bg-[#18121e] border border-[#eea8cf38] space-y-2">
+            <div class="flex items-center gap-3">
+              <div
+                class="w-14 h-14 rounded-full shrink-0 border border-[#eea8cf80] shadow-inner"
+                [style.background]="pizzaChartBackground()"
+              ></div>
+              <div class="flex-1">
+                <div class="text-[11px] text-[#c5b1cd]">Completable Markers</div>
+                <div class="text-base font-bold text-white">
+                  {{ tracking.collectedCount() }} / {{ totalCollectibles() }}
+                </div>
+                <div class="text-xs text-[#f4a6ce] font-semibold">{{ completionPercent() }}%</div>
+              </div>
             </div>
             <button
               type="button"
@@ -789,7 +829,7 @@
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <img [src]="'assets/images/icons/' + cp.icon + '.png'" alt="" class="w-3.5 h-3.5 object-contain shrink-0" />
+                    <img [src]="sidebarIconUrl(cp.icon)" alt="" class="w-3.5 h-3.5 object-contain shrink-0" />
                     <span class="truncate text-white">{{ cp.label }}</span>
                   </div>
                   <span class="text-[10px] text-[#c5b1cd] shrink-0">{{ cp.done }} / {{ cp.total }}</span>

@@ -20,6 +20,7 @@ export interface RawMarker {
   i18nNamespace?: string;
   icon?: string;
   icons?: string[];
+  color?: string | number;
   scale?: number;
   screenshot?: string;
   collectible?: boolean;
@@ -34,6 +35,7 @@ export interface RawCategory {
   group?: string;
   icon?: string;
   icons?: string[];
+  color?: string | number;
   scale?: number;
   collectible?: boolean;
   collectionSize?: number;
@@ -53,6 +55,7 @@ export interface MapMarker {
   title: string;
   description: string;
   icon: string;
+  color?: string | number;
   scale: number;
   x: number;
   y: number;
