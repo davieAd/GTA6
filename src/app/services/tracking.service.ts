@@ -31,6 +31,7 @@ export class TrackingService {
   // View & UI Settings
   readonly language = signal<string>('en');
   readonly selectedTileset = signal<'game' | 'night'>('game');
+  readonly always3DMode = signal<boolean>(true);
   readonly is3DMode = signal<boolean>(true);
   readonly markerSize = signal<number>(1);
   readonly regionLabelsEnabled = signal<boolean>(true);
@@ -190,7 +191,9 @@ export class TrackingService {
   private applyLoadedSettings(s: NonNullable<TrackingExportBundle['settings']>): void {
     this.language.set(s.language || 'en');
     this.selectedTileset.set(s.tileset || 'game');
-    this.is3DMode.set(s.is3DMode ?? true);
+    const always3D = s.always3DMode ?? true;
+    this.always3DMode.set(always3D);
+    this.is3DMode.set(always3D ? true : (s.is3DMode ?? true));
     this.markerSize.set(s.markerSize || 1);
     this.regionLabelsEnabled.set(s.regionLabelsEnabled ?? true);
     this.spiderfyEnabled.set(s.spiderfyEnabled ?? true);
@@ -228,6 +231,7 @@ export class TrackingService {
       settings: {
         language: this.language(),
         tileset: this.selectedTileset(),
+        always3DMode: this.always3DMode(),
         is3DMode: this.is3DMode(),
         markerSize: this.markerSize(),
         regionLabelsEnabled: this.regionLabelsEnabled(),

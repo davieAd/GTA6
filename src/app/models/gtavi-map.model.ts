@@ -159,6 +159,7 @@ export interface TrackingExportBundle {
   settings?: {
     language: string;
     tileset: 'game' | 'night';
+    always3DMode?: boolean;
     is3DMode?: boolean;
     markerSize: number;
     regionLabelsEnabled: boolean;

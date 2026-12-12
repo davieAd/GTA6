@@ -105,14 +105,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   // Sidebars & Popovers
   readonly leftSidebarOpen = signal<boolean>(true);
   readonly activeLeftTab = signal<
-    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food'
+    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings'
   >('all');
   readonly rightSidebarOpen = signal<boolean>(false);
   readonly rightTab = signal<'progress' | 'markers' | 'presets' | 'tools'>('progress');
   readonly layersMenuOpen = signal<boolean>(false);
 
   readonly leftNavTabs: {
-    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food';
+    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings';
     label: string;
   }[] = [
     { id: 'all', label: 'All Categories' },
@@ -122,6 +122,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     { id: 'robberies', label: 'Robberies' },
     { id: 'style', label: 'Shops & Style' },
     { id: 'food', label: 'Food & Drink' },
+    { id: 'settings', label: 'Settings' },
   ];
 
   readonly activeLeftTabTitle = computed(() => {
@@ -133,12 +134,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       robberies: 'ROBBERIES',
       style: 'SHOPS & STYLE',
       food: 'FOOD & DRINK',
+      settings: 'SETTINGS',
     };
     return titles[this.activeLeftTab()] || 'MAP FILTERS';
   });
 
   selectLeftTab(
-    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food'
+    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings'
   ): void {
     if (this.leftSidebarOpen() && this.activeLeftTab() === tab) {
       this.leftSidebarOpen.set(false);
