@@ -655,8 +655,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           },
         ],
       },
-      center: GTAVI_MAP_CONFIG.center,
-      zoom: GTAVI_MAP_CONFIG.zoom,
+      center: this.tracking.mapCenter() ?? GTAVI_MAP_CONFIG.center,
+      zoom: this.tracking.mapZoom() ?? GTAVI_MAP_CONFIG.zoom,
+      pitch: this.tracking.mapPitch() ?? (this.tracking.is3DMode() ? 50 : 0),
+      bearing: this.tracking.mapBearing() ?? 0,
       minZoom: GTAVI_MAP_CONFIG.minZoom,
       maxZoom: GTAVI_MAP_CONFIG.maxZoom,
       maxTileCacheSize: 512,
@@ -679,6 +681,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       await this.syncMarkersToMap();
       await this.syncRegionLabelsToMap();
       this.syncCustomMarkersToMap();
+
+      if (this.tracking.is3DMode()) {
+        void this.apply3DMode(true, false);
+      }
 
       const sel = this.selectedMarker();
       if (sel) {
@@ -767,6 +773,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           lat: e.lngLat.lat,
         });
       });
+    });
+
+    let saveViewTimer: ReturnType<typeof setTimeout> | null = null;
+    this.map.on('moveend', () => {
+      if (!this.map) return;
+      if (saveViewTimer) clearTimeout(saveViewTimer);
+      saveViewTimer = setTimeout(() => {
+        if (!this.map) return;
+        const c = this.map.getCenter();
+        this.tracking.saveMapView(
+          [c.lng, c.lat],
+          this.map.getZoom(),
+          this.map.getPitch(),
+          this.map.getBearing()
+        );
+      }, 400);
     });
 
     this.map.on('zoomend', () => {
@@ -1754,8 +1776,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   // 3D Map Toggle
   async toggle3DMode(): Promise<void> {
-    if (!this.map) return;
     const next = !this.tracking.is3DMode();
+    await this.apply3DMode(next, true);
+    this.tracking.saveToStorage();
+  }
+
+  private async apply3DMode(next: boolean, animate: boolean): Promise<void> {
+    if (!this.map) return;
     this.tracking.is3DMode.set(next);
     this.error3D.set(null);
 
@@ -1777,7 +1804,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (this.map.getLayer('background')) {
         this.map.setPaintProperty('background', 'background-color', bg);
       }
-      this.map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+      if (animate) {
+        this.map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+      } else {
+        this.map.jumpTo({ pitch: 0, bearing: 0 });
+      }
       this.map.dragRotate.disable();
       return;
     }
@@ -1813,7 +1844,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
       this.map.dragRotate.enable();
       this.hoverWall3dLayer?.setEnabled(true);
-      this.map.easeTo({ pitch: 50, duration: 500 });
+      if (animate && this.map.getPitch() < 10) {
+        this.map.easeTo({ pitch: 50, duration: 500 });
+      } else if (!animate && this.map.getPitch() < 10) {
+        this.map.jumpTo({ pitch: 50 });
+      }
     } catch (err: any) {
       if (err?.name !== 'AbortError') {
         this.tracking.is3DMode.set(false);
