@@ -13,6 +13,9 @@ interface ThemePalette {
 export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   backgroundColor: string;
   setTheme(theme: 'day' | 'night'): Promise<void>;
+  setSsaoMode(mode: 'on' | 'debug' | 'off'): void;
+  setSsaoStrength(strength: number): void;
+  setSsaoHeight(height: number): void;
   dispose(): void;
 }
 
@@ -191,6 +194,13 @@ export class Native3DService {
 
     const scene = new THREE.Scene();
     const camera = new THREE.Camera();
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, Math.PI);
+    const sunLight = new THREE.DirectionalLight(0xfff8ed, 0);
+    sunLight.position.set(0.65, 1.0, 0.45);
+    const fillLight = new THREE.DirectionalLight(0x9ec5ff, 0);
+    fillLight.position.set(-0.7, 0.4, -0.6);
+    scene.add(hemiLight, sunLight, fillLight);
     const colorGeoms: THREE.BufferGeometry[] = [];
     const initialAttrs: THREE.BufferAttribute[] = [];
     const themeColorAttrs = new Map<string, THREE.BufferAttribute[]>([
@@ -214,6 +224,12 @@ export class Native3DService {
       markings: 9,
     };
 
+    const aoUniforms = {
+      uAoHeight: { value: 300.0 },
+      uAoStrength: { value: 0.175 },
+    };
+    let maxBuildingY = 0;
+
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
@@ -229,6 +245,13 @@ export class Native3DService {
         node = node.parent;
       }
 
+      if (priority === 7) {
+        geom.computeBoundingBox();
+        if (geom.boundingBox && geom.boundingBox.max.y > maxBuildingY) {
+          maxBuildingY = geom.boundingBox.max.y;
+        }
+      }
+
       if (priority !== 1 && geom.getAttribute('_palette')) {
         const attr = this.buildPaletteColorAttribute(geom, activePalette);
         if (attr) {
@@ -241,17 +264,29 @@ export class Native3DService {
       let matForPriority = matByPriority.get(priority);
       if (!matForPriority) {
         const baseMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
-        const cloned = baseMat.clone();
-        cloned.polygonOffset = priority > 0;
-        cloned.polygonOffsetFactor = 0;
-        cloned.polygonOffsetUnits = -2 * priority;
-        if ('vertexColors' in cloned) {
-          if (priority === 1) {
-            (cloned as any).vertexColors = false;
-            (cloned as any).color?.set(activePalette.background);
-            waterMat = cloned as any;
-          } else {
-            (cloned as any).vertexColors = true;
+        const isLitStructure = priority === 4 || priority === 7 || priority === 8;
+        let cloned: THREE.Material;
+        if (isLitStructure) {
+          cloned = new THREE.MeshLambertMaterial({
+            vertexColors: true,
+            flatShading: true,
+            polygonOffset: priority > 0,
+            polygonOffsetFactor: 0,
+            polygonOffsetUnits: -2 * priority,
+          });
+        } else {
+          cloned = baseMat.clone();
+          cloned.polygonOffset = priority > 0;
+          cloned.polygonOffsetFactor = 0;
+          cloned.polygonOffsetUnits = -2 * priority;
+          if ('vertexColors' in cloned) {
+            if (priority === 1) {
+              (cloned as any).vertexColors = false;
+              (cloned as any).color?.set(activePalette.background);
+              waterMat = cloned as any;
+            } else {
+              (cloned as any).vertexColors = true;
+            }
           }
         }
         matByPriority.set(priority, cloned);
@@ -265,6 +300,10 @@ export class Native3DService {
       obj.geometry.dispose();
     });
 
+    if (maxBuildingY > 0) {
+      aoUniforms.uAoHeight.value = Math.max(4, maxBuildingY * 0.14);
+    }
+
     const w = 1 / (GTAVI_GRID.size * 2 ** GTAVI_GRID.baseZoom);
     const tx = (GTAVI_GRID.origin[0] - GTAVI_GRID.left / GTAVI_GRID.size) / 2 ** GTAVI_GRID.baseZoom;
     const ty = (GTAVI_GRID.origin[1] + GTAVI_GRID.top / GTAVI_GRID.size) / 2 ** GTAVI_GRID.baseZoom;
@@ -277,10 +316,128 @@ export class Native3DService {
 
     let renderer: THREE.WebGLRenderer | null = null;
     let mapRef: maplibregl.Map | null = null;
+    let ssaoTarget: THREE.WebGLRenderTarget | null = null;
+    let lastW = 0;
+    let lastH = 0;
+    const invProjMatrix = new THREE.Matrix4();
+    const ssaoScene = new THREE.Scene();
+    const ssaoCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const ssaoGeo = new THREE.PlaneGeometry(2, 2);
+    const ssaoUniforms = {
+      tColor: { value: null as THREE.Texture | null },
+      tDepth: { value: null as THREE.DepthTexture | null },
+      uInvProj: { value: invProjMatrix },
+      uTexelSize: { value: new THREE.Vector2(1 / 1920, 1 / 1080) },
+      uAoStrength: aoUniforms.uAoStrength,
+      uAoHeight: aoUniforms.uAoHeight,
+      uDebugMode: { value: 0 },
+    };
+    const ssaoMat = new THREE.ShaderMaterial({
+      uniforms: ssaoUniforms,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D tColor;
+        uniform sampler2D tDepth;
+        uniform mat4 uInvProj;
+        uniform vec2 uTexelSize;
+        uniform float uAoStrength;
+        uniform float uAoHeight;
+        uniform float uDebugMode;
+        varying vec2 vUv;
+
+        float ign(vec2 px) {
+          return fract(52.9829189 * fract(dot(px, vec2(0.06711056, 0.00583715))));
+        }
+
+        void main() {
+          vec4 col = texture2D(tColor, vUv);
+          if (col.a < 0.01) discard;
+          if (uDebugMode > 1.5) {
+            gl_FragColor = col;
+            return;
+          }
+          float d0 = texture2D(tDepth, vUv).r;
+          if (d0 >= 0.9999) {
+            gl_FragColor = uDebugMode > 0.5 ? vec4(1.0, 1.0, 1.0, col.a) : col;
+            return;
+          }
+
+          float angle = ign(vUv / uTexelSize) * 6.2831853;
+          float ca = cos(angle);
+          float sa = sin(angle);
+          mat2 rot = mat2(ca, -sa, sa, ca);
+
+          // Symmetric screen-space depth-obscurance (d is linear in screen space on flat planes)
+          float radiusPx = 12.0;
+          float maxDepthDiff = 0.015;
+          float occ = 0.0;
+
+          vec2 taps[8];
+          taps[0] = vec2( 0.25,  0.00);
+          taps[1] = vec2( 0.20,  0.20);
+          taps[2] = vec2( 0.00,  0.42);
+          taps[3] = vec2(-0.35,  0.35);
+          taps[4] = vec2( 0.65,  0.00);
+          taps[5] = vec2( 0.50,  0.50);
+          taps[6] = vec2( 0.00,  0.85);
+          taps[7] = vec2(-0.68,  0.68);
+
+          for (int i = 0; i < 8; i++) {
+            vec2 off = rot * taps[i] * radiusPx * uTexelSize;
+            vec2 uv1 = clamp(vUv + off, 0.001, 0.999);
+            vec2 uv2 = clamp(vUv - off, 0.001, 0.999);
+            float d1 = texture2D(tDepth, uv1).r;
+            float d2 = texture2D(tDepth, uv2).r;
+            float diff1 = d0 - d1;
+            float diff2 = d0 - d2;
+            // Weight valid nearby occluders; reject distant foreground objects (> maxDepthDiff)
+            float w1 = (diff1 > 0.00001 && diff1 < maxDepthDiff) ? smoothstep(0.0, 0.0004, diff1) * (1.0 - smoothstep(0.002, maxDepthDiff, diff1)) : 0.0;
+            float w2 = (diff2 > 0.00001 && diff2 < maxDepthDiff) ? smoothstep(0.0, 0.0004, diff2) * (1.0 - smoothstep(0.002, maxDepthDiff, diff2)) : 0.0;
+            float avgDiff = d0 - 0.5 * (d1 + d2);
+            if (avgDiff > 0.00001) {
+              occ += max(w1, w2) * smoothstep(0.0, 0.0003, avgDiff);
+            }
+          }
+
+          float ao = clamp((occ / 8.0) * 1.8, 0.0, 1.0);
+          if (uAoHeight > 0.0) {
+            vec4 worldPos = uInvProj * vec4(vUv * 2.0 - 1.0, d0 * 2.0 - 1.0, 1.0);
+            float heightY = worldPos.y / max(abs(worldPos.w), 1e-6);
+            float heightMask = 1.0 - smoothstep(uAoHeight * 0.85, uAoHeight * 1.15 + 1.0, heightY);
+            ao *= heightMask;
+          }
+          vec3 shaded = uDebugMode > 0.5
+            ? mix(vec3(1.0), vec3(1.0, 0.0, 0.0), ao)
+            : col.rgb * (1.0 - ao * uAoStrength);
+          gl_FragColor = vec4(shaded, col.a);
+          #include <colorspace_fragment>
+        }
+      `,
+      blending: THREE.NoBlending,
+      transparent: false,
+      depthTest: false,
+      depthWrite: false,
+    });
+    ssaoScene.add(new THREE.Mesh(ssaoGeo, ssaoMat));
 
     const decodeFn = this.decodePalette.bind(this);
     const buildAttrFn = this.buildPaletteColorAttribute.bind(this);
     const fetchPaletteFn = this.fetchPalette.bind(this);
+
+    let currentSsaoMode: 'on' | 'debug' | 'off' = 'on';
+    const applyLighting = (_theme: 'day' | 'night', _mode: 'on' | 'debug' | 'off') => {
+      hemiLight.color.setHex(0xffffff);
+      hemiLight.groundColor.setHex(0xffffff);
+      hemiLight.intensity = Math.PI;
+      sunLight.intensity = 0;
+      fillLight.intensity = 0;
+    };
 
     const layer: Native3DLayerHandle = {
       id: 'native-pause-map-3d',
@@ -288,6 +445,22 @@ export class Native3DService {
       renderingMode: '3d',
       get backgroundColor() {
         return activePalette.background;
+      },
+      setSsaoMode(mode: 'on' | 'debug' | 'off') {
+        currentSsaoMode = mode;
+        ssaoUniforms.uDebugMode.value = mode === 'debug' ? 1 : mode === 'off' ? 2 : 0;
+        applyLighting(activeTheme, mode);
+        mapRef?.triggerRepaint();
+      },
+      setSsaoStrength(strength: number) {
+        const clamped = Number.isFinite(strength) ? Math.max(0, Math.min(1, strength)) : 0.175;
+        aoUniforms.uAoStrength.value = clamped;
+        mapRef?.triggerRepaint();
+      },
+      setSsaoHeight(height: number) {
+        const clamped = Number.isFinite(height) ? Math.max(0, height) : 24;
+        aoUniforms.uAoHeight.value = clamped;
+        mapRef?.triggerRepaint();
       },
       async setTheme(theme: 'day' | 'night') {
         if (internalAbort.signal.aborted) return;
@@ -321,6 +494,7 @@ export class Native3DService {
         (waterMat as any)?.color?.set(next.background);
         activePalette = next;
         activeTheme = theme;
+        applyLighting(theme, currentSsaoMode);
         mapRef?.triggerRepaint();
       },
       onAdd(map, gl) {
@@ -335,16 +509,68 @@ export class Native3DService {
       },
       render(gl, args: any) {
         if (!renderer) return;
+        const canvas = renderer.domElement;
+        const wPx = canvas.width;
+        const hPx = canvas.height;
+        if (wPx <= 0 || hPx <= 0) return;
+
         const mainMatrix = args?.defaultProjectionData?.mainMatrix ?? args;
         camera.projectionMatrix.fromArray(mainMatrix).multiply(worldMatrix);
+
+        if (currentSsaoMode === 'off') {
+          renderer.resetState();
+          renderer.render(scene, camera);
+          renderer.resetState();
+          if ('bindVertexArray' in gl) {
+            (gl as WebGL2RenderingContext).bindVertexArray(null);
+          }
+          return;
+        }
+
+        if (!ssaoTarget || lastW !== wPx || lastH !== hPx) {
+          lastW = wPx;
+          lastH = hPx;
+          renderer.setPixelRatio(1);
+          renderer.setSize(wPx, hPx, false);
+          ssaoTarget?.dispose();
+          const depthTex = new THREE.DepthTexture(wPx, hPx, THREE.UnsignedIntType);
+          depthTex.format = THREE.DepthFormat;
+          depthTex.minFilter = THREE.NearestFilter;
+          depthTex.magFilter = THREE.NearestFilter;
+          depthTex.generateMipmaps = false;
+          ssaoTarget = new THREE.WebGLRenderTarget(wPx, hPx, {
+            minFilter: THREE.NearestFilter,
+            magFilter: THREE.NearestFilter,
+            format: THREE.RGBAFormat,
+            type: THREE.HalfFloatType,
+            depthBuffer: true,
+            depthTexture: depthTex,
+          });
+          ssaoUniforms.tColor.value = ssaoTarget.texture;
+          ssaoUniforms.tDepth.value = depthTex;
+        }
+        ssaoUniforms.uTexelSize.value.set(1 / wPx, 1 / hPx);
+        invProjMatrix.copy(camera.projectionMatrix).invert();
+
+        const prevFbo = gl.getParameter(gl.FRAMEBUFFER_BINDING);
         renderer.resetState();
+        renderer.setRenderTarget(ssaoTarget);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear(true, true, false);
         renderer.render(scene, camera);
+
+        renderer.setRenderTarget(null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, prevFbo);
+        (renderer.state as any).bindFramebuffer?.(gl.FRAMEBUFFER, prevFbo);
+        renderer.render(ssaoScene, ssaoCamera);
         renderer.resetState();
         if ('bindVertexArray' in gl) {
           (gl as WebGL2RenderingContext).bindVertexArray(null);
         }
       },
       onRemove() {
+        ssaoTarget?.dispose();
+        ssaoTarget = null;
         renderer?.dispose();
         renderer = null;
         mapRef = null;
@@ -355,6 +581,11 @@ export class Native3DService {
         themeColorAttrs.clear();
         colorGeoms.length = 0;
         mapRef = null;
+        ssaoTarget?.dispose();
+        ssaoTarget = null;
+        ssaoGeo.dispose();
+        ssaoMat.dispose();
+        ssaoScene.clear();
         renderer?.dispose();
         renderer = null;
         scene.traverse((o) => {

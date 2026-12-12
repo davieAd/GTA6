@@ -488,6 +488,86 @@
               </select>
             </div>
             <div class="flex items-center justify-between">
+              <span>3D Ambient Occlusion</span>
+              <button
+                type="button"
+                role="switch"
+                [attr.aria-checked]="tracking.ssaoMode() !== 'off'"
+                (click)="setSsaoEnabled(tracking.ssaoMode() === 'off')"
+                class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
+                [ngClass]="tracking.ssaoMode() !== 'off' ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+              >
+                <span
+                  class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                  [ngClass]="tracking.ssaoMode() !== 'off' ? 'translate-x-4.5' : 'translate-x-0.5'"
+                ></span>
+              </button>
+            </div>
+            @if (tracking.ssaoMode() !== 'off') {
+              <div class="flex items-center justify-between">
+                <span class="text-white/75">SSAO Debug View</span>
+                <button
+                  type="button"
+                  role="switch"
+                  [attr.aria-checked]="tracking.ssaoDebug()"
+                  (click)="setSsaoDebug(!tracking.ssaoDebug())"
+                  class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
+                  [ngClass]="tracking.ssaoDebug() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                >
+                  <span
+                    class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                    [ngClass]="tracking.ssaoDebug() ? 'translate-x-4.5' : 'translate-x-0.5'"
+                  ></span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-white/75 shrink-0">SSAO Strength</span>
+                <div class="flex items-center gap-2 flex-1 justify-end">
+                  <input
+                    type="range"
+                    min="0"
+                    max="0.6"
+                    step="0.005"
+                    [ngModel]="tracking.ssaoStrength()"
+                    (ngModelChange)="setSsaoStrength($event)"
+                    class="w-24 accent-[#f4a6ce] cursor-pointer"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    max="1"
+                    step="0.005"
+                    [ngModel]="tracking.ssaoStrength()"
+                    (ngModelChange)="setSsaoStrength($event)"
+                    class="w-16 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                  />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2" title="Apply SSAO up to this height (0 = all heights)">
+                <span class="text-white/75 shrink-0">SSAO Height</span>
+                <div class="flex items-center gap-2 flex-1 justify-end">
+                  <input
+                    type="range"
+                    min="0"
+                    max="300"
+                    step="1"
+                    [ngModel]="tracking.ssaoHeight()"
+                    (ngModelChange)="setSsaoHeight($event)"
+                    class="w-24 accent-[#f4a6ce] cursor-pointer"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    max="1000"
+                    step="1"
+                    [ngModel]="tracking.ssaoHeight()"
+                    (ngModelChange)="setSsaoHeight($event)"
+                    class="w-16 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                  />
+                </div>
+              </div>
+            }
+            <div class="flex items-center justify-between">
               <span>District & island names</span>
               <button
                 type="button"

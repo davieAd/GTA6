@@ -161,6 +161,8 @@ export interface TrackingExportBundle {
     tileset: 'game' | 'night';
     always3DMode?: boolean;
     is3DMode?: boolean;
+    ssaoMode?: 'on' | 'debug' | 'off';
+    ssaoDebug?: boolean;
     markerSize: number;
     regionLabelsEnabled: boolean;
     spiderfyEnabled: boolean;
@@ -170,6 +172,12 @@ export interface TrackingExportBundle {
     mapZoom?: number;
     mapPitch?: number;
     mapBearing?: number;
+    ssaoStrength?: number;
+    ssaoHeight?: number;
+    expandedSections?: { [key: string]: boolean };
+    expandedSubsections?: { [key: string]: boolean };
+    expandedWildlifeGroups?: { [key: string]: boolean };
+    expandedVehicleTypes?: { [key: string]: boolean };
   };
 }
 

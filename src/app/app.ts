@@ -7,6 +7,7 @@ import {
   OnDestroy,
   OnInit,
   ViewChild,
+  WritableSignal,
   computed,
   effect,
   inject,
@@ -212,6 +213,26 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly racingExpanded = signal<boolean>(true);
   readonly randomEncountersExpanded = signal<boolean>(false);
   readonly expandedVehicleTypes = signal<{ [groupKey: string]: boolean }>({});
+  private sidebarStateHydrated = false;
+  private readonly subsectionSignals: Record<string, WritableSignal<boolean>> = {
+    poi: this.poiExpanded,
+    transport: this.transportExpanded,
+    shops: this.shopsExpanded,
+    style: this.styleExpanded,
+    foodDrink: this.foodDrinkExpanded,
+    robberyTargets: this.robberyTargetsExpanded,
+    gangs: this.gangsExpanded,
+    dropoffs: this.dropoffsExpanded,
+    waink: this.wainkExpanded,
+    exploration: this.explorationExpanded,
+    cards: this.cardsExpanded,
+    missions: this.missionsExpanded,
+    sports: this.sportsExpanded,
+    sideActivities: this.sideActivitiesExpanded,
+    stunts: this.stuntsExpanded,
+    racing: this.racingExpanded,
+    randomEncounters: this.randomEncountersExpanded,
+  };
   readonly currentTimeLabel = signal<string>(this.formatPauseTime());
   private clockTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -462,6 +483,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (!this.mapLoaded() || !this.map) return;
       this.syncAnchoredPopup(m);
     });
+
+    effect(() => {
+      const sections = this.expandedSections();
+      const wildlife = this.expandedWildlifeGroups();
+      const vehicles = this.expandedVehicleTypes();
+      const subsections: { [key: string]: boolean } = {};
+      for (const [key, sig] of Object.entries(this.subsectionSignals)) {
+        subsections[key] = sig();
+      }
+      if (!this.sidebarStateHydrated) return;
+      this.tracking.saveExpandedState(sections, subsections, wildlife, vehicles);
+    });
   }
 
   private syncAnchoredPopup(m: MapMarker | null): void {
@@ -485,6 +518,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    this.restoreSidebarExpandedState();
     this.clockTimer = setInterval(() => {
       this.currentTimeLabel.set(this.formatPauseTime());
     }, 30000);
@@ -524,6 +558,30 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.native3dLayer?.dispose();
     this.hoverWall3dLayer?.dispose();
     this.map?.remove();
+  }
+
+  private restoreSidebarExpandedState(): void {
+    const savedSections = this.tracking.expandedSections();
+    if (savedSections) {
+      this.expandedSections.update((cur) => ({ ...cur, ...savedSections }));
+    }
+    const savedSubsections = this.tracking.expandedSubsections();
+    if (savedSubsections) {
+      for (const [key, sig] of Object.entries(this.subsectionSignals)) {
+        if (typeof savedSubsections[key] === 'boolean') {
+          sig.set(savedSubsections[key]);
+        }
+      }
+    }
+    const savedWildlife = this.tracking.expandedWildlifeGroups();
+    if (savedWildlife) {
+      this.expandedWildlifeGroups.update((cur) => ({ ...cur, ...savedWildlife }));
+    }
+    const savedVehicles = this.tracking.expandedVehicleTypes();
+    if (savedVehicles) {
+      this.expandedVehicleTypes.update((cur) => ({ ...cur, ...savedVehicles }));
+    }
+    this.sidebarStateHydrated = true;
   }
 
   private checkUrlMarkerParam(): void {
@@ -1844,6 +1902,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       } else {
         await this.native3dLayer.setTheme(theme);
       }
+      this.native3dLayer.setSsaoMode(this.effectiveSsaoMode());
+      this.native3dLayer.setSsaoStrength(this.tracking.ssaoStrength());
+      this.native3dLayer.setSsaoHeight(this.tracking.ssaoHeight());
 
       const beforeId = this.map.getLayer('region-boundaries-fill-1')
         ? 'region-boundaries-fill-1'
@@ -1882,6 +1943,39 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     } finally {
       this.ngZone.run(() => this.loading3D.set(false));
     }
+  }
+
+  effectiveSsaoMode(): 'on' | 'debug' | 'off' {
+    if (this.tracking.ssaoMode() === 'off') return 'off';
+    return this.tracking.ssaoDebug() ? 'debug' : 'on';
+  }
+
+  setSsaoEnabled(enabled: boolean): void {
+    this.tracking.ssaoMode.set(enabled ? 'on' : 'off');
+    this.native3dLayer?.setSsaoMode(this.effectiveSsaoMode());
+    this.tracking.saveToStorage();
+  }
+
+  setSsaoDebug(enabled: boolean): void {
+    this.tracking.ssaoDebug.set(enabled);
+    this.native3dLayer?.setSsaoMode(this.effectiveSsaoMode());
+    this.tracking.saveToStorage();
+  }
+
+  setSsaoStrength(value: number): void {
+    const num = Number(value);
+    const clamped = Number.isFinite(num) ? Math.max(0, Math.min(1, num)) : 0.175;
+    this.tracking.ssaoStrength.set(clamped);
+    this.native3dLayer?.setSsaoStrength(clamped);
+    this.tracking.saveToStorage();
+  }
+
+  setSsaoHeight(value: number): void {
+    const num = Number(value);
+    const clamped = Number.isFinite(num) ? Math.max(0, num) : 24;
+    this.tracking.ssaoHeight.set(clamped);
+    this.native3dLayer?.setSsaoHeight(clamped);
+    this.tracking.saveToStorage();
   }
 
   // Wildlife Selection

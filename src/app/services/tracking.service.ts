@@ -33,6 +33,10 @@ export class TrackingService {
   readonly selectedTileset = signal<'game' | 'night'>('game');
   readonly always3DMode = signal<boolean>(true);
   readonly is3DMode = signal<boolean>(true);
+  readonly ssaoMode = signal<'on' | 'debug' | 'off'>('on');
+  readonly ssaoDebug = signal<boolean>(false);
+  readonly ssaoStrength = signal<number>(0.175);
+  readonly ssaoHeight = signal<number>(300);
   readonly markerSize = signal<number>(1);
   readonly regionLabelsEnabled = signal<boolean>(true);
   readonly spiderfyEnabled = signal<boolean>(true);
@@ -42,6 +46,10 @@ export class TrackingService {
   readonly mapZoom = signal<number | null>(null);
   readonly mapPitch = signal<number | null>(null);
   readonly mapBearing = signal<number | null>(null);
+  readonly expandedSections = signal<{ [key: string]: boolean } | null>(null);
+  readonly expandedSubsections = signal<{ [key: string]: boolean } | null>(null);
+  readonly expandedWildlifeGroups = signal<{ [key: string]: boolean } | null>(null);
+  readonly expandedVehicleTypes = signal<{ [key: string]: boolean } | null>(null);
 
   readonly searchQuery = signal<string>('');
   readonly activeTool = signal<'none' | 'distance' | 'radius'>('none');
@@ -86,28 +94,38 @@ export class TrackingService {
   });
 
   private defaultVisibleKeys: string[] = [];
+  private initialized = false;
+
+  constructor() {
+    this.loadFromLocalStorageSync();
+  }
+
+  private loadFromLocalStorageSync(): boolean {
+    if (typeof localStorage === 'undefined') return false;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    try {
+      const parsed = JSON.parse(raw) as TrackingExportBundle;
+      if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+        this.profiles.set(parsed.profiles);
+        this.activeProfileId.set(parsed.activeProfileId || parsed.profiles[0].id);
+        if (parsed.settings) {
+          this.applyLoadedSettings(parsed.settings);
+        }
+        return true;
+      }
+    } catch {
+      console.warn('Failed to parse gtavi_offline_map_state_v1');
+    }
+    return false;
+  }
 
   initialize(categories: MapCategory[]): void {
     this.defaultVisibleKeys = categories.filter((c) => c.defaultVisible).map((c) => c.key);
     const defaultTracked = categories.filter((c) => c.collectible).map((c) => c.key);
 
-    let loaded = false;
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw) as TrackingExportBundle;
-        if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
-          this.profiles.set(parsed.profiles);
-          this.activeProfileId.set(parsed.activeProfileId || parsed.profiles[0].id);
-          if (parsed.settings) {
-            this.applyLoadedSettings(parsed.settings);
-          }
-          loaded = true;
-        }
-      } catch {
-        console.warn('Failed to parse gtavi_offline_map_state_v1');
-      }
-    }
+    const loaded = this.loadFromLocalStorageSync();
+    this.initialized = true;
 
     if (!loaded) {
       const defaultProfile: UserProfile = {
@@ -181,9 +199,9 @@ export class TrackingService {
   }
 
   private updateActiveProfile(updater: (profile: UserProfile) => UserProfile): void {
-    const currentId = this.activeProfileId();
+    const targetId = this.activeProfile()?.id ?? this.activeProfileId();
     this.profiles.update((list) =>
-      list.map((p) => (p.id === currentId ? updater({ ...p }) : p))
+      list.map((p) => (p.id === targetId ? updater({ ...p }) : p))
     );
     this.saveToStorage();
   }
@@ -194,6 +212,18 @@ export class TrackingService {
     const always3D = s.always3DMode ?? true;
     this.always3DMode.set(always3D);
     this.is3DMode.set(always3D ? true : (s.is3DMode ?? true));
+    if (s.ssaoMode === 'on' || s.ssaoMode === 'debug' || s.ssaoMode === 'off') {
+      this.ssaoMode.set(s.ssaoMode);
+    }
+    if (typeof s.ssaoDebug === 'boolean') {
+      this.ssaoDebug.set(s.ssaoDebug);
+    }
+    if (typeof s.ssaoStrength === 'number' && Number.isFinite(s.ssaoStrength)) {
+      this.ssaoStrength.set(Math.max(0, Math.min(1, s.ssaoStrength)));
+    }
+    if (typeof s.ssaoHeight === 'number' && Number.isFinite(s.ssaoHeight)) {
+      this.ssaoHeight.set(Math.max(0, s.ssaoHeight));
+    }
     this.markerSize.set(s.markerSize || 1);
     this.regionLabelsEnabled.set(s.regionLabelsEnabled ?? true);
     this.spiderfyEnabled.set(s.spiderfyEnabled ?? true);
@@ -211,6 +241,18 @@ export class TrackingService {
     if (typeof s.mapBearing === 'number' && Number.isFinite(s.mapBearing)) {
       this.mapBearing.set(s.mapBearing);
     }
+    if (s.expandedSections && typeof s.expandedSections === 'object') {
+      this.expandedSections.set({ ...s.expandedSections });
+    }
+    if (s.expandedSubsections && typeof s.expandedSubsections === 'object') {
+      this.expandedSubsections.set({ ...s.expandedSubsections });
+    }
+    if (s.expandedWildlifeGroups && typeof s.expandedWildlifeGroups === 'object') {
+      this.expandedWildlifeGroups.set({ ...s.expandedWildlifeGroups });
+    }
+    if (s.expandedVehicleTypes && typeof s.expandedVehicleTypes === 'object') {
+      this.expandedVehicleTypes.set({ ...s.expandedVehicleTypes });
+    }
   }
 
   saveMapView(center: [number, number], zoom: number, pitch: number, bearing: number): void {
@@ -218,6 +260,19 @@ export class TrackingService {
     this.mapZoom.set(zoom);
     this.mapPitch.set(pitch);
     this.mapBearing.set(bearing);
+    this.saveToStorage();
+  }
+
+  saveExpandedState(
+    expandedSections: { [key: string]: boolean },
+    expandedSubsections: { [key: string]: boolean },
+    expandedWildlifeGroups: { [key: string]: boolean },
+    expandedVehicleTypes: { [key: string]: boolean }
+  ): void {
+    this.expandedSections.set({ ...expandedSections });
+    this.expandedSubsections.set({ ...expandedSubsections });
+    this.expandedWildlifeGroups.set({ ...expandedWildlifeGroups });
+    this.expandedVehicleTypes.set({ ...expandedVehicleTypes });
     this.saveToStorage();
   }
 
@@ -233,6 +288,10 @@ export class TrackingService {
         tileset: this.selectedTileset(),
         always3DMode: this.always3DMode(),
         is3DMode: this.is3DMode(),
+        ssaoMode: this.ssaoMode(),
+        ssaoDebug: this.ssaoDebug(),
+        ssaoStrength: this.ssaoStrength(),
+        ssaoHeight: this.ssaoHeight(),
         markerSize: this.markerSize(),
         regionLabelsEnabled: this.regionLabelsEnabled(),
         spiderfyEnabled: this.spiderfyEnabled(),
@@ -242,11 +301,22 @@ export class TrackingService {
         ...(this.mapZoom() !== null ? { mapZoom: this.mapZoom()! } : {}),
         ...(this.mapPitch() !== null ? { mapPitch: this.mapPitch()! } : {}),
         ...(this.mapBearing() !== null ? { mapBearing: this.mapBearing()! } : {}),
+        ...(this.expandedSections() ? { expandedSections: this.expandedSections()! } : {}),
+        ...(this.expandedSubsections()
+          ? { expandedSubsections: this.expandedSubsections()! }
+          : {}),
+        ...(this.expandedWildlifeGroups()
+          ? { expandedWildlifeGroups: this.expandedWildlifeGroups()! }
+          : {}),
+        ...(this.expandedVehicleTypes()
+          ? { expandedVehicleTypes: this.expandedVehicleTypes()! }
+          : {}),
       },
     };
   }
 
   private saveToLocalStorageOnly(): void {
+    if (!this.initialized || this.profiles().length === 0) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.createExportBundle()));
     } catch (e) {

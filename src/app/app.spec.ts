@@ -71,4 +71,79 @@ describe('GTAVI Map Core Logic', () => {
     new DataView(asavBytes.buffer).setUint32(0, 1447121729, true);
     await expect(parser.parseSaveBytes(asavBytes)).rejects.toThrow(/ASAV/);
   });
+
+  it('persists and restores sidebar section and subsection collapse states in localStorage', () => {
+    localStorage.clear();
+    const svc = new TrackingService();
+    svc.initialize([]);
+    svc.saveExpandedState(
+      { locations: false, robberies: true, vehicles: true },
+      { poi: true, shops: false },
+      { unique: false },
+      { native_vehicle_sedans: true }
+    );
+
+    const reloaded = new TrackingService();
+    reloaded.initialize([]);
+    expect(reloaded.expandedSections()).toEqual({ locations: false, robberies: true, vehicles: true });
+    expect(reloaded.expandedSubsections()).toEqual({ poi: true, shops: false });
+    expect(reloaded.expandedWildlifeGroups()).toEqual({ unique: false });
+    expect(reloaded.expandedVehicleTypes()).toEqual({ native_vehicle_sedans: true });
+  });
+
+  it('persists hideAllCategories, toggleGroupCategories, and SSAO toggles in localStorage', () => {
+    localStorage.clear();
+    const cats: MapCategory[] = [
+      {
+        key: 'cat_a',
+        groupKey: 'poi',
+        sectionKey: 'locations',
+        label: 'Cat A',
+        icon: 'radar_poi',
+        collectible: false,
+        markers: [],
+        defaultVisible: true,
+      },
+      {
+        key: 'cat_b',
+        groupKey: 'poi',
+        sectionKey: 'locations',
+        label: 'Cat B',
+        icon: 'radar_poi',
+        collectible: false,
+        markers: [],
+        defaultVisible: true,
+      },
+    ];
+    const svc = new TrackingService();
+    svc.initialize(cats);
+    expect(svc.visibleCategoriesSet().size).toBe(2);
+
+    svc.toggleGroupCategories(['cat_a', 'cat_b']);
+    expect(svc.visibleCategoriesSet().size).toBe(0);
+
+    let reloaded = new TrackingService();
+    reloaded.initialize(cats);
+    expect(reloaded.visibleCategoriesSet().size).toBe(0);
+
+    reloaded.showAllCategories(['cat_a', 'cat_b']);
+    reloaded.hideAllCategories();
+    reloaded.ssaoMode.set('off');
+    reloaded.ssaoDebug.set(true);
+    reloaded.saveToStorage();
+
+    const reloaded2 = new TrackingService();
+    reloaded2.initialize(cats);
+    expect(reloaded2.visibleCategoriesSet().size).toBe(0);
+    expect(reloaded2.ssaoMode()).toBe('off');
+    expect(reloaded2.ssaoDebug()).toBe(true);
+
+    // Simulate an early saveMapView before initialize() completes (e.g. map moveend during async load)
+    const earlySvc = new TrackingService();
+    earlySvc.saveMapView([-0.5, 0.5], 12, 45, 10);
+    earlySvc.initialize(cats);
+    expect(earlySvc.visibleCategoriesSet().size).toBe(0);
+    expect(earlySvc.ssaoMode()).toBe('off');
+    expect(earlySvc.ssaoDebug()).toBe(true);
+  });
 });
