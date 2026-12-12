@@ -1267,8 +1267,67 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       collections: 'Collections',
       activities: 'Activities',
       'easter-eggs': 'Easter Eggs',
+      vehicles: 'Vehicles',
+      wildlife: 'Wildlife',
     };
     return labels[sectionKey] || sectionKey;
+  }
+
+  subcategoryLabel(groupKey: string): string {
+    const labels: Record<string, string> = {
+      points_of_interest: 'Points of Interest',
+      vehicles: 'Transport and services',
+      locations: 'Shops',
+      style: 'Style',
+      food_drink: 'Food & Drink',
+      robberies: 'Targets',
+      illegal_operations: 'Gangs & Illegal Operations',
+      goods_dropoffs: 'Drop-Offs',
+      vehicle_dropoffs: 'Drop-Offs',
+      waink_locations: 'WAiNK Locations',
+      exploration: 'Exploration',
+      collectible_cards: 'Collectible Cards',
+      collectables: 'Collectables',
+      missions: 'Missions',
+      sports: 'Sports',
+      activities: 'Side activities',
+      stunts: 'Stunts',
+      racing: 'Racing',
+      random_encounters: 'Random Encounters',
+      easter_eggs: 'Easter Eggs',
+      wildlife: 'Wildlife',
+    };
+    if (labels[groupKey]) return labels[groupKey];
+    if (groupKey.startsWith('native_vehicle_')) {
+      return this.i18n.t(
+        `base.${groupKey}.name`,
+        undefined,
+        groupKey.replace(/^native_vehicle_/, '').replace(/_/g, ' ')
+      );
+    }
+    return this.i18n.t(`base.${groupKey}.name`, undefined, groupKey.replace(/_/g, ' '));
+  }
+
+  markerSectionLabel(m: MapMarker): string {
+    const cat = this.mapData.categories().find((c) => c.key === m.categoryKey);
+    if (cat?.sectionKey) return this.sectionLabel(cat.sectionKey);
+    if (m.groupKey === 'wildlife') return this.sectionLabel('wildlife');
+    if (m.groupKey.startsWith('native_vehicle')) return this.sectionLabel('vehicles');
+    const sec = MAIN_SECTIONS.find((s) => s.groups.includes(m.groupKey));
+    return sec ? this.sectionLabel(sec.key) : '';
+  }
+
+  markerCategoryHierarchy(m: MapMarker): string {
+    const parts: string[] = [];
+    const section = this.markerSectionLabel(m);
+    const sub = this.subcategoryLabel(m.groupKey);
+    const cat = this.categoryLabel(m.categoryKey);
+    for (const part of [section, sub, cat]) {
+      if (part && parts[parts.length - 1]?.toLowerCase() !== part.toLowerCase()) {
+        parts.push(part);
+      }
+    }
+    return parts.join(' › ');
   }
 
   wildlifeLabel(speciesKey: string): string {
