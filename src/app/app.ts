@@ -70,6 +70,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   map: maplibregl.Map | null = null;
   private markerPopup: maplibregl.Popup | null = null;
+  private selectedRingMarker: maplibregl.Marker | null = null;
+  private selectedRingKey: string | null = null;
   private native3dLayer: Native3DLayerHandle | null = null;
   private hoverWall3dLayer: RegionHoverWallHandle | null = null;
   private native3dAbort: AbortController | null = null;
@@ -485,8 +487,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     effect(() => {
       const m = this.selectedMarker();
+      const sizeMult = this.tracking.markerSize();
       if (!this.mapLoaded() || !this.map) return;
       this.syncAnchoredPopup(m);
+      this.syncSelectedRing(m, sizeMult);
     });
 
     effect(() => {
@@ -520,6 +524,46 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       });
     }
     this.markerPopup.setLngLat([m.lng, m.lat]).setDOMContent(hostEl).addTo(this.map);
+  }
+
+  private syncSelectedRing(m: MapMarker | null, sizeMult: number): void {
+    if (!this.map) return;
+    if (!m) {
+      this.selectedRingMarker?.remove();
+      this.selectedRingMarker = null;
+      this.selectedRingKey = null;
+      return;
+    }
+
+    const scale = +(1.1 * Math.max(0.7, sizeMult)).toFixed(3);
+    const isNewSelection = this.selectedRingKey !== m.key || !this.selectedRingMarker;
+
+    if (isNewSelection) {
+      this.selectedRingMarker?.remove();
+      const el = document.createElement('div');
+      el.className = 'gtab-ring';
+      el.innerHTML =
+        `<div class="gtab-ring-s" style="transform:scale(${scale})">` +
+        `<svg class="gtab-ring-svg" viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">` +
+        `<g transform="rotate(-45 22 22)">` +
+        `<circle cx="22" cy="22" r="18" fill="none" stroke="#14161c" stroke-width="5" stroke-dasharray="0 3.20 21.87 3.20" stroke-opacity=".8"></circle>` +
+        `<circle cx="22" cy="22" r="18" fill="none" stroke="#e4e5ea" stroke-width="3" stroke-dasharray="0 4.00 20.27 4.00"></circle>` +
+        `</g></svg></div>`;
+
+      this.selectedRingMarker = new maplibregl.Marker({
+        element: el,
+        anchor: 'center',
+      })
+        .setLngLat([m.lng, m.lat])
+        .addTo(this.map);
+      this.selectedRingKey = m.key;
+    } else if (this.selectedRingMarker) {
+      this.selectedRingMarker.setLngLat([m.lng, m.lat]);
+      const inner = this.selectedRingMarker.getElement().querySelector<HTMLElement>('.gtab-ring-s');
+      if (inner) {
+        inner.style.transform = `scale(${scale})`;
+      }
+    }
   }
 
   ngOnInit(): void {
@@ -559,6 +603,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
     for (const m of this.distanceHandleMarkers) m.remove();
     this.distanceHandleMarkers = [];
+    this.selectedRingMarker?.remove();
+    this.selectedRingMarker = null;
     this.radiusHandleMarker?.remove();
     this.radiusHandleMarker = null;
     this.native3dAbort?.abort();
