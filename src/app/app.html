@@ -4,8 +4,48 @@
   <!-- Crisp 2D Marker Overlay for 3D Pitched Mode -->
   <canvas #marker3dCanvas class="absolute inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
 
+  <!-- Top GTA VI Pause Menu Navigation Bar -->
+  <header class="fixed top-0 left-0 right-0 z-30 h-11 bg-[#141820]/84 backdrop-blur-md border-b border-white/10 flex items-center justify-center px-4">
+    <div class="hidden sm:block absolute left-4 text-[13px] text-white/80 font-medium tabular-nums">
+      {{ currentTimeLabel() }}
+    </div>
+
+    <nav class="flex items-center gap-6 sm:gap-8" aria-label="Pause menu">
+      <button
+        type="button"
+        disabled
+        class="font-artdeco text-[18px] tracking-[0.06em] uppercase text-white/35 cursor-not-allowed"
+        title="Coming soon"
+      >
+        JASON &amp; LUCIA
+      </button>
+      <span
+        class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase text-[#f4a6ce] py-2 cursor-default"
+      >
+        MAP
+        <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+      </span>
+      <button
+        type="button"
+        disabled
+        class="font-artdeco text-[18px] tracking-[0.06em] uppercase text-white/35 cursor-not-allowed"
+        title="Coming soon"
+      >
+        BRIEF
+      </button>
+      <button
+        type="button"
+        disabled
+        class="font-artdeco text-[18px] tracking-[0.06em] uppercase text-white/35 cursor-not-allowed"
+        title="Coming soon"
+      >
+        PROGRESS
+      </button>
+    </nav>
+  </header>
+
   <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
-  <div class="fixed top-3 right-3 z-20 flex items-center gap-2">
+  <div class="fixed top-14 right-3 z-20 flex items-center gap-2">
     <div class="relative">
       <button
         type="button"
@@ -105,7 +145,7 @@
   <button
     type="button"
     (click)="leftSidebarOpen.set(!leftSidebarOpen())"
-    class="fixed top-3 z-30 w-9 h-9 rounded-lg bg-[#282033]/95 border border-white/15 hover:border-[#f4a6ce] flex items-center justify-center shadow-lg transition-all cursor-pointer"
+    class="fixed top-14 z-30 w-9 h-9 rounded-lg bg-[#282033]/95 border border-white/15 hover:border-[#f4a6ce] flex items-center justify-center shadow-lg transition-all cursor-pointer"
     [style.left.px]="leftSidebarOpen() ? 332 : 12"
     [title]="leftSidebarOpen() ? 'Close menu' : 'Open menu'"
   >
@@ -114,7 +154,7 @@
 
   <!-- LEFT SIDEBAR (GTAVIMap Menu) -->
   @if (leftSidebarOpen()) {
-    <aside class="fixed top-0 left-0 bottom-0 w-80 z-25 bg-[#181420f7] border-r border-[#eea8cf38] flex flex-col shadow-2xl backdrop-blur-md">
+    <aside class="fixed top-11 left-0 bottom-0 w-80 z-25 bg-[#181420f7] border-r border-[#eea8cf38] flex flex-col shadow-2xl backdrop-blur-md">
       <!-- Header -->
       <header class="relative px-4 pt-4 pb-3 border-b border-white/10 flex flex-col items-center">
         <button
@@ -878,7 +918,7 @@
 
   <!-- RIGHT TRACKER & TOOLS DRAWER (from rdr2-map) -->
   @if (rightSidebarOpen()) {
-    <aside class="fixed top-14 right-3 bottom-12 w-80 z-25 bg-[#282033]/97 border border-white/15 rounded-xl flex flex-col shadow-2xl backdrop-blur-md overflow-hidden">
+    <aside class="fixed top-[104px] right-3 bottom-12 w-80 z-25 bg-[#282033]/97 border border-white/15 rounded-xl flex flex-col shadow-2xl backdrop-blur-md overflow-hidden">
       <div class="flex border-b border-white/10 text-xs font-medium">
         <button type="button" (click)="rightTab.set('progress')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'progress'" [class.text-[#f4a6ce]]="rightTab() === 'progress'">Progress</button>
         <button type="button" (click)="rightTab.set('markers')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'markers'" [class.text-[#f4a6ce]]="rightTab() === 'markers'">My Pins</button>
@@ -1060,25 +1100,32 @@
 
   <!-- Anchored MapLibre Popup Host -->
   <div class="hidden">
-    <div #popupHost class="w-72 p-3.5 space-y-2 text-xs">
+    <div #popupHost class="w-[310px] px-4 py-3.5 text-xs text-[#f3f5f8]">
       @if (selectedMarker(); as m) {
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-white leading-snug">{{ m.title }}</h3>
-            <div class="text-[11px] text-[#f4a6ce] leading-snug mt-0.5">{{ markerCategoryHierarchy(m) }}</div>
-          </div>
-          <button type="button" (click)="selectedMarker.set(null)" class="text-[#c5b1cd] hover:text-white text-lg leading-none cursor-pointer">×</button>
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="font-comprime text-[22px] leading-none tracking-[0.03em] uppercase text-white">
+            {{ m.title }}
+          </h3>
+          <button
+            type="button"
+            (click)="selectedMarker.set(null)"
+            class="text-white/55 hover:text-white text-lg leading-none -mt-0.5 cursor-pointer"
+          >
+            ×
+          </button>
         </div>
 
         @if (m.description) {
-          <p class="text-xs text-[#d6cbe0] leading-relaxed max-h-28 overflow-y-auto">{{ m.description }}</p>
+          <p class="text-[13px] text-[#e2e6ed] leading-snug mt-2 max-h-28 overflow-y-auto">
+            {{ m.description }}
+          </p>
         }
 
         @if (m.screenshot) {
           <button
             type="button"
             (click)="lightboxUrl.set(getScreenshotUrl(m.screenshot)); lightboxCaption.set(m.title)"
-            class="w-full rounded-lg overflow-hidden border border-white/15 hover:border-[#f4a6ce] transition cursor-pointer"
+            class="w-full mt-2.5 rounded-[2px] overflow-hidden border border-white/15 hover:border-white/45 transition cursor-pointer"
           >
             <img
               [src]="getScreenshotUrl(m.screenshot)"
@@ -1089,15 +1136,66 @@
           </button>
         }
 
+        <div class="mt-3 border-t border-white/20 divide-y divide-white/20">
+          @if (markerSectionLabel(m)) {
+            <div class="flex items-center justify-between gap-3 py-2">
+              <span class="font-comprime text-[14px] tracking-[0.05em] uppercase text-white/75 shrink-0">
+                Category
+              </span>
+              <span class="text-[12px] font-medium text-white text-right truncate">
+                {{ markerSectionLabel(m) }}
+                @if (subcategoryLabel(m.groupKey) && subcategoryLabel(m.groupKey).toLowerCase() !== markerSectionLabel(m).toLowerCase()) {
+                  <span class="text-white/45 mx-1">›</span>{{ subcategoryLabel(m.groupKey) }}
+                }
+              </span>
+            </div>
+          }
+
+          @if (categoryLabel(m.categoryKey)) {
+            <div class="flex items-center justify-between gap-3 py-2">
+              <span class="font-comprime text-[14px] tracking-[0.05em] uppercase text-white/75 shrink-0">
+                Subcategory
+              </span>
+              <span class="flex items-center gap-1.5 text-[12px] font-medium text-white text-right truncate">
+                @if (m.icon) {
+                  <img [src]="sidebarIconUrl(m.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
+                }
+                <span class="truncate">{{ categoryLabel(m.categoryKey) }}</span>
+              </span>
+            </div>
+          }
+
+          @if (m.collectible) {
+            <div class="flex items-center justify-between gap-3 py-2">
+              <span class="font-comprime text-[14px] tracking-[0.05em] uppercase text-white/75 shrink-0">
+                Status
+              </span>
+              <span
+                class="inline-flex items-center gap-1.5 text-[12px] font-semibold"
+                [class.text-emerald-400]="tracking.isMarkerCollected(m.key)"
+                [class.text-white/85]="!tracking.isMarkerCollected(m.key)"
+              >
+                <span
+                  class="w-2 h-2 rounded-full"
+                  [class.bg-emerald-400]="tracking.isMarkerCollected(m.key)"
+                  [class.bg-white/40]="!tracking.isMarkerCollected(m.key)"
+                ></span>
+                {{ tracking.isMarkerCollected(m.key) ? 'Collected' : 'Not collected' }}
+              </span>
+            </div>
+          }
+        </div>
+
         @if (m.checklistKeys?.length) {
-          <div class="space-y-1 border-t border-white/10 pt-2">
+          <div class="space-y-1.5 border-t border-white/20 pt-2">
+            <div class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75">Objectives</div>
             @for (ck of m.checklistKeys; track ck) {
-              <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <label class="flex items-center gap-2 text-xs text-[#e2e6ed] cursor-pointer">
                 <input
                   type="checkbox"
                   [checked]="tracking.isChecklistDone(ck)"
                   (change)="tracking.toggleChecklistItem(ck)"
-                  class="accent-[#f4a6ce]"
+                  class="accent-[#2dd4bf]"
                 />
                 <span>{{ checklistItemLabel(ck) }}</span>
               </label>
@@ -1105,11 +1203,11 @@
           </div>
         }
 
-        <div class="flex items-center gap-2 pt-1">
+        <div class="flex items-center gap-2 border-t border-white/20 pt-2.5 mt-1">
           <button
             type="button"
             (click)="copyMarkerLink(m)"
-            class="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-xs transition cursor-pointer"
+            class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] font-medium uppercase tracking-wider text-white transition cursor-pointer"
           >
             {{ copiedLink() ? 'Copied!' : 'Copy link' }}
           </button>
@@ -1117,11 +1215,13 @@
             <button
               type="button"
               (click)="tracking.toggleMarkerCollected(m.key)"
-              class="flex-1 py-1.5 px-3 rounded text-xs font-semibold transition cursor-pointer"
+              class="flex-1 py-1.5 px-3 rounded-[2px] text-[11px] font-semibold uppercase tracking-wider transition cursor-pointer"
               [class.bg-emerald-600]="!tracking.isMarkerCollected(m.key)"
+              [class.hover:bg-emerald-500]="!tracking.isMarkerCollected(m.key)"
               [class.bg-white/15]="tracking.isMarkerCollected(m.key)"
+              [class.hover:bg-white/25]="tracking.isMarkerCollected(m.key)"
             >
-              {{ tracking.isMarkerCollected(m.key) ? 'Remove from collected' : 'Mark as collected' }}
+              {{ tracking.isMarkerCollected(m.key) ? 'Remove collected' : 'Mark collected' }}
             </button>
           }
         </div>

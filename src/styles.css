@@ -88,20 +88,26 @@ body {
   background: #f4a6ce;
 }
 
-/* MapLibre popup GTAVIMap theme */
+/* MapLibre popup GTA VI pause-card theme */
 .maplibregl-popup-content {
-  background: #181420f7 !important;
-  color: #fff3fa !important;
-  border: 1px solid #eea8cf80;
-  border-radius: 8px !important;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 19, 25, 0.94) 0%,
+    rgba(18, 21, 27, 0.86) 55%,
+    rgba(20, 23, 30, 0.72) 100%
+  ) !important;
+  backdrop-filter: blur(6px);
+  color: #f3f5f8 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px !important;
   padding: 0 !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72) !important;
   max-width: 340px !important;
 }
 
 .maplibregl-popup-tip {
-  border-top-color: #181420f7 !important;
-  border-bottom-color: #181420f7 !important;
+  border-top-color: rgba(18, 21, 27, 0.93) !important;
+  border-bottom-color: rgba(18, 21, 27, 0.93) !important;
 }
 
 .maplibregl-ctrl-group {

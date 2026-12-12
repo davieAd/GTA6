@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import type * as GeoJSON from 'geojson';
 import {
   DatasetManifest,
   MapCategory,
@@ -129,6 +130,10 @@ export class MapDataService {
   readonly markerIcons = signal<string[]>([]);
   readonly categories = signal<MapCategory[]>([]);
   readonly regions = signal<RegionItem[]>([]);
+  readonly regionBoundaries = signal<GeoJSON.FeatureCollection>({
+    type: 'FeatureCollection',
+    features: [],
+  });
   readonly wildlifeGroups = signal<WildlifeGroup[]>([]);
   readonly allMarkers = signal<MapMarker[]>([]);
   readonly loaded = signal<boolean>(false);
@@ -136,15 +141,48 @@ export class MapDataService {
   private rawCategories: RawCategory[] = [];
 
   async loadAll(): Promise<void> {
-    const [manifestResp, iconsResp, regionsResp] = await Promise.all([
+    const [manifestResp, iconsResp, regionsResp, boundariesResp] = await Promise.all([
       fetch('assets/data/datasets.json'),
       fetch('assets/data/marker-icons.json'),
       fetch('assets/data/gtavi/regions.json'),
+      fetch('assets/data/gtavi/region-boundaries.geojson').catch(() => null),
     ]);
 
     const manifest = (await manifestResp.json()) as DatasetManifest;
     const icons = (await iconsResp.json()) as string[];
     this.markerIcons.set(icons);
+
+    const boundaryMetaByTitle = new Map<string, { label: string; level: 0 | 1 | 2 | 3 }>();
+    if (boundariesResp?.ok) {
+      try {
+        const boundaries = (await boundariesResp.json()) as GeoJSON.FeatureCollection;
+        if (boundaries?.type === 'FeatureCollection' && Array.isArray(boundaries.features)) {
+          this.regionBoundaries.set(boundaries);
+          for (const feat of boundaries.features) {
+            const props = feat.properties as { title?: string; label?: string; level?: number } | null;
+            if (!props?.title || !props.label) continue;
+            const norm = props.title.toLowerCase().replace(/[-–—]/g, ' ').replace(/\s+/g, ' ').trim();
+            const lvl = (props.level ?? 2) as 0 | 1 | 2 | 3;
+            boundaryMetaByTitle.set(norm, { label: props.label, level: lvl });
+          }
+        }
+      } catch {
+        // Ignore malformed region-boundaries.geojson
+      }
+    }
+
+    const labelOverrides: Record<string, { label: string; level: 0 | 1 | 2 | 3 }> = {
+      'mount kalaga national park': { label: 'nature', level: 2 },
+      'leonida keys': { label: 'nature', level: 2 },
+      'south vice dale county': { label: 'area', level: 2 },
+      'port vice city': { label: 'district', level: 3 },
+      'lake leonida': { label: 'lake', level: 2 },
+      'lake tallaloko': { label: 'lake', level: 2 },
+      'kalaga reservoir': { label: 'lake', level: 3 },
+      'manifest reservoir': { label: 'lake', level: 3 },
+      'gulf of leonida': { label: 'water', level: 2 },
+      'leonida bay': { label: 'water', level: 2 },
+    };
 
     const rawRegions = await regionsResp.json();
     const districtMarkers = Array.isArray(rawRegions)
@@ -152,6 +190,55 @@ export class MapDataService {
       : [];
     const regionItems: RegionItem[] = districtMarkers.map((r: any) => {
       const [lng, lat] = gameWorldToLngLat(r.x, r.y);
+      const rawMinZoom = r.minZoom ?? 10;
+      const normTitle = String(r.title || '')
+        .toLowerCase()
+        .replace(/[-–—]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      const matched = labelOverrides[normTitle] ?? boundaryMetaByTitle.get(normTitle);
+
+      let level: 0 | 1 | 2 | 3;
+      let tier: string;
+
+      if (matched) {
+        level = matched.level;
+        tier = matched.label;
+      } else {
+        const isState = r.key === 'f060edf5' || r.title === 'Leonida';
+        const isCounty = !isState && r.importance === 'regional' && r.maxZoom === 11;
+        const isDistrictOrPlace = !isState && !isCounty && rawMinZoom >= 12;
+        if (isState) {
+          level = 0;
+          tier = 'state';
+        } else if (isCounty) {
+          level = 1;
+          tier = 'county';
+        } else if (isDistrictOrPlace) {
+          level = 3;
+          tier = rawMinZoom >= 13 ? 'place' : 'district';
+        } else {
+          level = 2;
+          tier = 'area';
+        }
+      }
+
+      let minZoom: number;
+      let maxZoom: number;
+      if (level === 0) {
+        minZoom = 8;
+        maxZoom = 11.6;
+      } else if (level === 1) {
+        minZoom = 8;
+        maxZoom = 11.9;
+      } else if (level === 2) {
+        minZoom = 10.35;
+        maxZoom = 13.15;
+      } else {
+        minZoom = 12.35;
+        maxZoom = 18;
+      }
+
       return {
         key: r.key ?? '',
         title: r.title,
@@ -160,9 +247,11 @@ export class MapDataService {
         y: r.y,
         lng,
         lat,
-        minZoom: r.minZoom ?? 8,
-        maxZoom: r.maxZoom ?? 18,
-        tier: r.tier ?? 'regional',
+        minZoom,
+        maxZoom,
+        importance: r.importance,
+        tier: r.tier ?? tier,
+        level,
       };
     });
     this.regions.set(regionItems);
@@ -202,10 +291,12 @@ export class MapDataService {
 
       const i18nKey = rawCat.i18nKey ?? rawCat.key;
       const catLabel = this.i18n.t(`base.${i18nKey}.name`);
-      const catIconRaw = rawCat.icon ?? i18nKey;
-      const catIcon = this.blipIcons.buildIconId(catIconRaw, rawCat.color);
       const isNormalVehicle =
         groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
+      const rawCatIcon = rawCat.icon ?? i18nKey;
+      const catIconRaw =
+        isNormalVehicle && rawCatIcon === 'standout_vehicles_blip' ? 'blip_car' : rawCatIcon;
+      const catIcon = this.blipIcons.buildIconId(catIconRaw, rawCat.color);
       const defaultVisible = !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !isNormalVehicle;
 
       let seen = seenMarkersByCat.get(rawCat.key);
@@ -232,7 +323,9 @@ export class MapDataService {
           desc = this.i18n.t(`base.${i18nKey}.description`);
         }
 
-        const rawIcon = (m.icon ?? catIconRaw) as string;
+        const rawIconBase = (m.icon ?? catIconRaw) as string;
+        const rawIcon =
+          isNormalVehicle && rawIconBase === 'standout_vehicles_blip' ? 'blip_car' : rawIconBase;
         const markerColor = (m['color'] ?? rawCat.color) as string | number | undefined;
         const composedIcon = this.blipIcons.buildIconId(rawIcon, markerColor);
 

@@ -133,6 +133,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly racingExpanded = signal<boolean>(true);
   readonly randomEncountersExpanded = signal<boolean>(false);
   readonly expandedVehicleTypes = signal<{ [groupKey: string]: boolean }>({});
+  readonly currentTimeLabel = signal<string>(this.formatPauseTime());
+  private clockTimer: ReturnType<typeof setInterval> | null = null;
+
+  private formatPauseTime(): string {
+    const d = new Date();
+    let h = d.getHours();
+    const m = d.getMinutes().toString().padStart(2, '0');
+    const ampm = h >= 12 ? 'pm' : 'am';
+    h = h % 12 || 12;
+    return `${h}:${m} ${ampm}`;
+  }
   readonly vehicleSearch = signal<string>('');
   readonly selectedWildlifeKey = signal<string | null>(null);
   readonly wildlifeCount = signal<number>(0);
@@ -360,6 +371,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
+    this.clockTimer = setInterval(() => {
+      this.currentTimeLabel.set(this.formatPauseTime());
+    }, 30000);
     await Promise.all([this.i18n.init('en'), this.blipIcons.init()]);
     await this.mapData.loadAll();
     this.tracking.initialize(this.mapData.categories());
@@ -382,6 +396,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.clockTimer) {
+      clearInterval(this.clockTimer);
+      this.clockTimer = null;
+    }
     this.native3dAbort?.abort();
     this.native3dLayer?.dispose();
     this.map?.remove();
@@ -1201,6 +1219,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       letterSpacingEm?: number;
       fillColor: string;
       haloColor: string;
+      haloWidth?: number;
       opacity?: number;
     }
   ): void {
@@ -1245,7 +1264,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     ctx.lineJoin = 'round';
     ctx.globalAlpha = opts.opacity ?? 1;
     ctx.strokeStyle = opts.haloColor;
-    ctx.lineWidth = 8;
+    ctx.lineWidth = opts.haloWidth ?? 6;
     ctx.fillStyle = opts.fillColor;
 
     lines.forEach((line, idx) => {
@@ -1307,15 +1326,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         letterSpacingEm?: number;
         fillColor: string;
         haloColor: string;
+        haloWidth: number;
         opacity?: number;
       }
     > = {
       state: {
-        B: 140,
+        B: 176,
         uppercase: true,
         letterSpacingEm: 0.38,
-        fillColor: '#FFFFFF',
-        haloColor: '#20202C',
+        fillColor: '#E6E6E6',
+        haloColor: '#000000',
+        haloWidth: 4,
         opacity: 0.5,
       },
       county: {
@@ -1323,21 +1344,49 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         uppercase: true,
         fillColor: '#FFFFFF',
         haloColor: '#20202C',
+        haloWidth: 6,
       },
       area: {
         B: 48,
         fillColor: '#FFFFFF',
         haloColor: '#20202C',
+        haloWidth: 6,
+      },
+      nature: {
+        B: 48,
+        fillColor: '#7ADD95',
+        haloColor: '#006C4D',
+        haloWidth: 6,
+      },
+      water: {
+        B: 40,
+        fillColor: '#4080FF',
+        haloColor: '#000000',
+        haloWidth: 3,
       },
       district: {
         B: 24,
         fillColor: '#E6E6E6',
         haloColor: '#20202C',
+        haloWidth: 3,
       },
       place: {
         B: 16,
         fillColor: '#E6E6E6',
         haloColor: '#000000',
+        haloWidth: 2,
+      },
+      lake: {
+        B: 12,
+        fillColor: '#AEDBF2',
+        haloColor: '#2F5C73',
+        haloWidth: 3,
+      },
+      river: {
+        B: 8,
+        fillColor: '#AEDBF2',
+        haloColor: '#2F5C73',
+        haloWidth: 2,
       },
     };
 

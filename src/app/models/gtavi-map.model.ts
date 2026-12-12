@@ -97,7 +97,9 @@ export interface RegionItem {
   lat: number;
   minZoom?: number;
   maxZoom?: number;
+  importance?: string;
   tier?: string;
+  level?: 0 | 1 | 2 | 3;
 }
 
 export interface WildlifeSpecies {
