@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "dog_poi_policedressup",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      1990.3436279296875,
+      673.001708984375,
+      3.100682020187378
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8bd3000",
+      "node": 941606676,
+      "offset": 9400,
+      "profile": "ff1e0be6"
+    }
+  ]
+}

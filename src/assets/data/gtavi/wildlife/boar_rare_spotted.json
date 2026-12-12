@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "key": "boar_rare_spotted",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -5151.6416015625,
+      6535.20849609375,
+      104.30506134033203
+    ],
+    [
+      -5409.12353515625,
+      6223.76953125,
+      133.6999969482422
+    ],
+    [
+      -4913.2001953125,
+      6753.5,
+      91.5
+    ],
+    [
+      -5026.79736328125,
+      6804.82568359375,
+      70.30590057373047
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f89f5000",
+      "node": 102798766,
+      "offset": 5816,
+      "profile": "d74569d9"
+    },
+    {
+      "entry": "levels.rpf@f89f5000",
+      "node": 1449548846,
+      "offset": 14024,
+      "profile": "d74569d9"
+    },
+    {
+      "entry": "levels.rpf@f89f5000",
+      "node": 2872591025,
+      "offset": 20216,
+      "profile": "d74569d9"
+    },
+    {
+      "entry": "levels.rpf@f89f5000",
+      "node": 3477609975,
+      "offset": 22952,
+      "profile": "d74569d9"
+    }
+  ]
+}

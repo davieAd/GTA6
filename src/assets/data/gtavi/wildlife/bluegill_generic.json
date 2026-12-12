@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "bluegill_generic",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -5641.51611328125,
+      -374.5069885253906,
+      0
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000.rpf@3e2372000",
+      "offset": 167336,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 3433546086,
+      "hotspot": "native_fishing_hotspot_b6ab185a"
+    }
+  ]
+}

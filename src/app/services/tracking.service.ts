@@ -1,0 +1,581 @@
+import { Injectable, computed, signal } from '@angular/core';
+import {
+  CustomMarker,
+  FilterPreset,
+  MapCategory,
+  SaveProgressResult,
+  TrackingExportBundle,
+  UserProfile,
+} from '../models/gtavi-map.model';
+
+const STORAGE_KEY = 'gtavi_offline_map_state_v1';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TrackingService {
+  readonly profiles = signal<UserProfile[]>([]);
+  readonly activeProfileId = signal<string>('default');
+
+  // Executable Auto-Save & Backup state (Documents\gtavi-map)
+  readonly isExecutableMode = signal<boolean>(false);
+  readonly autoSaveEnabled = signal<boolean>(true);
+  readonly saveDirectory = signal<string>('Documents\\gtavi-map');
+  readonly saveFilePath = signal<string>('Documents\\gtavi-map\\gtavi-map-tracking.json');
+  readonly backupDirectory = signal<string>('Documents\\gtavi-map\\backup');
+  readonly lastAutoSavedAt = signal<string | null>(null);
+  readonly lastBackupFile = signal<string | null>(null);
+  readonly backupCount = signal<number>(0);
+  readonly autoSaveStatus = signal<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  // View & UI Settings
+  readonly language = signal<string>('en');
+  readonly selectedTileset = signal<'game' | 'night'>('game');
+  readonly is3DMode = signal<boolean>(false);
+  readonly markerSize = signal<number>(1);
+  readonly regionLabelsEnabled = signal<boolean>(true);
+  readonly spiderfyEnabled = signal<boolean>(true);
+  readonly showCustomization = signal<boolean>(true);
+  readonly showImportExport = signal<boolean>(true);
+
+  readonly searchQuery = signal<string>('');
+  readonly activeTool = signal<'none' | 'distance' | 'radius'>('none');
+
+  readonly activeProfile = computed<UserProfile | null>(() => {
+    const list = this.profiles();
+    const id = this.activeProfileId();
+    return list.find((p) => p.id === id) || list[0] || null;
+  });
+
+  readonly collectedMarkersMap = computed<{ [key: string]: boolean }>(() => {
+    return this.activeProfile()?.collectedMarkers || {};
+  });
+
+  readonly checklistCompletedMap = computed<{ [key: string]: boolean }>(() => {
+    return this.activeProfile()?.checklistCompleted || {};
+  });
+
+  readonly collectedCount = computed<number>(() => {
+    const m = this.collectedMarkersMap();
+    return Object.keys(m).filter((k) => m[k]).length;
+  });
+
+  readonly visibleCategoriesSet = computed<Set<string>>(() => {
+    return new Set(this.activeProfile()?.visibleCategories || []);
+  });
+
+  readonly trackedCategories = computed<string[]>(() => {
+    return this.activeProfile()?.trackedCategories || [];
+  });
+
+  readonly customMarkers = computed<CustomMarker[]>(() => {
+    return this.activeProfile()?.customMarkers || [];
+  });
+
+  readonly presets = computed<FilterPreset[]>(() => {
+    return this.activeProfile()?.presets || [];
+  });
+
+  readonly hideCollected = computed<boolean>(() => {
+    return this.activeProfile()?.hideCollected ?? false;
+  });
+
+  private defaultVisibleKeys: string[] = [];
+
+  initialize(categories: MapCategory[]): void {
+    this.defaultVisibleKeys = categories.filter((c) => c.defaultVisible).map((c) => c.key);
+    const defaultTracked = categories.filter((c) => c.collectible).map((c) => c.key);
+
+    let loaded = false;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as TrackingExportBundle;
+        if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          this.profiles.set(parsed.profiles);
+          this.activeProfileId.set(parsed.activeProfileId || parsed.profiles[0].id);
+          if (parsed.settings) {
+            this.language.set(parsed.settings.language || 'en');
+            this.selectedTileset.set(parsed.settings.tileset || 'game');
+            this.markerSize.set(parsed.settings.markerSize || 1);
+            this.regionLabelsEnabled.set(parsed.settings.regionLabelsEnabled ?? true);
+            this.spiderfyEnabled.set(parsed.settings.spiderfyEnabled ?? true);
+          }
+          loaded = true;
+        }
+      } catch {
+        console.warn('Failed to parse gtavi_offline_map_state_v1');
+      }
+    }
+
+    if (!loaded) {
+      const defaultProfile: UserProfile = {
+        id: 'default',
+        name: 'Default Profile',
+        createdAt: new Date().toISOString(),
+        collectedMarkers: {},
+        checklistCompleted: {},
+        trackedCategories: defaultTracked,
+        visibleCategories: [...this.defaultVisibleKeys],
+        customMarkers: [],
+        presets: this.buildDefaultPresets(categories),
+        hideCollected: false,
+      };
+      this.profiles.set([defaultProfile]);
+      this.activeProfileId.set('default');
+      this.saveToLocalStorageOnly();
+    }
+
+    void this.initExecutableStorage();
+  }
+
+  private buildDefaultPresets(categories: MapCategory[]): FilterPreset[] {
+    const collectibles = categories.filter((c) => c.collectible).map((c) => c.key);
+    const robberies = categories
+      .filter((c) => c.sectionKey === 'robberies')
+      .map((c) => c.key);
+    return [
+      { id: 'preset_default', title: 'Default', isDefault: true, hotkey: 'Alt + 1', categories: [...this.defaultVisibleKeys] },
+      { id: 'preset_collectibles', title: 'Collectibles Only', isDefault: true, hotkey: 'Alt + 2', categories: collectibles },
+      { id: 'preset_robberies', title: 'Robberies & Ops', isDefault: true, hotkey: 'Alt + 3', categories: robberies },
+      { id: 'preset_empty', title: 'Clear Map', isDefault: true, hotkey: 'Alt + 4', categories: [] },
+    ];
+  }
+
+  private async initExecutableStorage(): Promise<void> {
+    try {
+      const resp = await fetch('/api/local-storage/load', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const payload = await resp.json();
+      if (!payload || !payload.available) return;
+
+      this.isExecutableMode.set(true);
+      this.autoSaveEnabled.set(payload.autoSaveEnabled ?? true);
+      if (payload.saveDirectory) this.saveDirectory.set(payload.saveDirectory);
+      if (payload.saveFilePath) this.saveFilePath.set(payload.saveFilePath);
+      if (payload.backupDirectory) this.backupDirectory.set(payload.backupDirectory);
+      if (payload.lastSavedAt) this.lastAutoSavedAt.set(payload.lastSavedAt);
+      if (payload.lastBackupFile) this.lastBackupFile.set(payload.lastBackupFile);
+      if (typeof payload.backupCount === 'number') this.backupCount.set(payload.backupCount);
+
+      if (
+        payload.hasSavedFile &&
+        payload.data &&
+        Array.isArray(payload.data.profiles) &&
+        payload.data.profiles.length > 0
+      ) {
+        this.profiles.set(payload.data.profiles);
+        this.activeProfileId.set(payload.data.activeProfileId || payload.data.profiles[0].id);
+        if (payload.data.settings) {
+          this.language.set(payload.data.settings.language || 'en');
+          this.selectedTileset.set(payload.data.settings.tileset || 'game');
+          this.markerSize.set(payload.data.settings.markerSize || 1);
+          this.regionLabelsEnabled.set(payload.data.settings.regionLabelsEnabled ?? true);
+          this.spiderfyEnabled.set(payload.data.settings.spiderfyEnabled ?? true);
+        }
+        this.saveToLocalStorageOnly();
+        this.autoSaveStatus.set('saved');
+      } else if (this.autoSaveEnabled()) {
+        await this.syncToExecutableFile(true);
+      }
+    } catch {
+      this.isExecutableMode.set(false);
+    }
+  }
+
+  private updateActiveProfile(updater: (profile: UserProfile) => UserProfile): void {
+    const currentId = this.activeProfileId();
+    this.profiles.update((list) =>
+      list.map((p) => (p.id === currentId ? updater({ ...p }) : p))
+    );
+    this.saveToStorage();
+  }
+
+  createExportBundle(): TrackingExportBundle {
+    return {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      app: 'gtavi-map-offline',
+      activeProfileId: this.activeProfileId(),
+      profiles: this.profiles(),
+      settings: {
+        language: this.language(),
+        tileset: this.selectedTileset(),
+        markerSize: this.markerSize(),
+        regionLabelsEnabled: this.regionLabelsEnabled(),
+        spiderfyEnabled: this.spiderfyEnabled(),
+      },
+    };
+  }
+
+  private saveToLocalStorageOnly(): void {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.createExportBundle()));
+    } catch (e) {
+      console.error('Could not save tracking state to localStorage', e);
+    }
+  }
+
+  saveToStorage(): void {
+    this.saveToLocalStorageOnly();
+    if (this.isExecutableMode() && this.autoSaveEnabled()) {
+      void this.syncToExecutableFile(false);
+    }
+  }
+
+  async syncToExecutableFile(forceBackup = false): Promise<void> {
+    if (!this.isExecutableMode()) return;
+    this.autoSaveStatus.set('saving');
+    try {
+      const resp = await fetch('/api/local-storage/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ forceBackup, data: this.createExportBundle() }),
+      });
+      if (resp.ok) {
+        const res = await resp.json();
+        if (res.lastSavedAt) this.lastAutoSavedAt.set(res.lastSavedAt);
+        if (res.lastBackupFile) this.lastBackupFile.set(res.lastBackupFile);
+        if (typeof res.backupCount === 'number') this.backupCount.set(res.backupCount);
+        this.autoSaveStatus.set('saved');
+      } else {
+        this.autoSaveStatus.set('error');
+      }
+    } catch {
+      this.autoSaveStatus.set('error');
+    }
+  }
+
+  async toggleAutoSave(enabled: boolean): Promise<void> {
+    this.autoSaveEnabled.set(enabled);
+    if (!this.isExecutableMode()) return;
+    try {
+      await fetch('/api/local-storage/autosave', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled }),
+      });
+      if (enabled) await this.syncToExecutableFile(true);
+    } catch {
+      // Ignore
+    }
+  }
+
+  async createManualBackup(): Promise<void> {
+    if (this.isExecutableMode()) {
+      await this.syncToExecutableFile(true);
+    } else {
+      this.downloadJsonBackup();
+    }
+  }
+
+  async openSaveFolder(): Promise<void> {
+    if (!this.isExecutableMode()) return;
+    try {
+      await fetch('/api/local-storage/open-folder', { method: 'POST' });
+    } catch {
+      // Ignore
+    }
+  }
+
+  // Collected & Checklist
+  isMarkerCollected(key: string): boolean {
+    return !!this.collectedMarkersMap()[key];
+  }
+
+  toggleMarkerCollected(key: string, force?: boolean): void {
+    this.updateActiveProfile((p) => {
+      const next = { ...p.collectedMarkers };
+      const target = force !== undefined ? force : !next[key];
+      if (target) next[key] = true;
+      else delete next[key];
+      return { ...p, collectedMarkers: next };
+    });
+  }
+
+  markMultipleCollected(keys: string[], collected: boolean): void {
+    this.updateActiveProfile((p) => {
+      const next = { ...p.collectedMarkers };
+      for (const k of keys) {
+        if (collected) next[k] = true;
+        else delete next[k];
+      }
+      return { ...p, collectedMarkers: next };
+    });
+  }
+
+  isChecklistDone(key: string): boolean {
+    return !!this.checklistCompletedMap()[key];
+  }
+
+  toggleChecklistItem(key: string): void {
+    this.updateActiveProfile((p) => {
+      const next = { ...p.checklistCompleted };
+      if (next[key]) delete next[key];
+      else next[key] = true;
+      return { ...p, checklistCompleted: next };
+    });
+  }
+
+  applySaveProgress(diff: SaveProgressResult): void {
+    this.updateActiveProfile((p) => {
+      const nextCollected = { ...p.collectedMarkers };
+      for (const [k, val] of diff.markers) {
+        if (val) nextCollected[k] = true;
+        else delete nextCollected[k];
+      }
+      const nextChecklist = { ...p.checklistCompleted };
+      for (const [k, val] of diff.checklist) {
+        if (val) nextChecklist[k] = true;
+        else delete nextChecklist[k];
+      }
+      return {
+        ...p,
+        collectedMarkers: nextCollected,
+        checklistCompleted: nextChecklist,
+      };
+    });
+  }
+
+  setHideCollected(hide: boolean): void {
+    this.updateActiveProfile((p) => ({ ...p, hideCollected: hide }));
+  }
+
+  // Category visibility
+  toggleCategoryVisibility(categoryKey: string): void {
+    this.updateActiveProfile((p) => {
+      const set = new Set(p.visibleCategories);
+      if (set.has(categoryKey)) set.delete(categoryKey);
+      else set.add(categoryKey);
+      return { ...p, visibleCategories: Array.from(set) };
+    });
+  }
+
+  soloCategory(categoryKey: string): void {
+    this.updateActiveProfile((p) => ({ ...p, visibleCategories: [categoryKey] }));
+  }
+
+  showAllCategories(allKeys: string[]): void {
+    this.updateActiveProfile((p) => ({ ...p, visibleCategories: [...allKeys] }));
+  }
+
+  hideAllCategories(): void {
+    this.updateActiveProfile((p) => ({ ...p, visibleCategories: [] }));
+  }
+
+  toggleGroupCategories(categoryKeys: string[]): void {
+    const vis = this.visibleCategoriesSet();
+    const allVisible = categoryKeys.every((k) => vis.has(k));
+    this.updateActiveProfile((p) => {
+      const next = new Set(p.visibleCategories);
+      for (const k of categoryKeys) {
+        if (allVisible) next.delete(k);
+        else next.add(k);
+      }
+      return { ...p, visibleCategories: Array.from(next) };
+    });
+  }
+
+  // Custom Markers
+  addCustomMarker(marker: Omit<CustomMarker, 'key' | 'createdAt'>): CustomMarker {
+    const created: CustomMarker = {
+      ...marker,
+      key: 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      createdAt: new Date().toISOString(),
+    };
+    this.updateActiveProfile((p) => ({
+      ...p,
+      customMarkers: [created, ...p.customMarkers],
+    }));
+    return created;
+  }
+
+  updateCustomMarker(updated: CustomMarker): void {
+    this.updateActiveProfile((p) => ({
+      ...p,
+      customMarkers: p.customMarkers.map((m) => (m.key === updated.key ? updated : m)),
+    }));
+  }
+
+  deleteCustomMarker(key: string): void {
+    this.updateActiveProfile((p) => ({
+      ...p,
+      customMarkers: p.customMarkers.filter((m) => m.key !== key),
+    }));
+  }
+
+  clearCustomMarkers(): void {
+    this.updateActiveProfile((p) => ({ ...p, customMarkers: [] }));
+  }
+
+  // Presets
+  applyPreset(preset: FilterPreset): void {
+    this.updateActiveProfile((p) => ({ ...p, visibleCategories: [...preset.categories] }));
+  }
+
+  saveCurrentAsPreset(title: string): void {
+    const trimmed = title.trim();
+    if (!trimmed) return;
+    this.updateActiveProfile((p) => ({
+      ...p,
+      presets: [
+        ...p.presets,
+        {
+          id: 'preset_' + Date.now(),
+          title: trimmed,
+          hotkey: p.presets.length < 9 ? `Alt + ${p.presets.length + 1}` : undefined,
+          categories: [...p.visibleCategories],
+        },
+      ],
+    }));
+  }
+
+  deletePreset(id: string): void {
+    this.updateActiveProfile((p) => ({
+      ...p,
+      presets: p.presets.filter((pr) => pr.id !== id),
+    }));
+  }
+
+  // Profiles
+  createProfile(name: string, categories: MapCategory[]): void {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    const newProfile: UserProfile = {
+      id: 'prof_' + Date.now(),
+      name: trimmed,
+      createdAt: new Date().toISOString(),
+      collectedMarkers: {},
+      checklistCompleted: {},
+      trackedCategories: categories.filter((c) => c.collectible).map((c) => c.key),
+      visibleCategories: [...this.defaultVisibleKeys],
+      customMarkers: [],
+      presets: this.buildDefaultPresets(categories),
+      hideCollected: false,
+    };
+    this.profiles.update((list) => [...list, newProfile]);
+    this.activeProfileId.set(newProfile.id);
+    this.saveToStorage();
+  }
+
+  switchProfile(id: string): void {
+    if (this.profiles().some((p) => p.id === id)) {
+      this.activeProfileId.set(id);
+      this.saveToStorage();
+    }
+  }
+
+  deleteProfile(id: string): void {
+    if (this.profiles().length <= 1) return;
+    this.profiles.update((list) => list.filter((p) => p.id !== id));
+    if (this.activeProfileId() === id) {
+      this.activeProfileId.set(this.profiles()[0].id);
+    }
+    this.saveToStorage();
+  }
+
+  resetProgressKeepingCustomMarkers(): void {
+    this.updateActiveProfile((p) => ({
+      ...p,
+      collectedMarkers: {},
+      checklistCompleted: {},
+      hideCollected: false,
+      visibleCategories: [...this.defaultVisibleKeys],
+    }));
+  }
+
+  // Export / Import (supports both gtavi-map-tracking and GTAVIMap gta-vi-map-backup)
+  downloadJsonBackup(): void {
+    const json = JSON.stringify(this.createExportBundle(), null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const ts = new Date().toISOString().replace(/[:.]/g, '-');
+    a.href = url;
+    a.download = `gta-vi-map-backup-${ts}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  importFromJsonString(
+    jsonText: string,
+    mode: 'replace' | 'merge' = 'replace'
+  ): { success: boolean; message: string } {
+    try {
+      const parsed = JSON.parse(jsonText);
+
+      // 1. gtavi-map-offline bundle format
+      if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+        if (mode === 'replace') {
+          this.profiles.set(parsed.profiles);
+          this.activeProfileId.set(parsed.activeProfileId || parsed.profiles[0].id);
+        } else {
+          const imp: UserProfile =
+            parsed.profiles.find((p: UserProfile) => p.id === parsed.activeProfileId) ||
+            parsed.profiles[0];
+          this.updateActiveProfile((p) => ({
+            ...p,
+            collectedMarkers: { ...p.collectedMarkers, ...(imp.collectedMarkers || {}) },
+            checklistCompleted: { ...p.checklistCompleted, ...(imp.checklistCompleted || {}) },
+            customMarkers: [...(imp.customMarkers || []), ...p.customMarkers],
+          }));
+        }
+        this.saveToStorage();
+        return { success: true, message: 'Tracking backup imported successfully.' };
+      }
+
+      // 2. Upstream GTAVIMap localforage backup format: { version: 1, storage: { collected: [], checklist_completed: [], user_markers: [] } }
+      if (parsed && parsed.version === 1 && parsed.storage && typeof parsed.storage === 'object') {
+        const st = parsed.storage as Record<string, any>;
+        const collectedMap: { [k: string]: boolean } = {};
+        if (Array.isArray(st['collected'])) {
+          for (const k of st['collected']) collectedMap[String(k)] = true;
+        }
+        const checklistMap: { [k: string]: boolean } = {};
+        if (Array.isArray(st['checklist_completed'])) {
+          for (const k of st['checklist_completed']) checklistMap[String(k)] = true;
+        }
+        const customList: CustomMarker[] = Array.isArray(st['user_markers'])
+          ? st['user_markers'].map((u: any) => ({
+              key: u.key || 'user_' + Date.now(),
+              title: u.title || 'Marker',
+              description: u.description || '',
+              icon: u.icon || 'radar_poi',
+              background: u.background || 'circle',
+              color: u.color || '#ff4fa3',
+              scale: Number(u.scale) || 0.45,
+              lng: Number(u.lng ?? u.x ?? -0.66),
+              lat: Number(u.lat ?? u.y ?? 0.41),
+              createdAt: new Date().toISOString(),
+            }))
+          : [];
+
+        this.updateActiveProfile((p) => ({
+          ...p,
+          collectedMarkers:
+            mode === 'replace' ? collectedMap : { ...p.collectedMarkers, ...collectedMap },
+          checklistCompleted:
+            mode === 'replace' ? checklistMap : { ...p.checklistCompleted, ...checklistMap },
+          customMarkers: mode === 'replace' ? customList : [...customList, ...p.customMarkers],
+        }));
+        if (st['tileset'] === 'night' || st['tileset'] === 'game') {
+          this.selectedTileset.set(st['tileset']);
+        }
+        if (typeof st['marker_size'] === 'number') {
+          this.markerSize.set(st['marker_size']);
+        }
+        this.saveToStorage();
+        return {
+          success: true,
+          message: `Imported ${Object.keys(collectedMap).length} collected markers from GTAVIMap backup.`,
+        };
+      }
+
+      return { success: false, message: 'Unrecognized backup JSON format.' };
+    } catch (e: any) {
+      return { success: false, message: `Invalid JSON: ${e?.message || 'Parse error'}` };
+    }
+  }
+}

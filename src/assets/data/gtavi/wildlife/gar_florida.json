@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "gar_florida",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -3728.051025390625,
+      -2952.2080078125,
+      0
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000.rpf@3e2372000",
+      "offset": 167560,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 4251253467,
+      "hotspot": "native_fishing_hotspot_4200da49"
+    }
+  ]
+}

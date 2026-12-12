@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "sugarfish",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -2092.39990234375,
+      4513.60009765625,
+      20
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000.rpf@3e2372000",
+      "offset": 167272,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 2302849821,
+      "hotspot": "native_fishing_hotspot_e862ce05"
+    }
+  ]
+}

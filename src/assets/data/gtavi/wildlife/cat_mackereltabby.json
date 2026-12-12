@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "key": "cat_mackereltabby",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -2440.031005859375,
+      -5926.35498046875,
+      2.473145008087158
+    ],
+    [
+      -2459.064697265625,
+      -5918.61669921875,
+      2.490264892578125
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@fbacaa000",
+      "offset": 22216,
+      "schedule": 229248
+    },
+    {
+      "entry": "levels.rpf@fbacaa000",
+      "offset": 22296,
+      "schedule": 229248
+    }
+  ]
+}

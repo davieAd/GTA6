@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "pig_poi_dress",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -6470.5712890625,
+      3795.441162109375,
+      10.5748291015625
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8d13000",
+      "node": 1206994904,
+      "offset": 1608,
+      "profile": "e5e91b7c"
+    }
+  ]
+}

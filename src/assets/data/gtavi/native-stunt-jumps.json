@@ -1,0 +1,3127 @@
+[
+  {
+    "key": "native_stunt_jumps",
+    "group": "stunts",
+    "icon": "stunt_jumps_blip",
+    "scale": 0.46875,
+    "collectible": true,
+    "mapRegion": "main",
+    "markers": [
+      {
+        "key": "native_stuntjump_f989b000_171766542",
+        "x": -5027.0546875,
+        "y": 7038.17626953125,
+        "z": 30.982229232788086,
+        "checklist": [
+          {
+            "key": "stunt_challenge_32417154",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_32417154",
+                "label": "Land the jump over a train",
+                "labelI18nKey": "base.stunt_jump_challenge_163a2c7f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5028.7548828125,
+          "y": 7034.576171875,
+          "z": 35.48223114013672
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_400286308",
+        "x": 1414.029052734375,
+        "y": 317.0388488769531,
+        "z": 17.12469482421875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_8e053b2a",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_8e053b2a",
+                "label": "Land the jump using a law enforcement vehicle with the siren on",
+                "labelI18nKey": "base.stunt_jump_challenge_b58b7af2.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1413.419677734375,
+          "y": 316.6971130371094,
+          "z": 19
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_519318931",
+        "x": -2728.6083984375,
+        "y": 5830.9169921875,
+        "z": 64.13751220703125,
+        "checklist": [
+          {
+            "key": "stunt_challenge_3504d25d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_3504d25d",
+                "label": "Land a front flip",
+                "labelI18nKey": "base.stunt_jump_challenge_32766228.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2727.61572265625,
+          "y": 5833.00341796875,
+          "z": 67.10751342773438
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_602161326",
+        "x": -1110.2572021484375,
+        "y": -279.12518310546875,
+        "z": 31.439899444580078,
+        "checklist": [
+          {
+            "key": "stunt_challenge_aec7c278",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_aec7c278",
+                "label": "Land the jump on West Royale Street",
+                "labelI18nKey": "base.stunt_jump_challenge_f95cf2cf.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1109.1572265625,
+          "y": -280.12518310546875,
+          "z": 31.20989990234375
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_681621522",
+        "x": 1474.1177978515625,
+        "y": 1214.5050048828125,
+        "z": 25,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d093870d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d093870d",
+                "label": "Chain both jumps from 7777 Ocean Beach to the Nolan Center while listening to Honey FM",
+                "labelI18nKey": "base.stunt_jump_challenge_6b0d6a10.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1469.1177978515625,
+          "y": 1215.35498046875,
+          "z": 25.600000381469727
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_700038379",
+        "x": -3972.48095703125,
+        "y": 8476.4013671875,
+        "z": 5.83160400390625,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b85fd62e",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b85fd62e",
+                "label": "Land the jump over the fishing hut",
+                "labelI18nKey": "base.stunt_jump_challenge_7ae6c982.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3975.3369140625,
+          "y": 8475.25,
+          "z": 10.83160400390625
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_761649425",
+        "x": -3258.280517578125,
+        "y": 6834.81640625,
+        "z": 184.73123168945312,
+        "checklist": [
+          {
+            "key": "stunt_challenge_e98e410c",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_e98e410c",
+                "label": "Land a front flip over the Visitor Center",
+                "labelI18nKey": "base.stunt_jump_challenge_2991da32.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3261.417236328125,
+          "y": 6838.53271484375,
+          "z": 185.1312255859375
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_763317047",
+        "x": -5304.36767578125,
+        "y": 5187.33056640625,
+        "z": 108.65638732910156,
+        "checklist": [
+          {
+            "key": "stunt_challenge_08c932bb",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_08c932bb",
+                "label": "Land a front flip",
+                "labelI18nKey": "base.stunt_jump_challenge_83e6ebe5.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5304.36767578125,
+          "y": 5187.33056640625,
+          "z": 108.65638732910156
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_764635393",
+        "x": -6230.92529296875,
+        "y": 4013.327392578125,
+        "z": 22,
+        "checklist": [
+          {
+            "key": "stunt_challenge_0c900c07",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_0c900c07",
+                "label": "Land a backflip over the Center Of Praise & Purpose",
+                "labelI18nKey": "base.stunt_jump_challenge_f0b22af2.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -6229.92529296875,
+          "y": 4010.327392578125,
+          "z": 26
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1026475731",
+        "x": -985.7384643554688,
+        "y": -738.95458984375,
+        "z": 4.707029819488525,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b31668b1",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b31668b1",
+                "label": "Land the jump inside the LPL parking lot",
+                "labelI18nKey": "base.stunt_jump_challenge_f9528c73.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -988.7384643554688,
+          "y": -747.95458984375,
+          "z": 5.007030010223389
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1282059236",
+        "x": -3606.4140625,
+        "y": 6943.326171875,
+        "z": 124.62393951416016,
+        "checklist": [
+          {
+            "key": "stunt_challenge_105e920c",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_105e920c",
+                "label": "Land the jump using a vehicle from the Pickups category",
+                "labelI18nKey": "base.stunt_jump_challenge_76b81e9b.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3606.114013671875,
+          "y": 6939.6259765625,
+          "z": 129.6239471435547
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1419670685",
+        "x": -2450.865966796875,
+        "y": 6008.13720703125,
+        "z": 93.83834838867188,
+        "checklist": [
+          {
+            "key": "stunt_challenge_e2244e3d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_e2244e3d",
+                "label": "Chain both jumps in the National Park Trail",
+                "labelI18nKey": "base.stunt_jump_challenge_bcc95cfb.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2450.704345703125,
+          "y": 6011.31005859375,
+          "z": 96.75199890136719
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1477501763",
+        "x": -3531.00146484375,
+        "y": 262.75238037109375,
+        "z": 12.629048347473145,
+        "checklist": [
+          {
+            "key": "stunt_challenge_cf5fc9c5",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_cf5fc9c5",
+                "label": "Land a backflip over Interstate 404",
+                "labelI18nKey": "base.stunt_jump_challenge_ad635e6f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3531.00146484375,
+          "y": 262.75238037109375,
+          "z": 16.629047393798828
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1631567465",
+        "x": -1043.6654052734375,
+        "y": -1536.5858154296875,
+        "z": 27,
+        "checklist": [
+          {
+            "key": "stunt_challenge_c670813c",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_c670813c",
+                "label": "Land your jump over a metro train",
+                "labelI18nKey": "base.stunt_jump_challenge_a2144dff.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1044.10546875,
+          "y": -1532.505859375,
+          "z": 26.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1943259513",
+        "x": 1769.4058837890625,
+        "y": 1143.7940673828125,
+        "z": 23,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d1f68892",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d1f68892",
+                "label": "Land the jump using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_ba31d99a.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1769.7059326171875,
+          "y": 1143.7940673828125,
+          "z": 25.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2093770707",
+        "x": -3170.109375,
+        "y": 7701.4853515625,
+        "z": 53.989471435546875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_54aa62be",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_54aa62be",
+                "label": "Land a backflip over the train tracks",
+                "labelI18nKey": "base.stunt_jump_challenge_0c720e88.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3170.109375,
+          "y": 7701.4853515625,
+          "z": 53.989471435546875
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2165671431",
+        "x": -4671.82763671875,
+        "y": 6286.43310546875,
+        "z": 280,
+        "checklist": [
+          {
+            "key": "stunt_challenge_25e2d344",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_25e2d344",
+                "label": "Land the jump with your partner",
+                "labelI18nKey": "base.stunt_jump_challenge_68531aa3.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4671.09228515625,
+          "y": 6281.87548828125,
+          "z": 282.0372009277344
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2332678255",
+        "x": -5374.205078125,
+        "y": 4786.6669921875,
+        "z": 35.89105224609375,
+        "checklist": [
+          {
+            "key": "stunt_challenge_7c7d34c6",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_7c7d34c6",
+                "label": "Chain both jumps on the Manifest Canyon Trail",
+                "labelI18nKey": "base.stunt_jump_challenge_56dac260.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5371.40478515625,
+          "y": 4787.9072265625,
+          "z": 37.89105224609375
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2412251743",
+        "x": 1848.5589599609375,
+        "y": 397.2380676269531,
+        "z": 25.925670623779297,
+        "checklist": [
+          {
+            "key": "stunt_challenge_0e21e0eb",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_0e21e0eb",
+                "label": "Land a front flip",
+                "labelI18nKey": "base.stunt_jump_challenge_5c362c04.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1849.208984375,
+          "y": 398.7380676269531,
+          "z": 28.725669860839844
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2500718798",
+        "x": -249.22714233398438,
+        "y": -996.4873657226562,
+        "z": 20,
+        "checklist": [
+          {
+            "key": "stunt_challenge_85d18b51",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_85d18b51",
+                "label": "Land the jump with your partner using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_44e29a3a.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -248.3271484375,
+          "y": -993.1873779296875,
+          "z": 22.567907333374023
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2654436090",
+        "x": -784.1057739257812,
+        "y": -1192.5809326171875,
+        "z": 21.328899383544922,
+        "checklist": [
+          {
+            "key": "stunt_challenge_ab20f637",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_ab20f637",
+                "label": "Land the jump going over 80kph",
+                "labelI18nKey": "base.stunt_jump_challenge_6674e684.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -785.3057861328125,
+          "y": -1197.5809326171875,
+          "z": 22.42889976501465
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2687198725",
+        "x": -447.3519287109375,
+        "y": -531.394775390625,
+        "z": 32.89910888671875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_ee50908e",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_ee50908e",
+                "label": "Land the jump with your partner using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_23e6ede7.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -444.05194091796875,
+          "y": -531.69482421875,
+          "z": 35.299110412597656
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2824852968",
+        "x": -4082.689208984375,
+        "y": 6735.0908203125,
+        "z": 174,
+        "checklist": [
+          {
+            "key": "stunt_challenge_16e21f8c",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_16e21f8c",
+                "label": "Land a double backflip using a Maibatsu Sanchez",
+                "labelI18nKey": "base.stunt_jump_challenge_25a17f6b.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4089.40283203125,
+          "y": 6741.9736328125,
+          "z": 174
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2859769849",
+        "x": -7452.5478515625,
+        "y": 3243.49365234375,
+        "z": 36.896514892578125,
+        "checklist": [
+          {
+            "key": "stunt_challenge_be559d13",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_be559d13",
+                "label": "Land a front flip",
+                "labelI18nKey": "base.stunt_jump_challenge_4781fdec.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -7453.81005859375,
+          "y": 3245.58544921875,
+          "z": 42.59651565551758
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3010089886",
+        "x": 1183.4473876953125,
+        "y": 1976.266845703125,
+        "z": 27.877599716186523,
+        "checklist": [
+          {
+            "key": "stunt_challenge_75b418f5",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_75b418f5",
+                "label": "Land the jump using a yellow taxi",
+                "labelI18nKey": "base.stunt_jump_challenge_4ce380a2.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1183.1473388671875,
+          "y": 1973.266845703125,
+          "z": 28.707599639892578
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3315570446",
+        "x": 1422.4873046875,
+        "y": 1309.641845703125,
+        "z": 36,
+        "checklist": [
+          {
+            "key": "stunt_challenge_3f8f1b57",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_3f8f1b57",
+                "label": "Chain both jumps from 7777 Ocean Beach to the Nolan Center while listening to Honey FM",
+                "labelI18nKey": "base.stunt_jump_challenge_8671a574.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1421.9873046875,
+          "y": 1313.341796875,
+          "z": 37
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3445125570",
+        "x": -3072.4130859375,
+        "y": 7740.54443359375,
+        "z": 68,
+        "checklist": [
+          {
+            "key": "stunt_challenge_e16e9528",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_e16e9528",
+                "label": "Land the jump on the opposite train tracks",
+                "labelI18nKey": "base.stunt_jump_challenge_15b6a4f4.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3071.012939453125,
+          "y": 7736.54443359375,
+          "z": 64.69999694824219
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3448474315",
+        "x": 1548.489013671875,
+        "y": 1491.7164306640625,
+        "z": 25,
+        "checklist": [
+          {
+            "key": "stunt_challenge_79bbbacb",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_79bbbacb",
+                "label": "Land the jump using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_5b5bf6fb.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1550.0889892578125,
+          "y": 1488.2164306640625,
+          "z": 26
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3529849337",
+        "x": 1805.1796875,
+        "y": 683.2349853515625,
+        "z": 32.1915283203125,
+        "checklist": [
+          {
+            "key": "stunt_challenge_944b917c",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_944b917c",
+                "label": "Land the jump using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_76f3365f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1805.5797119140625,
+          "y": 684.9349975585938,
+          "z": 32.001529693603516
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3534472220",
+        "x": 1479.6258544921875,
+        "y": 485.3329162597656,
+        "z": 8.148600578308105,
+        "checklist": [
+          {
+            "key": "stunt_challenge_ef6c7c1e",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_ef6c7c1e",
+                "label": "Land the jump using a Grotti Cheetah while listening to Vice City FM",
+                "labelI18nKey": "base.stunt_jump_challenge_3e98c5bb.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1477.9259033203125,
+          "y": 485.43292236328125,
+          "z": 13.548601150512695
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3825014075",
+        "x": -3333.7626953125,
+        "y": 7439.0791015625,
+        "z": 70,
+        "checklist": [
+          {
+            "key": "stunt_challenge_78dd4c11",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_78dd4c11",
+                "label": "Land a backflip",
+                "labelI18nKey": "base.stunt_jump_challenge_43fc775d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3333.7626953125,
+          "y": 7439.10888671875,
+          "z": 72.5999984741211
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3868606705",
+        "x": -3523.250732421875,
+        "y": 3166.013671875,
+        "z": 7.552358150482178,
+        "checklist": [
+          {
+            "key": "stunt_challenge_9c63a76d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_9c63a76d",
+                "label": "Land the jump going over 128kph using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_d7bd3bb2.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3522.600830078125,
+          "y": 3167.91357421875,
+          "z": 10.902358055114746
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_4067726700",
+        "x": -3144.70458984375,
+        "y": 2954.19091796875,
+        "z": 4.860229015350342,
+        "checklist": [
+          {
+            "key": "stunt_challenge_1b88834a",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_1b88834a",
+                "label": "Land the jump with a 3-star wanted level using a vehicle from the Muscle category",
+                "labelI18nKey": "base.stunt_jump_challenge_88ecceed.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3143.697265625,
+          "y": 2974.169677734375,
+          "z": 8.560229301452637
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_4081804257",
+        "x": -3003.7646484375,
+        "y": 7679.4208984375,
+        "z": 73,
+        "checklist": [
+          {
+            "key": "stunt_challenge_373d542f",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_373d542f",
+                "label": "Land the jump on the opposite train tracks",
+                "labelI18nKey": "base.stunt_jump_challenge_7a885241.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3001.604736328125,
+          "y": 7678.62109375,
+          "z": 73.80000305175781
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_4146920955",
+        "x": -5589.5537109375,
+        "y": 2985.240966796875,
+        "z": 97.60285186767578,
+        "checklist": [
+          {
+            "key": "stunt_challenge_c4faeec7",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_c4faeec7",
+                "label": "Land a front flip while listening to Symphony FM",
+                "labelI18nKey": "base.stunt_jump_challenge_576b128d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5588.90380859375,
+          "y": 2985.10107421875,
+          "z": 98.40284729003906
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_4168349399",
+        "x": -5207.91796875,
+        "y": 4847.25830078125,
+        "z": 50.8150634765625,
+        "checklist": [
+          {
+            "key": "stunt_challenge_30f0e1b9",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_30f0e1b9",
+                "label": "Chain both jumps on the Manifest Canyon Trail",
+                "labelI18nKey": "base.stunt_jump_challenge_c79900cf.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5199.6181640625,
+          "y": 4847.25830078125,
+          "z": 56.215065002441406
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_2637453983",
+        "x": -1914.9776611328125,
+        "y": -917.2694091796875,
+        "z": 6.592428207397461,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d14b81ab",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d14b81ab",
+                "label": "Land the jump using a yellow taxi",
+                "labelI18nKey": "base.stunt_jump_challenge_da169f31.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1914.9776611328125,
+          "y": -917.2694091796875,
+          "z": 6.592428207397461
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_3630498456",
+        "x": -1825.675048828125,
+        "y": -1241.447998046875,
+        "z": 14.928380012512207,
+        "checklist": [
+          {
+            "key": "stunt_challenge_a5aef8d8",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_a5aef8d8",
+                "label": "Land the jump over the lower rooftop with a 4-star wanted level",
+                "labelI18nKey": "base.stunt_jump_challenge_2f73e444.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1825.675048828125,
+          "y": -1237.447998046875,
+          "z": 17.028379440307617
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_3700227808",
+        "x": -3220.469482421875,
+        "y": -1043.8458251953125,
+        "z": 6.774220943450928,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d6b6df87",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d6b6df87",
+                "label": "Land the jump going over 160kph",
+                "labelI18nKey": "base.stunt_jump_challenge_16ea9ef4.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3218.76953125,
+          "y": -1041.94580078125,
+          "z": 10.60422134399414
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a3000_966439620",
+        "x": -152.72914123535156,
+        "y": -197.1661834716797,
+        "z": 7.7518720626831055,
+        "checklist": [
+          {
+            "key": "stunt_challenge_5a422dd7",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_5a422dd7",
+                "label": "Land the jump using a Declasse Burrito",
+                "labelI18nKey": "base.stunt_jump_challenge_e78e9724.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -156.8291473388672,
+          "y": -198.0061798095703,
+          "z": 10.551872253417969
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a4000_4095554412",
+        "x": -1321.738525390625,
+        "y": -2612.541259765625,
+        "z": 1.8510839939117432,
+        "checklist": [
+          {
+            "key": "stunt_challenge_011ee08f",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_011ee08f",
+                "label": "Land your jump over a boat",
+                "labelI18nKey": "base.stunt_jump_challenge_42ba8f70.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1323.6385498046875,
+          "y": -2611.641357421875,
+          "z": 6.001083850860596
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a5000_2489809864",
+        "x": -3423.83447265625,
+        "y": 8353.0322265625,
+        "z": 12,
+        "checklist": [
+          {
+            "key": "stunt_challenge_01a33da4",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_01a33da4",
+                "label": "Land the jump with your partner while listening to Back Country Radio",
+                "labelI18nKey": "base.stunt_jump_challenge_79b02fe4.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3413.073974609375,
+          "y": 8350.02734375,
+          "z": 13
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a5000_3360365542",
+        "x": -3857.9423828125,
+        "y": 7948.7744140625,
+        "z": 119.67166137695312,
+        "checklist": [
+          {
+            "key": "stunt_challenge_377e2232",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_377e2232",
+                "label": "Land a double backflip",
+                "labelI18nKey": "base.stunt_jump_challenge_c9ab9749.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3856.60009765625,
+          "y": 7950.5146484375,
+          "z": 123.67166137695312
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a8000_921670226",
+        "x": -1947.8409423828125,
+        "y": 818.4703979492188,
+        "z": 6,
+        "checklist": [
+          {
+            "key": "stunt_challenge_8ed57340",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_8ed57340",
+                "label": "Land the jump using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_dc8e2d75.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1945.041015625,
+          "y": 815.67041015625,
+          "z": 6.199999809265137
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a8000_1791436000",
+        "x": -2068.099853515625,
+        "y": 1035.3541259765625,
+        "z": 5.911874771118164,
+        "checklist": [
+          {
+            "key": "stunt_challenge_3f2ba53a",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_3f2ba53a",
+                "label": "Land the jump using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_8c1cc09e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2065.7998046875,
+          "y": 1031.254150390625,
+          "z": 7.111875057220459
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a9000_2406540065",
+        "x": -3386.102294921875,
+        "y": 3865.959716796875,
+        "z": 40,
+        "checklist": [
+          {
+            "key": "stunt_challenge_2fbc25bc",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_2fbc25bc",
+                "label": "Land the jump on the Aggro Feed & Farm Supply roof",
+                "labelI18nKey": "base.stunt_jump_challenge_47260f1d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3390.251953125,
+          "y": 3865.50927734375,
+          "z": 41.06386947631836
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ab000_1929872951",
+        "x": -7340.2001953125,
+        "y": 5074,
+        "z": 7.300000190734863,
+        "checklist": [
+          {
+            "key": "stunt_challenge_9040ae2e",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_9040ae2e",
+                "label": "Land your jump on Interstate 45",
+                "labelI18nKey": "base.stunt_jump_challenge_f393b850.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -7340.2001953125,
+          "y": 5074,
+          "z": 7.300000190734863
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ab000_2072229357",
+        "x": -7729.85400390625,
+        "y": 5112.830078125,
+        "z": 8.109999656677246,
+        "checklist": [
+          {
+            "key": "stunt_challenge_3c75f6cc",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_3c75f6cc",
+                "label": "Land the jump using a Mer-Can Blast",
+                "labelI18nKey": "base.stunt_jump_challenge_d8dd558f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -7729.7998046875,
+          "y": 5115.7001953125,
+          "z": 8.109999656677246
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ae000_4101279223",
+        "x": -2533.275634765625,
+        "y": 5250.30859375,
+        "z": 20.80971336364746,
+        "checklist": [
+          {
+            "key": "stunt_challenge_7f0ba314",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_7f0ba314",
+                "label": "Land the jump on Interstate 27",
+                "labelI18nKey": "base.stunt_jump_challenge_c9a83c42.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2539.208984375,
+          "y": 5247.81591796875,
+          "z": 24.909713745117188
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b0000_4270623829",
+        "x": -4282.6298828125,
+        "y": 4918.0888671875,
+        "z": 33.474178314208984,
+        "checklist": [
+          {
+            "key": "stunt_challenge_adfa3106",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_adfa3106",
+                "label": "Land the jump using a vehicle from the Pickups category",
+                "labelI18nKey": "base.stunt_jump_challenge_a3c3975d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4265.830078125,
+          "y": 4935.0087890625,
+          "z": 41.904178619384766
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b5000_3102452641",
+        "x": -6306.17236328125,
+        "y": 1255.899169921875,
+        "z": 30.66115379333496,
+        "checklist": [
+          {
+            "key": "stunt_challenge_539f8131",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_539f8131",
+                "label": "Land a backflip over Gellhorn International Raceway",
+                "labelI18nKey": "base.stunt_jump_challenge_dcdc2e6d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -6301.80224609375,
+          "y": 1256.09912109375,
+          "z": 35.60115432739258
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b9000_2454313679",
+        "x": -2226.142333984375,
+        "y": -2959.305419921875,
+        "z": 0.8406069874763489,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b0196546",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b0196546",
+                "label": "Land the jump over a boat",
+                "labelI18nKey": "base.stunt_jump_challenge_03ccf611.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2226.642333984375,
+          "y": -2934.60546875,
+          "z": 5.340607166290283
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b9000_3069514605",
+        "x": -1861.11767578125,
+        "y": -4031.048828125,
+        "z": 3.9028120040893555,
+        "checklist": [
+          {
+            "key": "stunt_challenge_59595ae4",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_59595ae4",
+                "label": "Land the jump over a HVY Bulldozer",
+                "labelI18nKey": "base.stunt_jump_challenge_d50c26ed.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1859.9091796875,
+          "y": -4029.733642578125,
+          "z": 6.8030571937561035
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_1130964418",
+        "x": -4392.2978515625,
+        "y": -2005.7569580078125,
+        "z": 18.08553123474121,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b626d016",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b626d016",
+                "label": "Land the jump over the bridge",
+                "labelI18nKey": "base.stunt_jump_challenge_c583a496.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4391.5498046875,
+          "y": -2007.85302734375,
+          "z": 23.08553123474121
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_1331771956",
+        "x": -5011.27490234375,
+        "y": -288.9151916503906,
+        "z": 2,
+        "checklist": [
+          {
+            "key": "stunt_challenge_7d8b886b",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_7d8b886b",
+                "label": "Land the jump with a distance over 46m",
+                "labelI18nKey": "base.stunt_jump_challenge_5118e491.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5010.5751953125,
+          "y": -290.01519775390625,
+          "z": 5.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_2329163012",
+        "x": -4202.69384765625,
+        "y": -672.7335815429688,
+        "z": 9.033955574035645,
+        "checklist": [
+          {
+            "key": "stunt_challenge_58a4c853",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_58a4c853",
+                "label": "Land the jump on the Goliath Global roof",
+                "labelI18nKey": "base.stunt_jump_challenge_4348412f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4200.27099609375,
+          "y": -671.6696166992188,
+          "z": 11.503955841064453
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_2679258583",
+        "x": -4071.965087890625,
+        "y": -1684.7540283203125,
+        "z": 6.44073486328125,
+        "checklist": [
+          {
+            "key": "stunt_challenge_6d387e11",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_6d387e11",
+                "label": "Land the jump using a stolen Bravado Bison",
+                "labelI18nKey": "base.stunt_jump_challenge_3752972f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4068.56494140625,
+          "y": -1686.4539794921875,
+          "z": 10.44073486328125
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_3228221023",
+        "x": -4279.669921875,
+        "y": -1199.6044921875,
+        "z": 26.044647216796875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d935cb32",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d935cb32",
+                "label": "Land the jump with a distance over 24m",
+                "labelI18nKey": "base.stunt_jump_challenge_25672653.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4278.7001953125,
+          "y": -1203.404541015625,
+          "z": 31.044647216796875
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_3313266689",
+        "x": -4731.47900390625,
+        "y": -1026.179443359375,
+        "z": 33.27838134765625,
+        "checklist": [
+          {
+            "key": "stunt_challenge_55d2c2b4",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_55d2c2b4",
+                "label": "Land the jump using any stolen Bravado Bison",
+                "labelI18nKey": "base.stunt_jump_challenge_337c8a3f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4733.37890625,
+          "y": -1034.2794189453125,
+          "z": 35.01837921142578
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bf000_858637962",
+        "x": -398.9131164550781,
+        "y": 5565.66748046875,
+        "z": 36.7669677734375,
+        "checklist": [
+          {
+            "key": "stunt_challenge_bd923a5b",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_bd923a5b",
+                "label": "Land the jump going over 112kph using a vehicle from the Muscle category",
+                "labelI18nKey": "base.stunt_jump_challenge_c9153b0c.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -400.1131286621094,
+          "y": 5563.5673828125,
+          "z": 40.206966400146484
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bf000_1947328028",
+        "x": 135.1015625,
+        "y": 3198.739990234375,
+        "z": 4.41131591796875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_a17a84c9",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_a17a84c9",
+                "label": "Land the jump on Interstate 97",
+                "labelI18nKey": "base.stunt_jump_challenge_55c8ae3d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 139.50155639648438,
+          "y": 3198.89990234375,
+          "z": 9.311315536499023
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c3000_15270395",
+        "x": 63.67396545410156,
+        "y": 2278.557861328125,
+        "z": -1.39935302734375,
+        "checklist": [
+          {
+            "key": "stunt_challenge_1fcc27aa",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_1fcc27aa",
+                "label": "Land the jump with your partner using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_53abdd6e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 60.40396499633789,
+          "y": 2279.557861328125,
+          "z": 7.099352836608887
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c4000_2308532323",
+        "x": -832.0042114257812,
+        "y": 768.0089721679688,
+        "z": 18,
+        "checklist": [
+          {
+            "key": "stunt_challenge_df13d6ac",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_df13d6ac",
+                "label": "Land the jump over a train using a law enforcement vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_205d0dab.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -832.0042114257812,
+          "y": 768.0089721679688,
+          "z": 21
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c4000_2921040461",
+        "x": -476.3515625,
+        "y": 1294.9664306640625,
+        "z": 5,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d4124e89",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d4124e89",
+                "label": "Land the jump with your partner",
+                "labelI18nKey": "base.stunt_jump_challenge_15eefac1.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -473.15155029296875,
+          "y": 1292.366455078125,
+          "z": 6
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c5000_3688476624",
+        "x": 2051.7880859375,
+        "y": 1757.2252197265625,
+        "z": 6.531382083892822,
+        "checklist": [
+          {
+            "key": "stunt_challenge_5e98869c",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_5e98869c",
+                "label": "Land the jump with your partner",
+                "labelI18nKey": "base.stunt_jump_challenge_65f89485.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 2048.488037109375,
+          "y": 1757.625244140625,
+          "z": 10.13138198852539
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c6000_309456425",
+        "x": 227.52232360839844,
+        "y": -488.1089172363281,
+        "z": 16.668310165405273,
+        "checklist": [
+          {
+            "key": "stunt_challenge_e24ba0d2",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_e24ba0d2",
+                "label": "Land the jump with a 3-star wanted level using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_af42e5b2.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 225.62232971191406,
+          "y": -487.5089111328125,
+          "z": 17.508310317993164
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c6000_3427100789",
+        "x": -11.530261039733887,
+        "y": -515.8529663085938,
+        "z": 16,
+        "checklist": [
+          {
+            "key": "stunt_challenge_593d7116",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_593d7116",
+                "label": "Land the jump on the Mariner's Highway",
+                "labelI18nKey": "base.stunt_jump_challenge_ed1192a1.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -14.519692420959473,
+          "y": -516.91357421875,
+          "z": 20
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ca000_293369142",
+        "x": -578.4198608398438,
+        "y": 2132.681884765625,
+        "z": 25.557979583740234,
+        "checklist": [
+          {
+            "key": "stunt_challenge_4b79e561",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_4b79e561",
+                "label": "Land a front flip",
+                "labelI18nKey": "base.stunt_jump_challenge_45880a4f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -575.4063110351562,
+          "y": 2136.603759765625,
+          "z": 28.107980728149414
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ca000_570913432",
+        "x": -1139.88916015625,
+        "y": 1559.7049560546875,
+        "z": 9.268291473388672,
+        "checklist": [
+          {
+            "key": "stunt_challenge_5b7a79e4",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_5b7a79e4",
+                "label": "Land the jump with your partner using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_170cb0ef.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1139.9891357421875,
+          "y": 1559.5050048828125,
+          "z": 14.068290710449219
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ca000_3545465883",
+        "x": -545.9135131835938,
+        "y": 2077.564697265625,
+        "z": 33.10538864135742,
+        "checklist": [
+          {
+            "key": "stunt_challenge_559c7f38",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_559c7f38",
+                "label": "Land the jump on Interstate 97",
+                "labelI18nKey": "base.stunt_jump_challenge_37eec54d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -546.0818481445312,
+          "y": 2080.672119140625,
+          "z": 36.20539093017578
+        }
+      },
+      {
+        "key": "native_stuntjump_f98cb000_1062176136",
+        "x": -1895.561767578125,
+        "y": -2425.728515625,
+        "z": 20,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b3b0bab3",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b3b0bab3",
+                "label": "Land the jump using a stolen Vapid Dominator GT",
+                "labelI18nKey": "base.stunt_jump_challenge_96813256.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1894.36181640625,
+          "y": -2429.32861328125,
+          "z": 17.399999618530273
+        }
+      },
+      {
+        "key": "native_stuntjump_f98cb000_1960471130",
+        "x": -1661.9366455078125,
+        "y": -719.0789184570312,
+        "z": 14.5,
+        "checklist": [
+          {
+            "key": "stunt_challenge_7467d053",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_7467d053",
+                "label": "Land the jump using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_eb2ec897.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1665.836669921875,
+          "y": -718.60888671875,
+          "z": 14.800000190734863
+        }
+      },
+      {
+        "key": "native_stuntjump_f98cb000_2571688764",
+        "x": -1425.8238525390625,
+        "y": -1071.379150390625,
+        "z": 22,
+        "checklist": [
+          {
+            "key": "stunt_challenge_fa0ede68",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_fa0ede68",
+                "label": "Land the jump on Interstate 35",
+                "labelI18nKey": "base.stunt_jump_challenge_19671557.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1425.5390625,
+          "y": -1075.075439453125,
+          "z": 23
+        }
+      },
+      {
+        "key": "native_stuntjump_f98cb000_3956389977",
+        "x": -2165.182861328125,
+        "y": -1931.8465576171875,
+        "z": 5,
+        "checklist": [
+          {
+            "key": "stunt_challenge_f97f47ca",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_f97f47ca",
+                "label": "Land your jump over a boat",
+                "labelI18nKey": "base.stunt_jump_challenge_21000a59.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2188.48291015625,
+          "y": -1940.24658203125,
+          "z": 8.699999809265137
+        }
+      },
+      {
+        "key": "native_stuntjump_f98cf000_3157252943",
+        "x": -2725.859619140625,
+        "y": -6190.68798828125,
+        "z": 4,
+        "checklist": [
+          {
+            "key": "stunt_challenge_976ea50d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_976ea50d",
+                "label": "Land a backflip",
+                "labelI18nKey": "base.stunt_jump_challenge_3d730d8e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2725.5595703125,
+          "y": -6191.48779296875,
+          "z": 7.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d0000_1570235985",
+        "x": -1402.19873046875,
+        "y": -4683.71240234375,
+        "z": 3,
+        "checklist": [
+          {
+            "key": "stunt_challenge_62850abd",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_62850abd",
+                "label": "Land the jump going over 112kph using a motorcycle",
+                "labelI18nKey": "base.stunt_jump_challenge_fbb73440.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1404.2987060546875,
+          "y": -4685.8125,
+          "z": 7
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d3000_3539500457",
+        "x": -6507.08154296875,
+        "y": 4021.310302734375,
+        "z": 11,
+        "checklist": [
+          {
+            "key": "stunt_challenge_4d933cb0",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_4d933cb0",
+                "label": "Land the jump using a quad bike",
+                "labelI18nKey": "base.stunt_jump_challenge_87dbc75d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -6505.4814453125,
+          "y": 4019.810302734375,
+          "z": 14
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d4000_83151425",
+        "x": -2936.108642578125,
+        "y": -3141.439697265625,
+        "z": 11.619782447814941,
+        "checklist": [
+          {
+            "key": "stunt_challenge_752a6268",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_752a6268",
+                "label": "Land the jump in the LPL parking lot",
+                "labelI18nKey": "base.stunt_jump_challenge_b03bb107.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2933.40869140625,
+          "y": -3141.559814453125,
+          "z": 14.509781837463379
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_453368917",
+        "x": -165.88931274414062,
+        "y": 4259.50732421875,
+        "z": 13.002299308776855,
+        "checklist": [
+          {
+            "key": "stunt_challenge_17ceb165",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_17ceb165",
+                "label": "Land a backflip over Thundergolf",
+                "labelI18nKey": "base.stunt_jump_challenge_e371af61.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -141.33546447753906,
+          "y": 4293.2392578125,
+          "z": 13.103515625
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1174878494",
+        "x": -4018.101318359375,
+        "y": 478.67919921875,
+        "z": 1.6081949472427368,
+        "checklist": [
+          {
+            "key": "stunt_challenge_52eb6f34",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_52eb6f34",
+                "label": "Land the jump with a distance over 76m",
+                "labelI18nKey": "base.stunt_jump_challenge_1b203e5f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4024.93505859375,
+          "y": 443.67132568359375,
+          "z": 9
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1283506138",
+        "x": -5011.43994140625,
+        "y": 139.12838745117188,
+        "z": 1.1162309646606445,
+        "checklist": [
+          {
+            "key": "stunt_challenge_24f5ae57",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_24f5ae57",
+                "label": "Land the jump using a stolen vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_baa3fea5.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5016.50732421875,
+          "y": 144.46829223632812,
+          "z": 10.018619537353516
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1349387612",
+        "x": -3591.508544921875,
+        "y": 6835.83544921875,
+        "z": 150.9488983154297,
+        "checklist": [
+          {
+            "key": "stunt_challenge_788cb89d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_788cb89d",
+                "label": "Land a front flip",
+                "labelI18nKey": "base.stunt_jump_challenge_a07abd13.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3535.94091796875,
+          "y": 6827.28076171875,
+          "z": 164.0130615234375
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1361999423",
+        "x": -3645.56884765625,
+        "y": -6959.68212890625,
+        "z": 7,
+        "checklist": [
+          {
+            "key": "stunt_challenge_4166c660",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_4166c660",
+                "label": "Chain both jumps on Key Lento Bridge",
+                "labelI18nKey": "base.stunt_jump_challenge_c41203ae.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3650.658935546875,
+          "y": -6962.72119140625,
+          "z": 7.199999809265137
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1367155087",
+        "x": -5010.44775390625,
+        "y": 3337.5791015625,
+        "z": 48.16133499145508,
+        "checklist": [
+          {
+            "key": "stunt_challenge_657ebfd1",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_657ebfd1",
+                "label": "Land the jump over the Howe Dairy barn while listening to Gloriana Blues Radio",
+                "labelI18nKey": "base.stunt_jump_challenge_04065ac3.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4997.0546875,
+          "y": 3283.4287109375,
+          "z": 52.57379150390625
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1383148357",
+        "x": -988.51611328125,
+        "y": -507.0614013671875,
+        "z": 29.283681869506836,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d9864cce",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d9864cce",
+                "label": "Land the jump using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_214ba313.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -992.4574584960938,
+          "y": -529.1022338867188,
+          "z": 20.899999618530273
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2419911836",
+        "x": -6009.3515625,
+        "y": 3019.58837890625,
+        "z": 59.49440383911133,
+        "checklist": [
+          {
+            "key": "stunt_challenge_4a80ce4d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_4a80ce4d",
+                "label": "Land the jump using a Mer-Can Outlaw",
+                "labelI18nKey": "base.stunt_jump_challenge_87dbb99d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5956.81689453125,
+          "y": 3008.5732421875,
+          "z": 73.03787994384766
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2833416578",
+        "mapAnchor": {
+          "x": -1978.2647705078125,
+          "y": -2731.180908203125,
+          "z": 9.066131591796875
+        },
+        "x": -1937.8848876953125,
+        "y": -2717.8203125,
+        "z": 2.9583840370178223,
+        "checklist": [
+          {
+            "key": "stunt_challenge_9d4d1a7f",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_9d4d1a7f",
+                "label": "Land a backflip over Calderone Avenue",
+                "labelI18nKey": "base.stunt_jump_challenge_8396df2f.name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "native_stuntjump_f989b000_2946232616",
+        "x": -496.37359619140625,
+        "y": 1730.913818359375,
+        "z": 22,
+        "checklist": [
+          {
+            "key": "stunt_challenge_a91d7c20",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_a91d7c20",
+                "label": "Land a backflip through the Black Holes sign",
+                "labelI18nKey": "base.stunt_jump_challenge_3a74e368.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -497.1107482910156,
+          "y": 1692.8050537109375,
+          "z": 7
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_3646721896",
+        "x": -1744.072998046875,
+        "y": -1594.87646484375,
+        "z": 3.299530029296875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d5cf9d99",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d5cf9d99",
+                "label": "Land the jump using a convertible with the roof down",
+                "labelI18nKey": "base.stunt_jump_challenge_e8640c8b.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1748.7127685546875,
+          "y": -1601.373779296875,
+          "z": 7.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_4068840390",
+        "x": -2166.580810546875,
+        "y": -765.921630859375,
+        "z": 29.028717041015625,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b0b9812d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b0b9812d",
+                "label": "Land the jump going over 64kph using a yellow taxi",
+                "labelI18nKey": "base.stunt_jump_challenge_c6e32ef9.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2160.895263671875,
+          "y": -791.0899047851562,
+          "z": 31.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_4082406947",
+        "x": -1618.8997802734375,
+        "y": -1267.3997802734375,
+        "z": 1.9493310451507568,
+        "checklist": [
+          {
+            "key": "stunt_challenge_9091783d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_9091783d",
+                "label": "Land the jump using a vehicle from the Vans category",
+                "labelI18nKey": "base.stunt_jump_challenge_4b344aa8.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1630.6605224609375,
+          "y": -1249.5174560546875,
+          "z": 7.772797107696533
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a9000_856341588",
+        "x": -4933.60888671875,
+        "y": 4409.1787109375,
+        "z": 16.36342430114746,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b7a66c81",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b7a66c81",
+                "label": "Land the jump going over 80kph with a 3-star wanted level",
+                "labelI18nKey": "base.stunt_jump_challenge_10589ef4.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4934.87841796875,
+          "y": 4340.24462890625,
+          "z": 24.864776611328125
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ac000_710800015",
+        "x": -6042.14697265625,
+        "y": 3928.20703125,
+        "z": 31.628591537475586,
+        "checklist": [
+          {
+            "key": "stunt_challenge_13c25f39",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_13c25f39",
+                "label": "Land the jump with a 2-star wanted level using a Maibatsu Sanchez",
+                "labelI18nKey": "base.stunt_jump_challenge_d4b4adb7.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5995.505859375,
+          "y": 3924.33203125,
+          "z": 38.2203369140625
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ac000_2542316247",
+        "x": -5316.927734375,
+        "y": 3521.602294921875,
+        "z": 64.81619262695312,
+        "checklist": [
+          {
+            "key": "stunt_challenge_48c74474",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_48c74474",
+                "label": "Land the jump with a 2-star wanted level using a Maibatsu Sanchez",
+                "labelI18nKey": "base.stunt_jump_challenge_949d982f.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5305.53564453125,
+          "y": 3500.1240234375,
+          "z": 70.21099853515625
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ae000_3320196366",
+        "x": -2606.80224609375,
+        "y": 4741.0615234375,
+        "z": 29.491943359375,
+        "checklist": [
+          {
+            "key": "stunt_challenge_691b8672",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_691b8672",
+                "label": "Land the jump using a JoBuilt Rubble",
+                "labelI18nKey": "base.stunt_jump_challenge_67f7e885.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2604.34814453125,
+          "y": 4752.72900390625,
+          "z": 32.17156982421875
+        }
+      },
+      {
+        "key": "native_stuntjump_f98ae000_3707201621",
+        "x": -1383.9635009765625,
+        "y": 4635.5517578125,
+        "z": 28.062774658203125,
+        "checklist": [
+          {
+            "key": "stunt_challenge_f9f87031",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_f9f87031",
+                "label": "Land the jump using an Interstate Yankee",
+                "labelI18nKey": "base.stunt_jump_challenge_3b24d2df.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1381.5826416015625,
+          "y": 4642.71142578125,
+          "z": 31.289609909057617
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b0000_3278896736",
+        "x": -3902.896728515625,
+        "y": 4688.28955078125,
+        "z": 32.7633171081543,
+        "checklist": [
+          {
+            "key": "stunt_challenge_a1d16713",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_a1d16713",
+                "label": "Land the jump using a Vapid Marshall",
+                "labelI18nKey": "base.stunt_jump_challenge_a96c06f2.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3869.20703125,
+          "y": 4692.3232421875,
+          "z": 42
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b5000_1010142683",
+        "mapAnchor": {
+          "x": -6125.7685546875,
+          "y": 1189.5335693359375,
+          "z": 54.04426193237305
+        },
+        "x": -6158.42431640625,
+        "y": 1210.4923095703125,
+        "z": 46.33355712890625,
+        "checklist": [
+          {
+            "key": "stunt_challenge_41ed8b56",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_41ed8b56",
+                "label": "Land the jump using a vehicle from the Pickups category",
+                "labelI18nKey": "base.stunt_jump_challenge_9bbfe394.name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "native_stuntjump_f98b8000_331793204",
+        "x": -3717.6064453125,
+        "y": 11.387796401977539,
+        "z": 7.493743896484375,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d192446b",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d192446b",
+                "label": "Land the jump over Cargo Road",
+                "labelI18nKey": "base.stunt_jump_challenge_e4b4fac4.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3779.01953125,
+          "y": 1.2801530361175537,
+          "z": 7.7053728103637695
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b9000_2121199781",
+        "x": -3230.138671875,
+        "y": -4932.9638671875,
+        "z": 0.4159950017929077,
+        "checklist": [
+          {
+            "key": "stunt_challenge_bf96c584",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_bf96c584",
+                "label": "Land the jump using a quad bike",
+                "labelI18nKey": "base.stunt_jump_challenge_31659d99.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3233.355224609375,
+          "y": -4926.58642578125,
+          "z": 5.3801469802856445
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bf000_3727651661",
+        "x": -454.2885437011719,
+        "y": 5756.4375,
+        "z": 26.594064712524414,
+        "checklist": [
+          {
+            "key": "stunt_challenge_ebc5ec72",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_ebc5ec72",
+                "label": "Land the jump going over 112kph and land a backflip",
+                "labelI18nKey": "base.stunt_jump_challenge_4805eaa5.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -489.28131103515625,
+          "y": 5788.23486328125,
+          "z": 35.97140121459961
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d3000_983817839",
+        "x": -6519.2353515625,
+        "y": 3772.726318359375,
+        "z": 10.140299797058105,
+        "checklist": [
+          {
+            "key": "stunt_challenge_44dd4183",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_44dd4183",
+                "label": "Land the jump with a 2-star wanted level using a Maibatsu Sanchez",
+                "labelI18nKey": "base.stunt_jump_challenge_d42ed00b.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -6500.697265625,
+          "y": 3792.09521484375,
+          "z": 17
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_104688765",
+        "x": -5524.8857421875,
+        "y": -7237.9306640625,
+        "z": 22,
+        "checklist": [
+          {
+            "key": "stunt_challenge_7e56e367",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_7e56e367",
+                "label": "Chain both jumps on Saltrock Bridge",
+                "labelI18nKey": "base.stunt_jump_challenge_9ab85239.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5525.07080078125,
+          "y": -7237.6171875,
+          "z": 21.501319885253906
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1555007374",
+        "x": -2277.7255859375,
+        "y": 1764.6473388671875,
+        "z": 27.631845474243164,
+        "checklist": [
+          {
+            "key": "stunt_challenge_cb262fb4",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_cb262fb4",
+                "label": "Land the jump with distance over 107m",
+                "labelI18nKey": "base.stunt_jump_challenge_4c8ddb47.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2296.01806640625,
+          "y": 1807.7911376953125,
+          "z": 48.3467903137207
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1728885107",
+        "x": -3790.615478515625,
+        "y": -7043.81982421875,
+        "z": 8,
+        "checklist": [
+          {
+            "key": "stunt_challenge_ba78a15f",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_ba78a15f",
+                "label": "Chain both jumps on Key Lento Bridge",
+                "labelI18nKey": "base.stunt_jump_challenge_7d73a05a.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3791.940673828125,
+          "y": -7045.20703125,
+          "z": 7.199999809265137
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3045066238",
+        "x": -2311.66015625,
+        "y": 2168.8193359375,
+        "z": 22.198720932006836,
+        "checklist": [
+          {
+            "key": "stunt_challenge_c6db2963",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_c6db2963",
+                "label": "Chain both jumps by the Waste Transfer Services",
+                "labelI18nKey": "base.stunt_jump_challenge_6d4749f3.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2323.028564453125,
+          "y": 2115.100341796875,
+          "z": 35.81907272338867
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_3353436586",
+        "x": -6062.5234375,
+        "y": -6989.31396484375,
+        "z": 10,
+        "checklist": [
+          {
+            "key": "stunt_challenge_dc573b3e",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_dc573b3e",
+                "label": "Chain both jumps on Saltrock Bridge",
+                "labelI18nKey": "base.stunt_jump_challenge_ffe9469e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -6067.33740234375,
+          "y": -6986.587890625,
+          "z": 14
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b3000_469754693",
+        "x": -2323.389892578125,
+        "y": 2403.804443359375,
+        "z": 10.859406471252441,
+        "checklist": [
+          {
+            "key": "stunt_challenge_fa94d6c5",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_fa94d6c5",
+                "label": "Chain both jumps by the Waste Transfer Services",
+                "labelI18nKey": "base.stunt_jump_challenge_fec21a4d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2320.68994140625,
+          "y": 2400.1044921875,
+          "z": 15.859406471252441
+        }
+      },
+      {
+        "key": "native_stuntjump_f98b3000_544949539",
+        "x": -1984.939453125,
+        "y": 2454.55615234375,
+        "z": 7.163401126861572,
+        "checklist": [
+          {
+            "key": "stunt_challenge_c66fc8a4",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_c66fc8a4",
+                "label": "Land the jump using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_547060e3.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1992.15625,
+          "y": 2455.206787109375,
+          "z": 12.503400802612305
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c2000_3583917927",
+        "x": -867.5428466796875,
+        "y": 6811.88818359375,
+        "z": 4.0679931640625,
+        "checklist": [
+          {
+            "key": "stunt_challenge_dcc2b4ef",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_dcc2b4ef",
+                "label": "Land the jump going over 120kph",
+                "labelI18nKey": "base.stunt_jump_challenge_28b52d03.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -867.5419921875,
+          "y": 6811.88818359375,
+          "z": 4.0679931640625
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c7000_2460937925",
+        "x": 1448.1124267578125,
+        "y": 356.6504821777344,
+        "z": 19,
+        "checklist": [
+          {
+            "key": "stunt_challenge_18823e2f",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_18823e2f",
+                "label": "Land the jump using a law enforcement vehicle with the siren on",
+                "labelI18nKey": "base.stunt_jump_challenge_9cf906e1.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1449.3123779296875,
+          "y": 361.6504821777344,
+          "z": 19.700000762939453
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c7000_3770599325",
+        "x": 1610.1046142578125,
+        "y": 363.6130676269531,
+        "z": 24.2156982421875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_601d27c0",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_601d27c0",
+                "label": "Chain both jumps from Sixth & Harper to Ocean Beach Plus",
+                "labelI18nKey": "base.stunt_jump_challenge_bc18f20e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1610.8045654296875,
+          "y": 367.3130798339844,
+          "z": 27.41569709777832
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c9000_769506153",
+        "x": 1680.56005859375,
+        "y": 317.2592468261719,
+        "z": 25.812639236450195,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b5435cae",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b5435cae",
+                "label": "Chain both jumps from Sixth & Harper to Ocean Beach Plus",
+                "labelI18nKey": "base.stunt_jump_challenge_1a24d0dc.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1677.56005859375,
+          "y": 313.8592529296875,
+          "z": 25.51263999938965
+        }
+      },
+      {
+        "key": "native_stuntjump_f98c9000_3553553197",
+        "x": 1523.0247802734375,
+        "y": -295.3387145996094,
+        "z": 6,
+        "mapAnchor": {
+          "x": 1518.958251953125,
+          "y": -286.01544189453125,
+          "z": 5.131908893585205
+        },
+        "checklist": [
+          {
+            "key": "stunt_challenge_be61ac82",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_be61ac82",
+                "label": "Land the jump with your partner",
+                "labelI18nKey": "base.stunt_jump_challenge_14b8ebb4.name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "native_stuntjump_f98cd000_4141707236",
+        "x": -7230.3779296875,
+        "y": -7153.36572265625,
+        "z": 2.387420892715454,
+        "checklist": [
+          {
+            "key": "stunt_challenge_ccac12a8",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_ccac12a8",
+                "label": "Land the jump with a 4-star wanted level using a Mammoth Patriot",
+                "labelI18nKey": "base.stunt_jump_challenge_63ccf56e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -7222.58984375,
+          "y": -7162.34423828125,
+          "z": 8
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d5000_863394140",
+        "x": -2401.911376953125,
+        "y": 4076.0830078125,
+        "z": 27.60312843322754,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d1f3fab5",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d1f3fab5",
+                "label": "Chain both jumps south of Lake Leonida",
+                "labelI18nKey": "base.stunt_jump_challenge_ff308b83.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2397.02783203125,
+          "y": 4070.647216796875,
+          "z": 31.700660705566406
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d5000_2830570999",
+        "x": -2154.576416015625,
+        "y": 3980.772216796875,
+        "z": 25.477285385131836,
+        "checklist": [
+          {
+            "key": "stunt_challenge_7118f4a5",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_7118f4a5",
+                "label": "Chain both jumps south of Lake Leonida",
+                "labelI18nKey": "base.stunt_jump_challenge_13adfebf.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2152.42919921875,
+          "y": 3978.80126953125,
+          "z": 31.414642333984375
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_188563153",
+        "x": -1076.4582237488617,
+        "y": -279.6385333689197,
+        "z": 30,
+        "checklist": [
+          {
+            "key": "stunt_challenge_125302be",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_125302be",
+                "label": "Land the jump using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_b3ecccdb.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1078.4766845703125,
+          "y": -279.9044494628906,
+          "z": 31
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1024333219",
+        "x": -150.03276033593937,
+        "y": 3405.0842406783963,
+        "z": 3.06610107421875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_46f27850",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_46f27850",
+                "label": "Land a backflip",
+                "labelI18nKey": "base.stunt_jump_challenge_aa86d51a.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -132.78224182128906,
+          "y": 3449.84033203125,
+          "z": 7.916163921356201
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_1634775600",
+        "x": -4616.650797370055,
+        "y": 4790.787657404155,
+        "z": 70.1846694946289,
+        "checklist": [
+          {
+            "key": "stunt_challenge_d4f5105d",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_d4f5105d",
+                "label": "Land a front flip over a train",
+                "labelI18nKey": "base.stunt_jump_challenge_0ff582d1.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -4562.3515625,
+          "y": 4843.43115234375,
+          "z": 90
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2053800942",
+        "x": -1960.0707972476227,
+        "y": 6283.195100377964,
+        "z": 95,
+        "checklist": [
+          {
+            "key": "stunt_challenge_958ea035",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_958ea035",
+                "label": "Land the jump over a motorhome",
+                "labelI18nKey": "base.stunt_jump_challenge_7113fef1.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -1999.7833251953125,
+          "y": 6325.36669921875,
+          "z": 108.50713348388672
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2103251529",
+        "x": -5445.122820171236,
+        "y": 3672.7620367909085,
+        "z": 90,
+        "checklist": [
+          {
+            "key": "stunt_challenge_5e763118",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_5e763118",
+                "label": "Land a double backflip using a Maibatsu Sanchez",
+                "labelI18nKey": "base.stunt_jump_challenge_5d10f386.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -5487.2158203125,
+          "y": 3684.34765625,
+          "z": 75
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_2747842149",
+        "x": -3597.7151410309734,
+        "y": 3167.3951067297885,
+        "z": 6.183065414428711,
+        "checklist": [
+          {
+            "key": "stunt_challenge_88330501",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_88330501",
+                "label": "Land the jump going over 120kph using a vehicle from the Pickups category",
+                "labelI18nKey": "base.stunt_jump_challenge_f14383ab.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -3635.665771484375,
+          "y": 3120.5869140625,
+          "z": 10.55235767364502
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_4244629563",
+        "x": 1844.136143389069,
+        "y": -1270.5121978098196,
+        "z": 10.3701171875,
+        "checklist": [
+          {
+            "key": "stunt_challenge_b60120ef",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_b60120ef",
+                "label": "Land the jump with a distance over 107m while listening to Dirty South Classics",
+                "labelI18nKey": "base.stunt_jump_challenge_a38eca0e.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": 1863.5181884765625,
+          "y": -1333.7896728515625,
+          "z": 29.5
+        }
+      },
+      {
+        "key": "native_stuntjump_f98bc000_2033174605",
+        "mapAnchor": {
+          "x": -3977.08154296875,
+          "y": -1134.779052734375,
+          "z": 14.5
+        },
+        "x": -4019.2398671749643,
+        "y": -1110.6164984744603,
+        "z": 19,
+        "checklist": [
+          {
+            "key": "stunt_challenge_92ec799f",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_92ec799f",
+                "label": "Land a backflip with your partner",
+                "labelI18nKey": "base.stunt_jump_challenge_5f0a7465.name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "native_stuntjump_f98cd000_2801807607",
+        "x": -6668.817478418763,
+        "y": -6981.481854995471,
+        "z": 5,
+        "checklist": [
+          {
+            "key": "stunt_challenge_60b335d5",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_60b335d5",
+                "label": "Land the jump while listening to The Chamber 106.6",
+                "labelI18nKey": "base.stunt_jump_challenge_08f6bec0.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -6638.19482421875,
+          "y": -6999.98291015625,
+          "z": 6
+        }
+      },
+      {
+        "key": "native_stuntjump_f98d1000_1305364538",
+        "x": -2781.724201578811,
+        "y": -4692.800700954022,
+        "z": 1.7913312911987305,
+        "checklist": [
+          {
+            "key": "stunt_challenge_2ff538ab",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_2ff538ab",
+                "label": "Land the jump going over 104kph using a personal vehicle",
+                "labelI18nKey": "base.stunt_jump_challenge_0336d33d.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2780.21630859375,
+          "y": -4643.60693359375,
+          "z": 5.800000190734863
+        }
+      },
+      {
+        "key": "native_stuntjump_f989b000_4197974512",
+        "x": -2557.4240191876524,
+        "y": 6087.857873886407,
+        "z": 140,
+        "checklist": [
+          {
+            "key": "stunt_challenge_0c502675",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_0c502675",
+                "label": "Chain both jumps in the National Park Trail",
+                "labelI18nKey": "base.stunt_jump_challenge_f53efe54.name"
+              }
+            ]
+          }
+        ],
+        "mapAnchor": {
+          "x": -2629.52490234375,
+          "y": 6128.41845703125,
+          "z": 157.05029296875
+        }
+      },
+      {
+        "key": "native_stuntjump_f98a0000_3562692417",
+        "x": -2813.5002745965,
+        "y": -35.63017530842344,
+        "z": 37.341270446777344,
+        "mapAnchor": {
+          "x": -2738.5546875,
+          "y": -94.27384185791016,
+          "z": 8.300000190734863
+        },
+        "checklist": [
+          {
+            "key": "stunt_challenge_6290d1bc",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_6290d1bc",
+                "label": "Land the jump with a 4-star wanted level",
+                "labelI18nKey": "base.stunt_jump_challenge_69cae474.name"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "key": "native_stuntjump_catalog_96ceebce",
+        "x": -5447.4892578125,
+        "y": 1129.1080322265625,
+        "z": 61.5,
+        "checklist": [
+          {
+            "key": "stunt_challenge_96ceebce",
+            "kind": "challenges",
+            "items": [
+              {
+                "key": "stunt_challenge_96ceebce",
+                "label": "Land the jump over the abandoned barn",
+                "labelI18nKey": "base.stunt_jump_challenge_8b5322bc.name"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

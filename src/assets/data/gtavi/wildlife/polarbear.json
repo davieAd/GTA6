@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "key": "polarbear",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -2648.431396484375,
+      1071.07421875,
+      13.344054222106934
+    ],
+    [
+      -2728.555419921875,
+      1031.6202392578125,
+      13.641860008239746
+    ],
+    [
+      258.1640930175781,
+      2955.2734375,
+      22.202919006347656
+    ],
+    [
+      -4290,
+      328.5435485839844,
+      12.487500190734863
+    ],
+    [
+      -4241.0029296875,
+      306.51708984375,
+      12.487500190734863
+    ],
+    [
+      -935.3685302734375,
+      576.7575073242188,
+      3.558250904083252
+    ],
+    [
+      -983.9188842773438,
+      568.3519897460938,
+      3.5474600791931152
+    ],
+    [
+      -3639.77294921875,
+      7283.81640625,
+      64.79647827148438
+    ],
+    [
+      -3660.853515625,
+      7308.263671875,
+      64.7964859008789
+    ],
+    [
+      -1562.0533447265625,
+      -2429.567626953125,
+      11.496471405029297
+    ],
+    [
+      -1596.33935546875,
+      -2432.5126953125,
+      11.496471405029297
+    ],
+    [
+      -2014.6563720703125,
+      238.02847290039062,
+      18.344051361083984
+    ],
+    [
+      -2017.4329833984375,
+      266.1556091308594,
+      18.344051361083984
+    ],
+    [
+      -60.73772048950195,
+      4755.93017578125,
+      8.194419860839844
+    ],
+    [
+      -79.9744873046875,
+      4737.30078125,
+      10.552728652954102
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000_script.rpf@3ce4000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3ce7000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cea000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3ced000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cf0000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cf3000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cf6000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cf9000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cfc000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3cff000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3d02000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3d05000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3d08000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3d0b000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@3d0e000",
+      "offset": 8696,
+      "profile": "be1390e8",
+      "outfit": "31979dc0"
+    }
+  ]
+}

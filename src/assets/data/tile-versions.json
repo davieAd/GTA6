@@ -1,0 +1,17 @@
+{
+  "latest": "v3",
+  "versions": {
+    "v1": {
+      "day": "https://map-tiles.b-cdn.net/assets/gtavi/day.pmtiles",
+      "night": "https://map-tiles.b-cdn.net/assets/gtavi/night.pmtiles"
+    },
+    "v2": {
+      "day": "https://map-tiles.b-cdn.net/assets/gtavi/day.pmtiles",
+      "night": "https://map-tiles.b-cdn.net/assets/gtavi/night_v2.pmtiles"
+    },
+    "v3": {
+      "day": "https://map-tiles.b-cdn.net/assets/gtavi/day_v3.pmtiles",
+      "night": "https://map-tiles.b-cdn.net/assets/gtavi/night_v3.pmtiles"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "tuna_yellowfin",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -8526.75,
+      -1381.739990234375,
+      0
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@11bb116000",
+      "offset": 948696,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 3850435881,
+      "hotspot": "native_fishing_hotspot_7a841c99"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+/dist
+/tmp
+/out-tsc
+/bazel-out
+/node_modules
+/.angular
+/gtaviMap.Tray/bin
+/gtaviMap.Tray/obj
+/gtaviMap.Tray/publish
+.DS_Store
+Thumbs.db

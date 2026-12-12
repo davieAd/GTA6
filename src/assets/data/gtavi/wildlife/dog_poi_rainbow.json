@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "key": "dog_poi_rainbow",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -347.989990234375,
+      2196.360107421875,
+      3.059999942779541
+    ],
+    [
+      1746.3800048828125,
+      1343.75,
+      3.8499999046325684
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8b71000",
+      "node": 3398129757,
+      "offset": 20792,
+      "profile": "4554f0f8"
+    },
+    {
+      "entry": "levels.rpf@f8c30000",
+      "node": 2042744494,
+      "offset": 16888,
+      "profile": "4554f0f8"
+    }
+  ]
+}

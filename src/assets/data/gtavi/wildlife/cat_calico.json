@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "cat_calico",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -5616.357421875,
+      1084.5999755859375,
+      54
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000_script.rpf@3cbc000",
+      "offset": 712,
+      "profile": "2c0848eb",
+      "outfit": "3f4d392b"
+    }
+  ]
+}

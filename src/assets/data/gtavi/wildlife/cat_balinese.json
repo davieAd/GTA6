@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "key": "cat_balinese",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      1568.0323486328125,
+      -1429.866455078125,
+      3.2001891136169434
+    ],
+    [
+      -2889.601318359375,
+      -6549.9345703125,
+      2.5
+    ],
+    [
+      -7092.08984375,
+      -118.66000366210938,
+      2.7899999618530273
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8a0b000",
+      "node": 4166204836,
+      "offset": 2888,
+      "profile": "f59eaa58"
+    },
+    {
+      "entry": "levels.rpf@f8a65000",
+      "node": 1464405027,
+      "offset": 3896,
+      "profile": "f59eaa58"
+    },
+    {
+      "entry": "levels.rpf@f8d8b000",
+      "node": 3650906777,
+      "offset": 7800,
+      "profile": "f59eaa58"
+    }
+  ]
+}

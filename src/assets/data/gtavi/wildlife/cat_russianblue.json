@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "key": "cat_russianblue",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -229.27000427246094,
+      827.760009765625,
+      2.950000047683716
+    ],
+    [
+      2080.13232421875,
+      779.09912109375,
+      3.200000047683716
+    ],
+    [
+      -7270.39599609375,
+      433.1750183105469,
+      1.762603998184204
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f89a8000",
+      "node": 1771140085,
+      "offset": 7384,
+      "profile": "d34f0bab"
+    },
+    {
+      "entry": "levels.rpf@f8bf3000",
+      "node": 1136814891,
+      "offset": 41336,
+      "profile": "d34f0bab"
+    },
+    {
+      "entry": "levels.rpf@f8d88000",
+      "node": 2163509359,
+      "offset": 552,
+      "profile": "d34f0bab"
+    }
+  ]
+}

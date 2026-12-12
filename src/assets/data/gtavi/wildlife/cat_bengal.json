@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "key": "cat_bengal",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      2088.77001953125,
+      2137.239990234375,
+      3.200000047683716
+    ],
+    [
+      1993.5272216796875,
+      382.166259765625,
+      2.3394179344177246
+    ],
+    [
+      -1506.6392822265625,
+      2967.619140625,
+      14.420000076293945
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8b37000",
+      "node": 3643659352,
+      "offset": 45352,
+      "profile": "6aa827e3"
+    },
+    {
+      "entry": "levels.rpf@f8bf3000",
+      "node": 3428938418,
+      "offset": 84824,
+      "profile": "6aa827e3"
+    },
+    {
+      "entry": "levels.rpf@f8dac000",
+      "node": 206122511,
+      "offset": 312,
+      "profile": "6aa827e3"
+    }
+  ]
+}

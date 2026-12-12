@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "bass_striped",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -2022.5799560546875,
+      8853.8701171875,
+      0
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@11bb116000",
+      "offset": 949240,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 1749398862,
+      "hotspot": "native_fishing_hotspot_7b28b19f"
+    }
+  ]
+}

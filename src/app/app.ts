@@ -1,0 +1,1242 @@
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import * as maplibregl from 'maplibre-gl';
+import { Protocol } from 'pmtiles';
+
+import {
+  CustomMarker,
+  MapCategory,
+  MapMarker,
+  SaveProgressResult,
+} from './models/gtavi-map.model';
+import { I18nService, SUPPORTED_LANGUAGES } from './services/i18n.service';
+import { MAIN_SECTIONS, MapDataService } from './services/map-data.service';
+import { MAX_SAVE_BYTES, SaveParserService } from './services/save-parser.service';
+import { Native3DLayerHandle, Native3DService } from './services/native-3d.service';
+import { TrackingService } from './services/tracking.service';
+import {
+  GTAVI_MAP_CONFIG,
+  lngLatToGameWorld,
+  worldDistanceMeters,
+} from './utils/coordinates';
+
+let pmtilesProtocolRegistered = false;
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
+})
+export class App implements OnInit, AfterViewInit, OnDestroy {
+  readonly i18n = inject(I18nService);
+  readonly mapData = inject(MapDataService);
+  readonly tracking = inject(TrackingService);
+  private readonly saveParser = inject(SaveParserService);
+  private readonly native3d = inject(Native3DService);
+
+  readonly languages = SUPPORTED_LANGUAGES;
+  readonly mainSections = MAIN_SECTIONS;
+
+  @ViewChild('mapContainer', { static: true }) mapContainer!: ElementRef<HTMLDivElement>;
+  @ViewChild('storySaveInput') storySaveInput!: ElementRef<HTMLInputElement>;
+  @ViewChild('storageImportInput') storageImportInput!: ElementRef<HTMLInputElement>;
+
+  map: maplibregl.Map | null = null;
+  private native3dLayer: Native3DLayerHandle | null = null;
+  private native3dAbort: AbortController | null = null;
+  private loadedIconSet = new Set<string>();
+  private customDomMarkers = new Map<string, maplibregl.Marker>();
+
+  readonly mapLoaded = signal<boolean>(false);
+  readonly loadingData = signal<boolean>(true);
+  readonly loading3D = signal<boolean>(false);
+  readonly error3D = signal<string | null>(null);
+
+  // Sidebars & Popovers
+  readonly leftSidebarOpen = signal<boolean>(true);
+  readonly rightSidebarOpen = signal<boolean>(false);
+  readonly rightTab = signal<'progress' | 'markers' | 'presets' | 'tools'>('progress');
+  readonly layersMenuOpen = signal<boolean>(false);
+
+  // Accordion states
+  readonly expandedSections = signal<{ [key: string]: boolean }>({
+    locations: true,
+    robberies: true,
+    collections: true,
+    activities: true,
+    'easter-eggs': false,
+    vehicles: false,
+    wildlife: false,
+  });
+  readonly expandedWildlifeGroups = signal<{ [key: string]: boolean }>({
+    unique: true,
+  });
+  readonly selectedWildlifeKey = signal<string | null>(null);
+  readonly wildlifeCount = signal<number>(0);
+
+  // Selected Marker / Hover
+  readonly selectedMarker = signal<MapMarker | null>(null);
+  readonly hoveredMarker = signal<{ title: string; category: string; collected: boolean } | null>(null);
+  readonly tooltipPos = signal<{ x: number; y: number }>({ x: 0, y: 0 });
+  readonly copiedLink = signal<boolean>(false);
+
+  // Context Menu
+  readonly contextMenuPos = signal<{ x: number; y: number; lng: number; lat: number } | null>(null);
+
+  // Modals
+  readonly aboutOpen = signal<boolean>(false);
+  readonly quickJumpOpen = signal<boolean>(false);
+  readonly quickJumpQuery = signal<string>('');
+  readonly checklistOpen = signal<boolean>(false);
+  readonly checklistCategory = signal<string>('all');
+  readonly checklistStatus = signal<'all' | 'uncollected' | 'collected'>('all');
+  readonly checklistSearch = signal<string>('');
+  readonly lightboxUrl = signal<string | null>(null);
+  readonly lightboxCaption = signal<string>('');
+  readonly statusToast = signal<{ text: string; isError: boolean } | null>(null);
+
+  // Confirm Dialogs
+  readonly confirmDialog = signal<'reset-progress' | 'clear-markers' | 'import-storage' | null>(null);
+  private pendingImportJson: string | null = null;
+
+  // Custom Marker Editor
+  readonly markerEditorOpen = signal<boolean>(false);
+  readonly editingMarkerKey = signal<string | null>(null);
+  readonly markerFormTitle = signal<string>('');
+  readonly markerFormDesc = signal<string>('');
+  readonly markerFormIcon = signal<string>('radar_poi');
+  readonly markerFormBg = signal<string>('circle');
+  readonly markerFormColor = signal<string>('#ff4fa3');
+  readonly markerFormScale = signal<number>(0.45);
+  readonly markerFormLng = signal<number>(GTAVI_MAP_CONFIG.center[0]);
+  readonly markerFormLat = signal<number>(GTAVI_MAP_CONFIG.center[1]);
+
+  // PS5 Save Import Dialog
+  readonly saveDragOver = signal<boolean>(false);
+  readonly saveDialogOpen = signal<boolean>(false);
+  readonly saveFileName = signal<string>('');
+  readonly saveAddedCount = signal<number>(0);
+  readonly saveRemovedCount = signal<number>(0);
+  readonly saveSummaryRows = signal<{ label: string; value: string }[]>([]);
+  private pendingSaveResult: SaveProgressResult | null = null;
+
+  // Profile / Preset inputs
+  readonly newProfileName = signal<string>('');
+  readonly newPresetTitle = signal<string>('');
+
+  // Coordinates & Tools
+  readonly cursorLng = signal<number>(GTAVI_MAP_CONFIG.center[0]);
+  readonly cursorLat = signal<number>(GTAVI_MAP_CONFIG.center[1]);
+  readonly cursorWorldX = computed<number>(() =>
+    Math.round(lngLatToGameWorld(this.cursorLng(), this.cursorLat())[0])
+  );
+  readonly cursorWorldY = computed<number>(() =>
+    Math.round(lngLatToGameWorld(this.cursorLng(), this.cursorLat())[1])
+  );
+  readonly distancePoints = signal<[number, number][]>([]);
+  readonly radiusCenter = signal<[number, number] | null>(null);
+  readonly totalDistanceMeters = computed<number>(() => {
+    const pts = this.distancePoints();
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) {
+      total += worldDistanceMeters(pts[i - 1], pts[i]);
+    }
+    return Math.round(total);
+  });
+
+  // Search results (live sidebar search)
+  readonly searchResults = computed<MapMarker[]>(() => {
+    const q = this.tracking.searchQuery().trim().toLowerCase();
+    if (!q) return [];
+    const all = this.mapData.allMarkers();
+    const out: MapMarker[] = [];
+    for (const m of all) {
+      if (m.title.toLowerCase().includes(q) || m.description.toLowerCase().includes(q)) {
+        out.push(m);
+        if (out.length >= 60) break;
+      }
+    }
+    return out;
+  });
+
+  readonly quickJumpResults = computed<MapMarker[]>(() => {
+    const q = this.quickJumpQuery().trim().toLowerCase();
+    const all = this.mapData.allMarkers();
+    if (!q) return all.slice(0, 30);
+    const out: MapMarker[] = [];
+    for (const m of all) {
+      if (m.title.toLowerCase().includes(q) || m.categoryKey.toLowerCase().includes(q)) {
+        out.push(m);
+        if (out.length >= 40) break;
+      }
+    }
+    return out;
+  });
+
+  readonly totalCollectibles = computed<number>(() => {
+    return this.mapData.allMarkers().filter((m) => m.collectible).length;
+  });
+
+  readonly checklistItems = computed<MapMarker[]>(() => {
+    const cat = this.checklistCategory();
+    const status = this.checklistStatus();
+    const q = this.checklistSearch().trim().toLowerCase();
+    const collected = this.tracking.collectedMarkersMap();
+
+    return this.mapData
+      .allMarkers()
+      .filter((m) => {
+        if (cat !== 'all' && m.categoryKey !== cat) return false;
+        const isDone = !!collected[m.key];
+        if (status === 'collected' && !isDone) return false;
+        if (status === 'uncollected' && isDone) return false;
+        if (q && !m.title.toLowerCase().includes(q) && !m.description.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .slice(0, 300);
+  });
+
+  constructor() {
+    effect(() => {
+      if (!this.mapLoaded()) return;
+      void this.syncMarkersToMap();
+    });
+
+    effect(() => {
+      if (!this.mapLoaded()) return;
+      this.syncRegionLabelsToMap();
+    });
+
+    effect(() => {
+      if (!this.mapLoaded()) return;
+      this.syncCustomMarkersToMap();
+    });
+
+    effect(() => {
+      if (!this.mapLoaded()) return;
+      this.syncToolsToMap();
+    });
+  }
+
+  async ngOnInit(): Promise<void> {
+    await this.i18n.init('en');
+    await this.mapData.loadAll();
+    this.tracking.initialize(this.mapData.categories());
+
+    const savedLang = this.tracking.language();
+    if (savedLang && savedLang !== 'en') {
+      await this.i18n.setLanguage(savedLang);
+      this.mapData.rebuildLocalizedData();
+    }
+
+    this.loadingData.set(false);
+    this.checkUrlMarkerParam();
+  }
+
+  ngAfterViewInit(): void {
+    this.initMap();
+  }
+
+  ngOnDestroy(): void {
+    this.native3dAbort?.abort();
+    this.native3dLayer?.dispose();
+    this.map?.remove();
+  }
+
+  private checkUrlMarkerParam(): void {
+    const params = new URLSearchParams(window.location.search);
+    const key = params.get('marker');
+    if (!key) return;
+    const found = this.mapData.allMarkers().find((m) => m.key === key);
+    if (found) {
+      this.selectedMarker.set(found);
+      if (this.map) {
+        this.map.flyTo({ center: [found.lng, found.lat], zoom: 16 });
+      }
+    }
+  }
+
+  private initMap(): void {
+    maplibregl.setWorkerUrl('assets/maplibre-gl-worker.js');
+    if (!pmtilesProtocolRegistered) {
+      const protocol = new Protocol();
+      maplibregl.addProtocol('pmtiles', protocol.tile);
+      pmtilesProtocolRegistered = true;
+    }
+
+    const tileset = this.tracking.selectedTileset();
+    const bg =
+      tileset === 'night' ? GTAVI_MAP_CONFIG.nightBackground : GTAVI_MAP_CONFIG.dayBackground;
+    const pmtilesUrl =
+      tileset === 'night'
+        ? 'pmtiles://assets/tiles/night_v3.pmtiles'
+        : 'pmtiles://assets/tiles/day_v3.pmtiles';
+
+    this.map = new maplibregl.Map({
+      container: this.mapContainer.nativeElement,
+      style: {
+        version: 8,
+        sources: {
+          'gtavi-tiles': {
+            type: 'raster',
+            url: pmtilesUrl,
+            tileSize: GTAVI_MAP_CONFIG.tileSize,
+            minzoom: GTAVI_MAP_CONFIG.minZoom,
+            maxzoom: GTAVI_MAP_CONFIG.tileMaxZoom,
+            bounds: GTAVI_MAP_CONFIG.bounds,
+          },
+        },
+        layers: [
+          {
+            id: 'background',
+            type: 'background',
+            paint: { 'background-color': bg },
+          },
+          {
+            id: 'tiles-layer',
+            type: 'raster',
+            source: 'gtavi-tiles',
+          },
+        ],
+      },
+      center: GTAVI_MAP_CONFIG.center,
+      zoom: GTAVI_MAP_CONFIG.zoom,
+      minZoom: GTAVI_MAP_CONFIG.minZoom,
+      maxZoom: GTAVI_MAP_CONFIG.maxZoom,
+      renderWorldCopies: false,
+      boxZoom: false,
+      dragRotate: false,
+      attributionControl: false,
+    });
+
+    this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+    this.map.addControl(
+      new maplibregl.AttributionControl({
+        compact: true,
+        customAttribution: 'Map imagery: Rockstar Games | MapLibre',
+      }),
+      'bottom-right'
+    );
+
+    this.map.on('load', async () => {
+      if (!this.map) return;
+      this.setupMapLayers();
+      this.mapLoaded.set(true);
+      await this.syncMarkersToMap();
+      this.syncRegionLabelsToMap();
+      this.syncCustomMarkersToMap();
+
+      const sel = this.selectedMarker();
+      if (sel) {
+        this.map.flyTo({ center: [sel.lng, sel.lat], zoom: 16 });
+      }
+    });
+
+    this.map.on('mousemove', (e) => {
+      this.cursorLng.set(e.lngLat.lng);
+      this.cursorLat.set(e.lngLat.lat);
+      this.tooltipPos.set({ x: e.point.x + 14, y: e.point.y + 14 });
+    });
+
+    this.map.on('click', (e) => {
+      this.contextMenuPos.set(null);
+      this.layersMenuOpen.set(false);
+      const tool = this.tracking.activeTool();
+      if (tool === 'distance') {
+        this.distancePoints.update((pts) => [...pts, [e.lngLat.lng, e.lngLat.lat]]);
+        return;
+      }
+      if (tool === 'radius') {
+        this.radiusCenter.set([e.lngLat.lng, e.lngLat.lat]);
+        return;
+      }
+    });
+
+    this.map.on('contextmenu', (e) => {
+      e.preventDefault();
+      this.contextMenuPos.set({
+        x: e.point.x,
+        y: e.point.y,
+        lng: e.lngLat.lng,
+        lat: e.lngLat.lat,
+      });
+    });
+
+    this.map.on('zoomend', () => {
+      if (this.tracking.spiderfyEnabled()) {
+        void this.syncMarkersToMap();
+      }
+    });
+  }
+
+  private setupMapLayers(): void {
+    if (!this.map) return;
+
+    // 1. Regions labels (canvas-rendered Art Deco labels so no external glyphs PBF needed)
+    this.map.addSource('regions-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'region-labels',
+      type: 'symbol',
+      source: 'regions-source',
+      filter: ['all', ['>=', ['zoom'], ['get', 'minZoom']], ['<', ['zoom'], ['get', 'maxZoom']]],
+      layout: {
+        'icon-image': ['get', 'imageId'],
+        'icon-size': ['get', 'iconSize'],
+        'icon-allow-overlap': false,
+      },
+    });
+
+    // 2. Game Markers
+    this.map.addSource('markers-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+
+    this.map.addLayer({
+      id: 'markers-circle-fallback',
+      type: 'circle',
+      source: 'markers-source',
+      filter: ['!', ['get', 'hasIcon']],
+      paint: {
+        'circle-radius': ['*', 6, ['get', 'sizeMult']],
+        'circle-color': ['case', ['get', 'collected'], '#4ade80', '#ff4fa3'],
+        'circle-stroke-width': 1.5,
+        'circle-stroke-color': '#18121e',
+        'circle-opacity': ['case', ['get', 'collected'], 0.45, 0.95],
+      },
+    });
+
+    this.map.addLayer({
+      id: 'markers-symbol',
+      type: 'symbol',
+      source: 'markers-source',
+      filter: ['get', 'hasIcon'],
+      layout: {
+        'icon-image': ['get', 'icon'],
+        'icon-size': ['*', ['get', 'scale'], ['get', 'sizeMult']],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': true,
+      },
+      paint: {
+        'icon-opacity': ['case', ['get', 'collected'], 0.35, 1],
+      },
+    });
+
+    // 3. Wildlife Layer
+    this.map.addSource('wildlife-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'wildlife-heatmap',
+      type: 'heatmap',
+      source: 'wildlife-source',
+      paint: {
+        'heatmap-weight': 1,
+        'heatmap-intensity': 1.2,
+        'heatmap-radius': 18,
+        'heatmap-opacity': 0.72,
+      },
+    });
+    this.map.addLayer({
+      id: 'wildlife-points',
+      type: 'circle',
+      source: 'wildlife-source',
+      minzoom: 12,
+      paint: {
+        'circle-radius': 4,
+        'circle-color': '#38bdf8',
+        'circle-stroke-width': 1,
+        'circle-stroke-color': '#0f172a',
+      },
+    });
+
+    // 4. Measurement & Radius Tools
+    this.map.addSource('tools-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'tools-line',
+      type: 'line',
+      source: 'tools-source',
+      filter: ['==', '$type', 'LineString'],
+      paint: {
+        'line-color': '#ff4fa3',
+        'line-width': 2.5,
+        'line-dasharray': [2, 2],
+      },
+    });
+    this.map.addLayer({
+      id: 'tools-point',
+      type: 'circle',
+      source: 'tools-source',
+      filter: ['==', '$type', 'Point'],
+      paint: {
+        'circle-radius': 5,
+        'circle-color': '#38bdf8',
+        'circle-stroke-width': 1.5,
+        'circle-stroke-color': '#ffffff',
+      },
+    });
+
+    // Click & Hover interactions on markers
+    const handleMarkerClick = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
+      const feat = e.features?.[0];
+      if (!feat?.properties) return;
+      const key = feat.properties['key'];
+      const found = this.mapData.allMarkers().find((m) => m.key === key);
+      if (found) {
+        this.selectedMarker.set(found);
+        this.copiedLink.set(false);
+      }
+    };
+
+    const handleMarkerEnter = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
+      if (!this.map) return;
+      this.map.getCanvas().style.cursor = 'pointer';
+      const feat = e.features?.[0];
+      if (!feat?.properties) return;
+      this.hoveredMarker.set({
+        title: feat.properties['title'] || '',
+        category: feat.properties['categoryLabel'] || '',
+        collected: !!feat.properties['collected'],
+      });
+    };
+
+    const handleMarkerLeave = () => {
+      if (!this.map) return;
+      this.map.getCanvas().style.cursor = '';
+      this.hoveredMarker.set(null);
+    };
+
+    for (const layerId of ['markers-symbol', 'markers-circle-fallback']) {
+      this.map.on('click', layerId, handleMarkerClick);
+      this.map.on('mouseenter', layerId, handleMarkerEnter);
+      this.map.on('mouseleave', layerId, handleMarkerLeave);
+    }
+  }
+
+  private async ensureIconsLoaded(iconNames: string[]): Promise<void> {
+    if (!this.map) return;
+    const missing = iconNames.filter((name) => name && !this.loadedIconSet.has(name));
+    if (missing.length === 0) return;
+
+    await Promise.all(
+      missing.map(
+        (name) =>
+          new Promise<void>((resolve) => {
+            if (!this.map || this.map.hasImage(name)) {
+              this.loadedIconSet.add(name);
+              resolve();
+              return;
+            }
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+              if (this.map && !this.map.hasImage(name)) {
+                this.map.addImage(name, img);
+              }
+              this.loadedIconSet.add(name);
+              resolve();
+            };
+            img.onerror = () => resolve();
+            img.src = `assets/images/icons/${name}.png`;
+          })
+      )
+    );
+  }
+
+  private async syncMarkersToMap(): Promise<void> {
+    if (!this.map) return;
+    const src = this.map.getSource('markers-source') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+
+    const visibleCats = this.tracking.visibleCategoriesSet();
+    const collected = this.tracking.collectedMarkersMap();
+    const hideCollected = this.tracking.hideCollected();
+    const sizeMult = this.tracking.markerSize();
+    const spiderfy = this.tracking.spiderfyEnabled();
+    const zoom = this.map.getZoom();
+
+    const cats = this.mapData.categories();
+    const catLabelMap = new Map(cats.map((c) => [c.key, c.label]));
+    const activeMarkers: MapMarker[] = [];
+    const neededIcons = new Set<string>();
+
+    for (const cat of cats) {
+      if (!visibleCats.has(cat.key)) continue;
+      for (const m of cat.markers) {
+        if (hideCollected && collected[m.key]) continue;
+        activeMarkers.push(m);
+        if (m.icon) neededIcons.add(m.icon);
+      }
+    }
+
+    await this.ensureIconsLoaded([...neededIcons]);
+
+    // Optional spiderfy offset for overlapping markers
+    const coordGroups = new Map<string, MapMarker[]>();
+    if (spiderfy && zoom >= 12) {
+      for (const m of activeMarkers) {
+        const bucket = `${m.lng.toFixed(5)}:${m.lat.toFixed(5)}`;
+        const arr = coordGroups.get(bucket) ?? [];
+        arr.push(m);
+        coordGroups.set(bucket, arr);
+      }
+    }
+
+    const offsetRadius = 0.00018 * Math.pow(2, 14 - Math.min(zoom, 17));
+    const features: any[] = [];
+
+    if (spiderfy && zoom >= 12) {
+      for (const group of coordGroups.values()) {
+        group.forEach((m, idx) => {
+          let lng = m.lng;
+          let lat = m.lat;
+          if (group.length > 1) {
+            const angle = (2 * Math.PI * idx) / group.length;
+            lng += Math.cos(angle) * offsetRadius;
+            lat += Math.sin(angle) * offsetRadius;
+          }
+          features.push({
+            type: 'Feature',
+            geometry: { type: 'Point', coordinates: [lng, lat] },
+            properties: {
+              key: m.key,
+              title: m.title,
+              categoryLabel: catLabelMap.get(m.categoryKey) ?? '',
+              icon: m.icon,
+              hasIcon: this.map?.hasImage(m.icon) ?? false,
+              scale: m.scale || 0.45,
+              sizeMult,
+              collected: !!collected[m.key],
+            },
+          });
+        });
+      }
+    } else {
+      for (const m of activeMarkers) {
+        features.push({
+          type: 'Feature',
+          geometry: { type: 'Point', coordinates: [m.lng, m.lat] },
+          properties: {
+            key: m.key,
+            title: m.title,
+            categoryLabel: catLabelMap.get(m.categoryKey) ?? '',
+            icon: m.icon,
+            hasIcon: this.map?.hasImage(m.icon) ?? false,
+            scale: m.scale || 0.45,
+            sizeMult,
+            collected: !!collected[m.key],
+          },
+        });
+      }
+    }
+
+    src.setData({ type: 'FeatureCollection', features });
+  }
+
+  private ensureRegionLabelImage(imageId: string, text: string): void {
+    if (!this.map || this.map.hasImage(imageId)) return;
+    const font = '700 36px "GtaArtDeco", "ChaletLondon", sans-serif';
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.font = font;
+    const lines = text.split(/\s+/).reduce<string[]>((acc, word) => {
+      const last = acc.length - 1;
+      if (last >= 0 && acc[last].length + word.length < 22) {
+        acc[last] += ` ${word}`;
+      } else {
+        acc.push(word);
+      }
+      return acc;
+    }, []);
+    const maxW = Math.max(10, ...lines.map((l) => ctx.measureText(l).width));
+    canvas.width = Math.ceil(maxW) + 16;
+    canvas.height = lines.length * 42 + 8;
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#191627';
+    ctx.lineWidth = 6;
+    ctx.fillStyle = '#f8eff8';
+    lines.forEach((line, idx) => {
+      const y = 4 + idx * 42 + 21;
+      ctx.strokeText(line, canvas.width / 2, y);
+      ctx.fillText(line, canvas.width / 2, y);
+    });
+    this.map.addImage(imageId, ctx.getImageData(0, 0, canvas.width, canvas.height), {
+      pixelRatio: 2,
+    });
+  }
+
+  private syncRegionLabelsToMap(): void {
+    if (!this.map) return;
+    const src = this.map.getSource('regions-source') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    if (!this.tracking.regionLabelsEnabled()) {
+      src.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+    const lang = this.i18n.currentLang();
+    const tierScale: Record<string, number> = { major: 1.35, regional: 1.1, local: 0.85 };
+    const features: any[] = this.mapData.regions().map((r) => {
+      const fallback = lang === 'pt' && r.titlePt ? r.titlePt : (r.title || r.key);
+      const label = this.i18n.t(`regions.${r.key}`, undefined, fallback);
+      const imageId = `region-label-${r.key}-${lang}`;
+      this.ensureRegionLabelImage(imageId, label);
+      return {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [r.lng, r.lat] },
+        properties: {
+          imageId,
+          iconSize: tierScale[r.tier || 'regional'] ?? 1,
+          minZoom: r.minZoom ?? 8,
+          maxZoom: r.maxZoom ?? 18,
+        },
+      };
+    });
+    src.setData({ type: 'FeatureCollection', features });
+  }
+
+  private syncCustomMarkersToMap(): void {
+    if (!this.map) return;
+    const list = this.tracking.customMarkers();
+    const activeKeys = new Set(list.map((m) => m.key));
+
+    for (const [k, mk] of this.customDomMarkers) {
+      if (!activeKeys.has(k)) {
+        mk.remove();
+        this.customDomMarkers.delete(k);
+      }
+    }
+
+    for (const cm of list) {
+      let existing = this.customDomMarkers.get(cm.key);
+      if (existing) {
+        existing.setLngLat([cm.lng, cm.lat]);
+        continue;
+      }
+      const el = document.createElement('div');
+      el.className = 'custom-user-pin';
+      el.style.width = `${Math.round(32 * cm.scale * 2)}px`;
+      el.style.height = `${Math.round(32 * cm.scale * 2)}px`;
+      el.style.backgroundColor = cm.color;
+      el.style.borderRadius = cm.background === 'square' ? '6px' : '9999px';
+      el.style.border = '2px solid #ffffff';
+      el.style.display = 'flex';
+      el.style.alignItems = 'center';
+      el.style.justifyContent = 'center';
+      el.style.cursor = 'pointer';
+      el.style.boxShadow = '0 4px 12px rgba(0,0,0,0.55)';
+      el.title = cm.title;
+
+      const img = document.createElement('img');
+      img.src = `assets/images/icons/${cm.icon}.png`;
+      img.style.width = '70%';
+      img.style.height = '70%';
+      img.style.objectFit = 'contain';
+      el.appendChild(img);
+
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        this.openEditCustomMarker(cm);
+      });
+
+      const mk = new maplibregl.Marker({ element: el, draggable: true })
+        .setLngLat([cm.lng, cm.lat])
+        .addTo(this.map);
+
+      mk.on('dragend', () => {
+        const pos = mk.getLngLat();
+        this.tracking.updateCustomMarker({ ...cm, lng: pos.lng, lat: pos.lat });
+      });
+
+      this.customDomMarkers.set(cm.key, mk);
+    }
+  }
+
+  private syncToolsToMap(): void {
+    if (!this.map) return;
+    const src = this.map.getSource('tools-source') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+
+    const features: any[] = [];
+    const pts = this.distancePoints();
+    if (pts.length >= 2) {
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: pts },
+        properties: {},
+      });
+    }
+    for (const p of pts) {
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: p },
+        properties: {},
+      });
+    }
+    const rc = this.radiusCenter();
+    if (rc) {
+      features.push({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: rc },
+        properties: {},
+      });
+      // Draw 100m, 250m, 500m approximate rings
+      for (const degRadius of [0.002, 0.005, 0.01]) {
+        const ring: [number, number][] = [];
+        for (let a = 0; a <= 64; a++) {
+          const theta = (a / 64) * Math.PI * 2;
+          ring.push([rc[0] + Math.cos(theta) * degRadius, rc[1] + Math.sin(theta) * degRadius]);
+        }
+        features.push({
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: ring },
+          properties: {},
+        });
+      }
+    }
+    src.setData({ type: 'FeatureCollection', features });
+  }
+
+  // Day / Night Layer Switching
+  switchTileset(style: 'game' | 'night'): void {
+    this.tracking.selectedTileset.set(style);
+    this.tracking.saveToStorage();
+    this.layersMenuOpen.set(false);
+    if (!this.map) return;
+
+    const bg = style === 'night' ? GTAVI_MAP_CONFIG.nightBackground : GTAVI_MAP_CONFIG.dayBackground;
+    const url =
+      style === 'night'
+        ? 'pmtiles://assets/tiles/night_v3.pmtiles'
+        : 'pmtiles://assets/tiles/day_v3.pmtiles';
+
+    if (this.map.getLayer('background')) {
+      this.map.setPaintProperty('background', 'background-color', bg);
+    }
+
+    const src = this.map.getSource('gtavi-tiles') as any;
+    if (src && typeof src.setUrl === 'function') {
+      src.setUrl(url);
+    }
+
+    if (this.native3dLayer && this.map.getLayer(this.native3dLayer.id)) {
+      void this.native3dLayer.setTheme(style === 'night' ? 'night' : 'day').then(() => {
+        if (this.map && this.native3dLayer && this.map.getLayer('background')) {
+          this.map.setPaintProperty('background', 'background-color', this.native3dLayer.backgroundColor);
+        }
+      });
+    }
+  }
+
+  // 3D Map Toggle
+  async toggle3DMode(): Promise<void> {
+    if (!this.map) return;
+    const next = !this.tracking.is3DMode();
+    this.tracking.is3DMode.set(next);
+    this.error3D.set(null);
+
+    this.native3dAbort?.abort();
+    this.native3dAbort = null;
+
+    if (!next) {
+      if (this.native3dLayer && this.map.getLayer(this.native3dLayer.id)) {
+        this.map.removeLayer(this.native3dLayer.id);
+      }
+      if (this.map.getLayer('tiles-layer')) {
+        this.map.setLayoutProperty('tiles-layer', 'visibility', 'visible');
+      }
+      const bg =
+        this.tracking.selectedTileset() === 'night'
+          ? GTAVI_MAP_CONFIG.nightBackground
+          : GTAVI_MAP_CONFIG.dayBackground;
+      if (this.map.getLayer('background')) {
+        this.map.setPaintProperty('background', 'background-color', bg);
+      }
+      this.map.easeTo({ pitch: 0, bearing: 0, duration: 400 });
+      this.map.dragRotate.disable();
+      return;
+    }
+
+    try {
+      const theme = this.tracking.selectedTileset() === 'night' ? 'night' : 'day';
+      this.loading3D.set(true);
+      if (!this.native3dLayer) {
+        const abort = new AbortController();
+        this.native3dAbort = abort;
+        this.native3dLayer = await this.native3d.createLayer(abort.signal, theme);
+        this.native3dAbort = null;
+      } else {
+        await this.native3dLayer.setTheme(theme);
+      }
+
+      const beforeId = this.map.getLayer('region-labels')
+        ? 'region-labels'
+        : this.map.getLayer('markers-circle-fallback')
+          ? 'markers-circle-fallback'
+          : undefined;
+
+      if (!this.map.getLayer(this.native3dLayer.id)) {
+        this.map.addLayer(this.native3dLayer, beforeId);
+      }
+      if (this.map.getLayer('tiles-layer')) {
+        this.map.setLayoutProperty('tiles-layer', 'visibility', 'none');
+      }
+      if (this.map.getLayer('background')) {
+        this.map.setPaintProperty('background', 'background-color', this.native3dLayer.backgroundColor);
+      }
+      this.map.dragRotate.enable();
+      this.map.easeTo({ pitch: 50, duration: 500 });
+    } catch (err: any) {
+      if (err?.name !== 'AbortError') {
+        this.tracking.is3DMode.set(false);
+        this.error3D.set('Failed to load 3D map assets.');
+        console.error(err);
+      }
+    } finally {
+      this.loading3D.set(false);
+    }
+  }
+
+  // Wildlife Selection
+  async selectWildlife(speciesKey: string): Promise<void> {
+    if (!this.map) return;
+    const src = this.map.getSource('wildlife-source') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+
+    if (this.selectedWildlifeKey() === speciesKey) {
+      this.selectedWildlifeKey.set(null);
+      this.wildlifeCount.set(0);
+      src.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+
+    this.selectedWildlifeKey.set(speciesKey);
+    const coords = await this.mapData.loadWildlifeSpecies(speciesKey);
+    this.wildlifeCount.set(coords.length);
+    src.setData({
+      type: 'FeatureCollection',
+      features: coords.map((c) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: c },
+        properties: {},
+      })),
+    });
+  }
+
+  // Sidebar Category Helpers
+  categoriesForSection(sectionKey: string): MapCategory[] {
+    return this.mapData.categories().filter((c) => c.sectionKey === sectionKey);
+  }
+
+  categoryLabel(categoryKey: string): string {
+    return (
+      this.mapData.categories().find((c) => c.key === categoryKey)?.label ||
+      this.i18n.t(`base.${categoryKey}.name`, undefined, categoryKey)
+    );
+  }
+
+  sectionLabel(sectionKey: string): string {
+    const labels: Record<string, string> = {
+      locations: 'Locations',
+      robberies: 'Robberies',
+      collections: 'Collections',
+      activities: 'Activities',
+      'easter-eggs': 'Easter Eggs',
+    };
+    return labels[sectionKey] || sectionKey;
+  }
+
+  wildlifeLabel(speciesKey: string): string {
+    for (const g of this.mapData.wildlifeGroups()) {
+      const sp = g.species.find((s) => s.key === speciesKey);
+      if (sp) return sp.label;
+    }
+    return speciesKey;
+  }
+
+  toggleSection(key: string): void {
+    this.expandedSections.update((s) => ({ ...s, [key]: !s[key] }));
+  }
+
+  toggleWildlifeGroup(key: string): void {
+    this.expandedWildlifeGroups.update((s) => ({ ...s, [key]: !s[key] }));
+  }
+
+  showAllCategories(): void {
+    this.tracking.showAllCategories(this.mapData.categories().map((c) => c.key));
+  }
+
+  flyToMarker(marker: MapMarker): void {
+    this.selectedMarker.set(marker);
+    this.quickJumpOpen.set(false);
+    this.checklistOpen.set(false);
+    this.map?.flyTo({ center: [marker.lng, marker.lat], zoom: 16 });
+  }
+
+  copyMarkerLink(marker: MapMarker): void {
+    const url = `${window.location.origin}${window.location.pathname}?marker=${encodeURIComponent(marker.key)}`;
+    void navigator.clipboard?.writeText(url);
+    this.copiedLink.set(true);
+    setTimeout(() => this.copiedLink.set(false), 1800);
+  }
+
+  getScreenshotUrl(screenshot: string): string {
+    if (/^https?:\/\//.test(screenshot)) return screenshot;
+    if (screenshot.startsWith('media/gtavi/')) {
+      return `https://map-tiles.b-cdn.net/${screenshot}`;
+    }
+    return `assets/${screenshot}`;
+  }
+
+  // Language Change
+  async onLanguageChange(lang: string): Promise<void> {
+    this.tracking.language.set(lang);
+    this.tracking.saveToStorage();
+    await this.i18n.setLanguage(lang);
+    this.mapData.rebuildLocalizedData();
+  }
+
+  // Custom Marker Editor
+  openAddMarkerFromContext(): void {
+    const ctx = this.contextMenuPos();
+    if (!ctx) return;
+    this.contextMenuPos.set(null);
+    this.editingMarkerKey.set(null);
+    this.markerFormTitle.set('');
+    this.markerFormDesc.set('');
+    this.markerFormIcon.set(this.mapData.markerIcons()[3] || 'radar_poi');
+    this.markerFormBg.set('circle');
+    this.markerFormColor.set('#ff4fa3');
+    this.markerFormScale.set(0.45);
+    this.markerFormLng.set(ctx.lng);
+    this.markerFormLat.set(ctx.lat);
+    this.markerEditorOpen.set(true);
+  }
+
+  openEditCustomMarker(cm: CustomMarker): void {
+    this.editingMarkerKey.set(cm.key);
+    this.markerFormTitle.set(cm.title);
+    this.markerFormDesc.set(cm.description);
+    this.markerFormIcon.set(cm.icon);
+    this.markerFormBg.set(cm.background);
+    this.markerFormColor.set(cm.color);
+    this.markerFormScale.set(cm.scale);
+    this.markerFormLng.set(cm.lng);
+    this.markerFormLat.set(cm.lat);
+    this.markerEditorOpen.set(true);
+  }
+
+  saveCustomMarkerForm(): void {
+    const title = this.markerFormTitle().trim();
+    if (!title) return;
+    const editingKey = this.editingMarkerKey();
+    if (editingKey) {
+      const existing = this.tracking.customMarkers().find((m) => m.key === editingKey);
+      if (existing) {
+        this.tracking.updateCustomMarker({
+          ...existing,
+          title,
+          description: this.markerFormDesc().trim(),
+          icon: this.markerFormIcon(),
+          background: this.markerFormBg(),
+          color: this.markerFormColor(),
+          scale: this.markerFormScale(),
+        });
+      }
+    } else {
+      this.tracking.addCustomMarker({
+        title,
+        description: this.markerFormDesc().trim(),
+        icon: this.markerFormIcon(),
+        background: this.markerFormBg(),
+        color: this.markerFormColor(),
+        scale: this.markerFormScale(),
+        lng: this.markerFormLng(),
+        lat: this.markerFormLat(),
+      });
+    }
+    this.markerEditorOpen.set(false);
+  }
+
+  deleteEditingCustomMarker(): void {
+    const k = this.editingMarkerKey();
+    if (k) {
+      this.tracking.deleteCustomMarker(k);
+    }
+    this.markerEditorOpen.set(false);
+  }
+
+  // PS5 Save File Import (SARC0000 - SARC0014)
+  async handleSaveFile(file: File): Promise<void> {
+    if (file.size > MAX_SAVE_BYTES) {
+      this.showToast('Save file exceeds 32 MB limit.', true);
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const res = await this.saveParser.parseSaveBytes(bytes);
+      this.pendingSaveResult = res;
+
+      let added = 0;
+      let removed = 0;
+      const col = this.tracking.collectedMarkersMap();
+      const chk = this.tracking.checklistCompletedMap();
+      for (const [k, v] of res.markers) {
+        if (!!col[k] !== v) v ? added++ : removed++;
+      }
+      for (const [k, v] of res.checklist) {
+        if (!!chk[k] !== v) v ? added++ : removed++;
+      }
+
+      this.saveFileName.set(file.name);
+      this.saveAddedCount.set(added);
+      this.saveRemovedCount.set(removed);
+      this.saveSummaryRows.set(
+        [...res.counts.entries()].map(([cat, entry]) => ({
+          label: this.i18n.t(`base.${cat}.name`, undefined, cat),
+          value: `${entry.done} / ${entry.total}`,
+        }))
+      );
+      this.saveDialogOpen.set(true);
+    } catch {
+      this.showToast(
+        this.i18n.t('ui.save_import.invalid_sarc', undefined, 'Invalid or unsupported GTA VI save file.'),
+        true
+      );
+    }
+  }
+
+  applyPendingSave(): void {
+    if (this.pendingSaveResult) {
+      this.tracking.applySaveProgress(this.pendingSaveResult);
+      this.pendingSaveResult = null;
+      this.saveDialogOpen.set(false);
+      this.showToast('GTA VI save progress applied!', false);
+    }
+  }
+
+  onSaveFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (file) void this.handleSaveFile(file);
+  }
+
+  onStorageFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    void file.text().then((txt) => {
+      this.pendingImportJson = txt;
+      this.confirmDialog.set('import-storage');
+    });
+  }
+
+  confirmModalAction(): void {
+    const dlg = this.confirmDialog();
+    this.confirmDialog.set(null);
+    if (dlg === 'reset-progress') {
+      this.tracking.resetProgressKeepingCustomMarkers();
+      this.showToast('Progress reset (custom markers kept).', false);
+    } else if (dlg === 'clear-markers') {
+      this.tracking.clearCustomMarkers();
+      this.showToast('All custom markers removed.', false);
+    } else if (dlg === 'import-storage' && this.pendingImportJson) {
+      const res = this.tracking.importFromJsonString(this.pendingImportJson, 'replace');
+      this.pendingImportJson = null;
+      this.showToast(res.message, !res.success);
+    }
+  }
+
+  private showToast(text: string, isError: boolean): void {
+    this.statusToast.set({ text, isError });
+    setTimeout(() => this.statusToast.set(null), 3500);
+  }
+
+  // Drag & Drop Save File
+  @HostListener('window:dragover', ['$event'])
+  onWindowDragOver(e: DragEvent): void {
+    if (e.dataTransfer?.types.includes('Files')) {
+      e.preventDefault();
+      this.saveDragOver.set(true);
+    }
+  }
+
+  @HostListener('window:dragleave', ['$event'])
+  onWindowDragLeave(e: DragEvent): void {
+    if (e.relatedTarget === null) {
+      this.saveDragOver.set(false);
+    }
+  }
+
+  @HostListener('window:drop', ['$event'])
+  onWindowDrop(e: DragEvent): void {
+    e.preventDefault();
+    this.saveDragOver.set(false);
+    const file = e.dataTransfer?.files?.[0];
+    if (!file) return;
+    if (file.name.toLowerCase().endsWith('.json')) {
+      void file.text().then((txt) => {
+        this.pendingImportJson = txt;
+        this.confirmDialog.set('import-storage');
+      });
+    } else {
+      void this.handleSaveFile(file);
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyDown(e: KeyboardEvent): void {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      this.quickJumpOpen.update((v) => !v);
+      return;
+    }
+    if (e.key === 'Escape') {
+      this.quickJumpOpen.set(false);
+      this.aboutOpen.set(false);
+      this.checklistOpen.set(false);
+      this.lightboxUrl.set(null);
+      this.contextMenuPos.set(null);
+      this.markerEditorOpen.set(false);
+      this.confirmDialog.set(null);
+      this.saveDialogOpen.set(false);
+    }
+    if (e.altKey && e.key >= '1' && e.key <= '9') {
+      const idx = Number(e.key) - 1;
+      const preset = this.tracking.presets()[idx];
+      if (preset) {
+        e.preventDefault();
+        this.tracking.applyPreset(preset);
+      }
+    }
+  }
+}

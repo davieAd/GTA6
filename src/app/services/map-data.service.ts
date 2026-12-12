@@ -1,0 +1,284 @@
+import { Injectable, inject, signal } from '@angular/core';
+import {
+  DatasetManifest,
+  MapCategory,
+  MapMarker,
+  MapSection,
+  RawCategory,
+  RegionItem,
+  WildlifeGroup,
+} from '../models/gtavi-map.model';
+import { gameWorldToLngLat } from '../utils/coordinates';
+import { I18nService } from './i18n.service';
+
+export const WILDLIFE_GROUP_DEFS: { key: string; species: string[] }[] = [
+  {
+    key: 'unique',
+    species: [
+      'alligator_golf_course_legendary',
+      'alligator_legendary',
+      'bear_black_legendary',
+      'boar_legendary',
+      'coyote_legendary',
+      'crocodile_legendary',
+      'deer_legendary',
+      'fox_legendary',
+      'panther_legendary',
+    ],
+  },
+  {
+    key: 'hunting',
+    species: (
+      'alligator_american.armadillo_ninebanded.boar_wild.bobcat_florida.caiman_spectacled.coyote.crocodile_american.deer_whitetailed.duck_mottled.fox_gray.goose_canada.iguana_green.monitor_nile.muskrat_roundtailed.nutria.opossum_virginia.panther_florida.rabbit_marsh.raccoon_northern.snake_kingflorida.bear_americanblack.turtle_floridabox.rabbit_easterncottontail.squirrel_easterngray.skunk_easternspotted.fox_americanred_rare_golden.fox_gray_rare_black.bobcat_florida_rare_black.panther_florida_rare_black.coyote_rare_black.raccoon_northern_rare_albino.caiman_spectacled_rare_albino.turkey_wild.otter_river.snakes_corn.turtle_snapping.turtle_softshell.turkey_wild_male_rare_white.otter_river_rare_white.toad_cane.snake_easterncoral.snake_easterndiamondbackrattle.deer_whitetailed_male_rare_piebald.turtle_rare_gulfcoast.coyote_rare_northernsilver.alligator_rare_albino.iguana_green_rare_blue.duck_rare_colorful.rabbit_rare_whiteblack.boar_rare_spotted.iguana_green_rare_red'
+    ).split('.'),
+  },
+  {
+    key: 'fishing',
+    species: (
+      'barracuda_great.bass_largemouth.chubsucker_lake.cobia.eel_american.grouper_black.grouper_tiger.grunt_bluestriped.hogfish.lionfish_red.parrotfish_stoplight.permit.porgy_littlehead.snapper_yellowtail.snook_common.spadefish_atlantic.sunfish_redbreast.tarpon_atlantic.eel_greenmoray.eel_spottedmoray.mackerel_atlanticspanish.dolphinfish_common.herring_atlanticthread.drum_black.bluegill_generic.sugarfish.catfish_channel.jack_greateramber.gar_florida.snapper_northern_red.pickerel_redfin.bass_rocksea.salt_fish.bass_striped.tuna_yellowfin'
+    ).split('.'),
+  },
+  {
+    key: 'mammals',
+    species: [
+      'cattle_holstein', 'chimpanzee_western', 'goat_alpine', 'mouse_house', 'rat_brown', 'tiger',
+      'fox_americanred', 'bat_bigbrown', 'sheep_gulfcoast', 'orca', 'pig_americanyorkshire',
+      'horse', 'monkey_capuchin', 'macaque_rhesus',
+    ],
+  },
+  {
+    key: 'cats_dogs',
+    species: (
+      'dog_boxer.dog_carolina.dog_catahoulacur.dog_chihuahua.dog_maltese.dog_rottweiler.cat_americanshorthair.dog_americanfoxhound.dog_australianshepherd.dog_belgianmalinois.dog_bordercollie.dog_dobermanpinscher.dog_frenchbulldog.dog_germanshepherd.dog_labradorretriever.dog_yorkshireterrier.dog_pitbullterrier.dog_poodle.cat_balinese.cat_bengal.cat_blotchedtabby.cat_bombay.cat_mainecoon.cat_calico.cat_chocolatelonghair.cat_creamlonghair.cat_gingerlonghair.cat_gingertabby.cat_mackereltabby.cat_persian.cat_ragdoll.cat_redtabby.cat_russianblue.cat_stripedtabby'
+    ).split('.'),
+  },
+  {
+    key: 'reptiles_amphibians',
+    species: [
+      'tortoise_gopher', 'toad_southern', 'snake_cottonmouth', 'frog_americanbull',
+      'turtle_greensea', 'frog_southernleopard', 'frog_greentree',
+    ],
+  },
+  {
+    key: 'birds',
+    species: (
+      'cardinal_northern.chickadee_carolina.chicken_cubalaya.chicken_leghorn.cormorant_doublecrested.crane_whooping.crow_american.eagle_bald.eagle_golden.egret_great.finch_house.flamingo.frigatebird_magnificent.gannet_northern.heron_tricolored.ibis_glossy.killdeer.loon_common.mockingbird_northern.oriole_baltimore.oriole_orchard.osprey_western.parakeet_monk.parrot_amazonredcrowned.peafowl_indian.pigeon_rock.robin_american.sanderling.sandpiper_spotted.sparrow_house.spoonbill_roseate.stork_wood.swan_trumpeter.tern_caspian.vulture_black.vulture_turkey.woodpecker_redbellied.pelican_easternbrown.falcon_americanperegrine.pelican_americanwhite.jay_floridablue.parrot_blueyellowmacaw.caracara_crested.heron_greatblue.woodpecker_redcockaded.hawk_redshouldered.parrot_scarletmacaw.jay_scrub.oriole_spotbreasted.cockatoo_yellowcrested.seagull_americanherring.seagull_laughing.duck_pekin.gallinule_purple.owl_barn.owl_greathorned.finch_americangold.ibis_americanwhite.anhinga.hawk_redtailed'
+    ).split('.'),
+  },
+  {
+    key: 'aquatic',
+    species: [
+      'carp_koi', 'damselfish_yellowtail', 'dolphin', 'manatee', 'shark_blacktip', 'stingray_atlantic',
+      'grouper_atlanticgoliath', 'ray_giantoceanicmanta', 'ray_spottedeagle', 'crab_stone',
+      'shark_greathammerhead', 'crab_blueland', 'shark_tiger', 'dolphin_bottlenose', 'whale_humpback',
+      'dolphin_shortbeakedcommon', 'whale_sperm', 'tuna_atlanticbluefin', 'sailfish_atlantic',
+      'shark_bull', 'jellyfish_moon', 'swordfish_northatlantic', 'shark_nurse', 'jellyfish_manowar',
+    ],
+  },
+  {
+    key: 'other',
+    species: [
+      'snake_pythonburmese', 'duck_mottled_mutated', 'crocodile_american_mutated',
+      'pelican_easternbrown_mutated', 'seagull_americanherring_mutated', 'dog_poi_discoufohp',
+      'cat_poi_baby', 'dog_poi_badgroom', 'dog_poi_doodled', 'dog_poi_salon', 'dodo',
+      'dog_poi_discohh', 'dog_poi_discodho', 'cat_poi_secrepc', 'crab_mutated',
+      'cat_poi_discocp', 'polarbear', 'dog_poi_policedressup', 'pig_poi_dress',
+      'dog_poi_rainbow', 'dog_poi_cowboy', 'raccoon_poi_leonida', 'raccoon_poi_patriotic',
+    ],
+  },
+];
+
+export const MAIN_SECTIONS: Omit<MapSection, 'label'>[] = [
+  {
+    key: 'locations',
+    groups: ['points_of_interest', 'vehicles', 'locations', 'style', 'food_drink'],
+  },
+  {
+    key: 'robberies',
+    groups: ['robberies', 'illegal_operations', 'goods_dropoffs', 'vehicle_dropoffs'],
+  },
+  {
+    key: 'collections',
+    groups: ['waink_locations', 'exploration', 'collectible_cards', 'collectables'],
+  },
+  {
+    key: 'activities',
+    groups: ['missions', 'sports', 'activities', 'stunts', 'racing', 'random_encounters'],
+  },
+  {
+    key: 'easter-eggs',
+    groups: ['easter_eggs'],
+    collapsedByDefault: true,
+  },
+];
+
+const DEFAULT_HIDDEN_GROUPS = new Set([
+  'easter_eggs',
+  'missions',
+  'vehicles',
+]);
+
+@Injectable({
+  providedIn: 'root',
+})
+export class MapDataService {
+  private readonly i18n = inject(I18nService);
+
+  readonly markerIcons = signal<string[]>([]);
+  readonly categories = signal<MapCategory[]>([]);
+  readonly regions = signal<RegionItem[]>([]);
+  readonly wildlifeGroups = signal<WildlifeGroup[]>([]);
+  readonly allMarkers = signal<MapMarker[]>([]);
+  readonly loaded = signal<boolean>(false);
+
+  private rawCategories: RawCategory[] = [];
+
+  async loadAll(): Promise<void> {
+    const [manifestResp, iconsResp, regionsResp] = await Promise.all([
+      fetch('assets/data/datasets.json'),
+      fetch('assets/data/marker-icons.json'),
+      fetch('assets/data/gtavi/regions.json'),
+    ]);
+
+    const manifest = (await manifestResp.json()) as DatasetManifest;
+    const icons = (await iconsResp.json()) as string[];
+    this.markerIcons.set(icons);
+
+    const rawRegions = await regionsResp.json();
+    const districtMarkers = Array.isArray(rawRegions)
+      ? rawRegions.find((g: any) => g.key === 'districts')?.markers ?? []
+      : [];
+    const regionItems: RegionItem[] = districtMarkers.map((r: any) => {
+      const [lng, lat] = gameWorldToLngLat(r.x, r.y);
+      return {
+        key: r.key ?? '',
+        title: r.title,
+        titlePt: r.titlePt,
+        x: r.x,
+        y: r.y,
+        lng,
+        lat,
+        minZoom: r.minZoom ?? 8,
+        maxZoom: r.maxZoom ?? 18,
+        tier: r.tier ?? 'regional',
+      };
+    });
+    this.regions.set(regionItems);
+
+    const fetched = await Promise.all(
+      manifest.datasets.map(async (ds) => {
+        try {
+          const resp = await fetch(`assets/${ds.path}`);
+          if (!resp.ok) return [];
+          const list = (await resp.json()) as RawCategory[];
+          return list.map((cat) => ({
+            ...cat,
+            defaultDescriptionI18nKey: cat.defaultDescriptionI18nKey ?? ds.defaultDescriptionI18nKey,
+          }));
+        } catch {
+          return [];
+        }
+      })
+    );
+
+    this.rawCategories = fetched.flat();
+    this.rebuildLocalizedData();
+    this.buildWildlifeGroups();
+    this.loaded.set(true);
+  }
+
+  rebuildLocalizedData(): void {
+    const cats: MapCategory[] = [];
+    const markersList: MapMarker[] = [];
+
+    for (const rawCat of this.rawCategories) {
+      if (!rawCat.markers || rawCat.markers.length === 0) continue;
+      const groupKey = rawCat.group ?? 'locations';
+      const section =
+        MAIN_SECTIONS.find((s) => s.groups.includes(groupKey))?.key ??
+        (groupKey.startsWith('native_vehicle') ? 'vehicles' : 'locations');
+
+      const i18nKey = rawCat.i18nKey ?? rawCat.key;
+      const catLabel = this.i18n.t(`base.${i18nKey}.name`);
+      const catIcon = rawCat.icon ?? i18nKey;
+      const defaultVisible =
+        !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !groupKey.startsWith('native_vehicle');
+
+      const mappedMarkers: MapMarker[] = rawCat.markers.map((m) => {
+        const [lng, lat] = gameWorldToLngLat(m.x, m.y);
+        const mI18nKey = m.i18nKey ?? rawCat.markerNameI18nKey ?? m.key;
+        const title = this.i18n.t(`base.${mI18nKey}.name`, undefined, catLabel);
+        const descKey = m.defaultDescriptionI18nKey ?? rawCat.defaultDescriptionI18nKey;
+        let desc = '';
+        if (this.i18n.has(`base.${mI18nKey}.description`)) {
+          desc = this.i18n.t(`base.${mI18nKey}.description`);
+        } else if (descKey && this.i18n.has(`base.${descKey}`)) {
+          desc = this.i18n.t(`base.${descKey}`);
+        } else if (this.i18n.has(`base.${i18nKey}.description`)) {
+          desc = this.i18n.t(`base.${i18nKey}.description`);
+        }
+
+        const marker: MapMarker = {
+          key: m.key,
+          categoryKey: rawCat.key,
+          groupKey,
+          title,
+          description: desc,
+          icon: m.icon ?? catIcon,
+          scale: m.scale ?? rawCat.scale ?? 0.45,
+          x: m.x,
+          y: m.y,
+          z: m.z,
+          lng,
+          lat,
+          collectible: m.collectible ?? rawCat.collectible ?? false,
+          screenshot: m.screenshot,
+          checklistKeys: Array.isArray(m.checklist) ? m.checklist : undefined,
+        };
+        markersList.push(marker);
+        return marker;
+      });
+
+      cats.push({
+        key: rawCat.key,
+        groupKey,
+        sectionKey: section,
+        label: catLabel,
+        icon: catIcon,
+        collectible: rawCat.collectible ?? false,
+        collectionSize: rawCat.collectionSize,
+        markers: mappedMarkers,
+        defaultVisible,
+      });
+    }
+
+    this.categories.set(cats);
+    this.allMarkers.set(markersList);
+  }
+
+  private buildWildlifeGroups(): void {
+    const groups: WildlifeGroup[] = WILDLIFE_GROUP_DEFS.map((def) => ({
+      key: def.key,
+      label: this.i18n.t(`ui.wildlife.groups.${def.key}`, undefined, def.key),
+      species: def.species.map((sp) => ({
+        key: sp,
+        groupKey: def.key,
+        label: this.i18n.t(`wildlife.${sp}.name`, undefined, this.i18n.t(`base.${sp}.name`)),
+        count: 0,
+      })),
+    }));
+    this.wildlifeGroups.set(groups);
+  }
+
+  async loadWildlifeSpecies(speciesKey: string): Promise<[number, number][]> {
+    try {
+      const resp = await fetch(`assets/data/gtavi/wildlife/${speciesKey}.json`);
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      const positions: number[][] = Array.isArray(data?.positions) ? data.positions : [];
+      return positions.map((pos) => gameWorldToLngLat(pos[0], pos[1]));
+    } catch {
+      return [];
+    }
+  }
+}

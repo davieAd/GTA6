@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "key": "cat_stripedtabby",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -5619.2001953125,
+      1085.5,
+      54
+    ],
+    [
+      -3084.850830078125,
+      4143.40966796875,
+      24.29463768005371
+    ],
+    [
+      -5637.6103515625,
+      6764.81396484375,
+      16.471195220947266
+    ],
+    [
+      -1042.5638427734375,
+      6361.72705078125,
+      31.03662872314453
+    ],
+    [
+      -4792.37060546875,
+      -3322.4375,
+      1.5958620309829712
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000_script.rpf@3cbc000",
+      "offset": 632,
+      "profile": "2c0848eb",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@470b000",
+      "offset": 10472,
+      "profile": "2c0848eb",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@470e000",
+      "offset": 10472,
+      "profile": "2c0848eb",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@4711000",
+      "offset": 8504,
+      "profile": "2c0848eb",
+      "outfit": "31979dc0"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@4714000",
+      "offset": 10152,
+      "profile": "2c0848eb",
+      "outfit": "31979dc0"
+    }
+  ]
+}

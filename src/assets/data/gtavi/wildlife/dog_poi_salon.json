@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "key": "dog_poi_salon",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -169.9059600830078,
+      2185.56982421875,
+      3.75
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@fbac26000",
+      "offset": 3112,
+      "schedule": 1268016
+    }
+  ]
+}

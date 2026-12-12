@@ -1,0 +1,174 @@
+export interface DatasetManifestEntry {
+  id: string;
+  path: string;
+  mode: string;
+  type: 'generic' | 'native_locations' | 'native_points';
+  defaultDescriptionI18nKey?: string;
+}
+
+export interface DatasetManifest {
+  version: string;
+  datasets: DatasetManifestEntry[];
+}
+
+export interface RawMarker {
+  key: string;
+  x: number;
+  y: number;
+  z?: number;
+  i18nKey?: string;
+  i18nNamespace?: string;
+  icon?: string;
+  icons?: string[];
+  scale?: number;
+  screenshot?: string;
+  collectible?: boolean;
+  defaultDescriptionI18nKey?: string;
+  mapRegion?: string;
+  checklist?: string[];
+  [extra: string]: unknown;
+}
+
+export interface RawCategory {
+  key: string;
+  group?: string;
+  icon?: string;
+  icons?: string[];
+  scale?: number;
+  collectible?: boolean;
+  collectionSize?: number;
+  mapRegion?: string;
+  i18nKey?: string;
+  i18nNamespace?: string;
+  markerNameI18nKey?: string;
+  defaultDescriptionI18nKey?: string;
+  modes?: string[];
+  markers: RawMarker[];
+}
+
+export interface MapMarker {
+  key: string;
+  categoryKey: string;
+  groupKey: string;
+  title: string;
+  description: string;
+  icon: string;
+  scale: number;
+  x: number;
+  y: number;
+  z?: number;
+  lng: number;
+  lat: number;
+  collectible: boolean;
+  screenshot?: string;
+  checklistKeys?: string[];
+  userCreated?: boolean;
+}
+
+export interface MapCategory {
+  key: string;
+  groupKey: string;
+  sectionKey: string;
+  label: string;
+  icon: string;
+  collectible: boolean;
+  collectionSize?: number;
+  markers: MapMarker[];
+  defaultVisible: boolean;
+}
+
+export interface MapSection {
+  key: string;
+  label: string;
+  groups: string[];
+  collapsedByDefault?: boolean;
+}
+
+export interface RegionItem {
+  key: string;
+  title?: string;
+  titlePt?: string;
+  x: number;
+  y: number;
+  lng: number;
+  lat: number;
+  minZoom?: number;
+  maxZoom?: number;
+  tier?: string;
+}
+
+export interface WildlifeSpecies {
+  key: string;
+  groupKey: string;
+  label: string;
+  count: number;
+  note?: string;
+}
+
+export interface WildlifeGroup {
+  key: string;
+  label: string;
+  species: WildlifeSpecies[];
+}
+
+export interface CustomMarker {
+  key: string;
+  title: string;
+  description: string;
+  icon: string;
+  background: string;
+  color: string;
+  scale: number;
+  lng: number;
+  lat: number;
+  createdAt: string;
+}
+
+export interface FilterPreset {
+  id: string;
+  title: string;
+  isDefault?: boolean;
+  hotkey?: string;
+  categories: string[];
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  createdAt: string;
+  collectedMarkers: { [key: string]: boolean };
+  checklistCompleted: { [key: string]: boolean };
+  trackedCategories: string[];
+  visibleCategories: string[];
+  customMarkers: CustomMarker[];
+  presets: FilterPreset[];
+  hideCollected: boolean;
+}
+
+export interface TrackingExportBundle {
+  version: number;
+  exportedAt: string;
+  app: 'gtavi-map-offline';
+  activeProfileId: string;
+  profiles: UserProfile[];
+  settings?: {
+    language: string;
+    tileset: 'game' | 'night';
+    markerSize: number;
+    regionLabelsEnabled: boolean;
+    spiderfyEnabled: boolean;
+  };
+}
+
+export interface SaveCountEntry {
+  done: number;
+  total: number;
+  linked?: number;
+  locations?: string[];
+}
+
+export interface SaveProgressResult {
+  markers: Map<string, boolean>;
+  checklist: Map<string, boolean>;
+  counts: Map<string, SaveCountEntry>;
+}

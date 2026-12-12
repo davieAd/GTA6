@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "salt_fish",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -1780.800048828125,
+      4828.59716796875,
+      20
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000.rpf@3e2372000",
+      "offset": 167304,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 213798629,
+      "hotspot": "native_fishing_hotspot_d4d68afb"
+    }
+  ]
+}

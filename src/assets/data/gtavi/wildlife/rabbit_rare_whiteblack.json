@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "key": "rabbit_rare_whiteblack",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -4667.27783203125,
+      651.59716796875,
+      1.1761419773101807
+    ],
+    [
+      -4461.92578125,
+      685.9635620117188,
+      2.5
+    ],
+    [
+      -4791.6962890625,
+      626.1835327148438,
+      2.2986490726470947
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8b01000",
+      "node": 615991123,
+      "offset": 3320,
+      "profile": "e0115e6d"
+    },
+    {
+      "entry": "levels.rpf@f8b01000",
+      "node": 2542435536,
+      "offset": 17144,
+      "profile": "e0115e6d"
+    },
+    {
+      "entry": "levels.rpf@f8b01000",
+      "node": 2686070884,
+      "offset": 18008,
+      "profile": "e0115e6d"
+    }
+  ]
+}

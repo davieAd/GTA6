@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "key": "raccoon_poi_leonida",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -2889.601318359375,
+      -6549.9345703125,
+      2.5
+    ],
+    [
+      -6293.9853515625,
+      3636.161376953125,
+      2.5
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8a65000",
+      "node": 4232177991,
+      "offset": 10088,
+      "profile": "cedae738"
+    },
+    {
+      "entry": "levels.rpf@f8d3a000",
+      "node": 2007181310,
+      "offset": 5144,
+      "profile": "cedae738"
+    }
+  ]
+}

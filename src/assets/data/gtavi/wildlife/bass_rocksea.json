@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "bass_rocksea",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -3020.100341796875,
+      -5658.583984375,
+      0.10000500082969666
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000.rpf@35ff4d000",
+      "node": 485304108,
+      "offset": 408,
+      "profile": "04b64286"
+    }
+  ]
+}

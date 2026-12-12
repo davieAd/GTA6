@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "key": "snapper_northern_red",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -7005.041015625,
+      -3931.907958984375,
+      0
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000.rpf@3e2372000",
+      "offset": 168232,
+      "areaEntry": "levels.rpf@f96b4000",
+      "node": 2753438983,
+      "hotspot": "native_fishing_hotspot_894d1d1c"
+    }
+  ]
+}

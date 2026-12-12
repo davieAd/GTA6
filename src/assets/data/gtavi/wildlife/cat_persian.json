@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "key": "cat_persian",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -223.61000061035156,
+      -1091.5400390625,
+      3.8399999141693115
+    ],
+    [
+      2054.42333984375,
+      -1306.2928466796875,
+      8.48486328125
+    ],
+    [
+      -229.27000427246094,
+      827.760009765625,
+      2.950000047683716
+    ],
+    [
+      1786.674072265625,
+      1325.6639404296875,
+      2.466248035430908
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8978000",
+      "node": 3660870584,
+      "offset": 712,
+      "profile": "33dd49e7"
+    },
+    {
+      "entry": "levels.rpf@f8a0d000",
+      "node": 793283003,
+      "offset": 296,
+      "profile": "33dd49e7"
+    },
+    {
+      "entry": "levels.rpf@f8baa000",
+      "node": 2537694337,
+      "offset": 1336,
+      "profile": "33dd49e7"
+    },
+    {
+      "entry": "levels.rpf@f8c30000",
+      "node": 3593573191,
+      "offset": 25096,
+      "profile": "33dd49e7"
+    }
+  ]
+}

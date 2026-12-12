@@ -1,0 +1,18 @@
+[
+  {
+    "key": "native_minigolf_venues",
+    "group": "sports",
+    "icon": "mini_golf_courses_blip",
+    "scale": 0.46875,
+    "collectible": false,
+    "mapRegion": "main",
+    "markers": [
+      {
+        "key": "native_shop_region_f8852000_1095425683",
+        "x": -278.9200134277344,
+        "y": 3735.639892578125,
+        "z": 8.729999542236328
+      }
+    ]
+  }
+]

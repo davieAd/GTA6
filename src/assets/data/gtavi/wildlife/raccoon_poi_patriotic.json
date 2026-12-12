@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "key": "raccoon_poi_patriotic",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -3137.2568359375,
+      3970.815185546875,
+      24.025815963745117
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "levels.rpf@f8d6c000",
+      "node": 556533789,
+      "offset": 600,
+      "profile": "b66f8cea"
+    }
+  ]
+}

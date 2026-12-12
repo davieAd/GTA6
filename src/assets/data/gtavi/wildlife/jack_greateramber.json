@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "key": "jack_greateramber",
+  "coordinateSpace": "native-game-world",
+  "positions": [
+    [
+      -489.2919006347656,
+      -5277.18798828125,
+      -28.434497833251953
+    ],
+    [
+      -489.16778564453125,
+      -5276.26904296875,
+      -28.201000213623047
+    ],
+    [
+      -489.5270080566406,
+      -5276.552734375,
+      -28.353240966796875
+    ],
+    [
+      -489.7457275390625,
+      -5277.076171875,
+      -28.01036262512207
+    ],
+    [
+      -488.8582763671875,
+      -5276.26904296875,
+      -28.55622673034668
+    ]
+  ],
+  "appearanceWindows": {},
+  "sources": [
+    {
+      "entry": "pack/story000/story000_script.rpf@489a000",
+      "offset": 21448,
+      "profile": "1cb87777",
+      "outfit": "00000000"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@489a000",
+      "offset": 21528,
+      "profile": "1cb87777",
+      "outfit": "00000000"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@489a000",
+      "offset": 21608,
+      "profile": "1cb87777",
+      "outfit": "00000000"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@489a000",
+      "offset": 21688,
+      "profile": "1cb87777",
+      "outfit": "00000000"
+    },
+    {
+      "entry": "pack/story000/story000_script.rpf@489a000",
+      "offset": 21768,
+      "profile": "1cb87777",
+      "outfit": "00000000"
+    }
+  ]
+}
