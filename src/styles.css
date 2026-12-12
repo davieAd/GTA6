@@ -111,16 +111,23 @@ body {
 }
 
 .maplibregl-ctrl-group {
-  background: #181420f7 !important;
-  border: 1px solid #eea8cf38 !important;
+  background: rgba(20, 24, 32, 0.9) !important;
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 2px !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
 }
 
 .maplibregl-ctrl-group button {
-  color: #fff3fa !important;
+  color: #f3f5f8 !important;
+}
+
+.maplibregl-ctrl-group button:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 .maplibregl-ctrl-group button + button {
-  border-top: 1px solid #eea8cf38 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
 }
 
 /* GTA-style circular map cursor (1:1 match with gtabase.com/gta-6/map/) */

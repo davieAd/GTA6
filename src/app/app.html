@@ -50,31 +50,33 @@
       <button
         type="button"
         (click)="layersMenuOpen.set(!layersMenuOpen())"
-        class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg bg-[#282033]/95 border border-white/15 hover:border-[#f4a6ce]/60 shadow-lg text-xs font-medium transition cursor-pointer"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce]/70 shadow-lg text-xs font-medium text-[#f3f5f8] transition cursor-pointer"
         [title]="i18n.t('ui.map.layers', undefined, 'Map layers')"
       >
-        <img src="assets/images/layer-icon.png" alt="Layers" class="w-5 h-5 object-contain" />
-        <span class="hidden sm:inline">{{ tracking.selectedTileset() === 'night' ? 'Night' : 'Day' }}</span>
+        <img src="assets/images/layer-icon.png" alt="Layers" class="w-4 h-4 object-contain" />
+        <span class="hidden sm:inline font-artdeco tracking-[0.06em] text-[14px] uppercase">
+          {{ tracking.selectedTileset() === 'night' ? 'Night' : 'Day' }}
+        </span>
       </button>
 
       @if (layersMenuOpen()) {
-        <div class="absolute right-0 mt-1.5 w-40 rounded-lg bg-[#282033]/98 border border-white/15 shadow-2xl p-2 space-y-1">
+        <div class="absolute right-0 mt-1.5 w-40 rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 shadow-2xl p-1.5 space-y-0.5">
           <button
             type="button"
             (click)="switchTileset('game')"
-            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs hover:bg-white/10 transition cursor-pointer"
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[2px] text-xs hover:bg-white/10 transition cursor-pointer"
             [class.text-[#f4a6ce]]="tracking.selectedTileset() === 'game'"
           >
-            <span>Day</span>
+            <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">Day</span>
             @if (tracking.selectedTileset() === 'game') { <span>●</span> }
           </button>
           <button
             type="button"
             (click)="switchTileset('night')"
-            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded text-xs hover:bg-white/10 transition cursor-pointer"
+            class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[2px] text-xs hover:bg-white/10 transition cursor-pointer"
             [class.text-[#38bdf8]]="tracking.selectedTileset() === 'night'"
           >
-            <span>Night</span>
+            <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">Night</span>
             @if (tracking.selectedTileset() === 'night') { <span>●</span> }
           </button>
         </div>
@@ -84,18 +86,21 @@
     <button
       type="button"
       (click)="quickJumpOpen.set(true)"
-      class="px-3 py-2 rounded-lg bg-[#282033]/95 border border-white/15 hover:border-[#f4a6ce]/60 shadow-lg text-xs font-medium transition cursor-pointer"
+      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5"
       title="Quick Jump (Ctrl + K)"
     >
-      Quick Jump <span class="ml-1 text-[10px] text-[#c5b1cd] border border-white/15 px-1 rounded">Ctrl+K</span>
+      <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">Quick Jump</span>
+      <span class="text-[10px] text-white/60 border border-white/15 px-1 rounded-[2px]">Ctrl+K</span>
     </button>
 
     <button
       type="button"
       (click)="rightSidebarOpen.set(!rightSidebarOpen())"
-      class="px-3 py-2 rounded-lg bg-[#282033]/95 border border-white/15 hover:border-[#38bdf8]/60 shadow-lg text-xs font-medium transition cursor-pointer"
+      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer"
     >
-      {{ rightSidebarOpen() ? 'Hide Tracker' : 'Tracker & Tools' }}
+      <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">
+        {{ rightSidebarOpen() ? 'Hide Tracker' : 'Tracker & Tools' }}
+      </span>
     </button>
   </div>
 
@@ -105,37 +110,38 @@
       type="button"
       (click)="toggle3DMode()"
       [disabled]="loading3D()"
-      class="w-[30px] h-[30px] rounded bg-[#282033]/95 border border-white/20 hover:border-[#f4a6ce] text-xs font-bold flex items-center justify-center shadow-lg transition cursor-pointer"
+      class="w-[30px] h-[30px] rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce] font-artdeco tracking-wider text-[13px] flex items-center justify-center shadow-lg transition cursor-pointer"
       [class.bg-[#f4a6ce]]="tracking.is3DMode()"
-      [class.text-white]="tracking.is3DMode()"
+      [class.text-[#141820]]="tracking.is3DMode()"
+      [class.border-[#f4a6ce]]="tracking.is3DMode()"
       title="Toggle 3D Map"
     >
       3D
     </button>
     @if (loading3D()) {
-      <span class="px-2 py-1 rounded bg-[#282033]/95 border border-white/15 text-[11px] text-[#38bdf8] shadow">
+      <span class="px-2 py-1 rounded-[2px] bg-[#141820]/95 border border-white/15 text-[11px] text-[#38bdf8] shadow">
         Loading 3D map (55 MB)...
       </span>
     }
     @if (error3D()) {
-      <span class="px-2 py-1 rounded bg-red-950/90 border border-red-400/40 text-[11px] text-red-200 shadow">
+      <span class="px-2 py-1 rounded-[2px] bg-red-950/90 border border-red-400/40 text-[11px] text-red-200 shadow">
         {{ error3D() }}
       </span>
     }
   </div>
 
   <!-- Bottom-Center Coordinate HUD & Active Tool Bar -->
-  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-3 py-1.5 rounded-full bg-[#282033]/90 border border-white/15 shadow-lg text-[11px] text-[#c5b1cd]">
-    <span>World: <strong class="text-white">{{ cursorWorldX() }}, {{ cursorWorldY() }}</strong></span>
-    <span class="opacity-40">|</span>
-    <span>Lng/Lat: <strong class="text-white">{{ cursorLng().toFixed(4) }}, {{ cursorLat().toFixed(4) }}</strong></span>
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 px-3.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 shadow-lg text-[11px] text-white/70">
+    <span><span class="font-artdeco uppercase tracking-[0.06em] text-[12px] mr-1">World</span><strong class="text-white tabular-nums">{{ cursorWorldX() }}, {{ cursorWorldY() }}</strong></span>
+    <span class="opacity-30">|</span>
+    <span><span class="font-artdeco uppercase tracking-[0.06em] text-[12px] mr-1">Lng/Lat</span><strong class="text-white tabular-nums">{{ cursorLng().toFixed(4) }}, {{ cursorLat().toFixed(4) }}</strong></span>
     @if (tracking.activeTool() === 'distance') {
-      <span class="opacity-40">|</span>
+      <span class="opacity-30">|</span>
       <span class="text-[#f4a6ce] font-semibold">Distance: {{ totalDistanceMeters() }}m</span>
       <button type="button" (click)="distancePoints.set([])" class="text-white underline cursor-pointer">Clear</button>
     }
     @if (tracking.activeTool() === 'radius' && radiusCenter()) {
-      <span class="opacity-40">|</span>
+      <span class="opacity-30">|</span>
       <span class="text-[#38bdf8] font-semibold">Radius Rings Active</span>
       <button type="button" (click)="radiusCenter.set(null)" class="text-white underline cursor-pointer">Clear</button>
     }
@@ -1001,7 +1007,7 @@
 
   <!-- RIGHT TRACKER & TOOLS DRAWER (from rdr2-map) -->
   @if (rightSidebarOpen()) {
-    <aside class="fixed top-[104px] right-3 bottom-12 w-80 z-25 bg-[#282033]/97 border border-white/15 rounded-xl flex flex-col shadow-2xl backdrop-blur-md overflow-hidden">
+    <aside class="fixed top-[100px] right-3 bottom-12 w-80 z-25 bg-[#141820]/94 border border-white/15 rounded-[2px] flex flex-col shadow-2xl backdrop-blur-md overflow-hidden">
       <div class="flex border-b border-white/10 text-xs font-medium">
         <button type="button" (click)="rightTab.set('progress')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'progress'" [class.text-[#f4a6ce]]="rightTab() === 'progress'">Progress</button>
         <button type="button" (click)="rightTab.set('markers')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'markers'" [class.text-[#f4a6ce]]="rightTab() === 'markers'">My Pins</button>
@@ -1435,13 +1441,13 @@
   <!-- Quick Jump Modal (Ctrl + K) -->
   @if (quickJumpOpen()) {
     <div class="fixed inset-0 z-50 bg-black/70 flex items-start justify-center pt-20 p-4" (click)="quickJumpOpen.set(false)">
-      <div class="w-full max-w-lg rounded-xl bg-[#282033] border border-white/20 p-4 space-y-3 shadow-2xl" (click)="$event.stopPropagation()">
+      <div class="w-full max-w-lg rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 p-4 space-y-3 shadow-2xl" (click)="$event.stopPropagation()">
         <input
           type="text"
           [(ngModel)]="quickJumpQuery"
           placeholder="Quick Jump to any GTA VI location..."
           autofocus
-          class="w-full px-3 py-2 rounded-lg bg-[#18121e] border border-[#f4a6ce]/50 text-sm text-white focus:outline-none"
+          class="w-full px-3 py-2 rounded-[2px] bg-black/40 border border-white/20 focus:border-[#f4a6ce] text-sm text-white focus:outline-none"
         />
         <div class="max-h-72 overflow-y-auto space-y-1">
           @for (m of quickJumpResults(); track m.key) {
