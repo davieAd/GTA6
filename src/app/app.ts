@@ -35,6 +35,7 @@ import {
 import { TrackingService } from './services/tracking.service';
 import {
   GTAVI_MAP_CONFIG,
+  gameWorldToLngLat,
   lngLatToGameWorld,
   worldDistanceMeters,
 } from './utils/coordinates';
@@ -284,6 +285,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   );
   readonly distancePoints = signal<[number, number][]>([]);
   readonly radiusCenter = signal<[number, number] | null>(null);
+  readonly radiusMeters = signal<number[]>([100, 250, 500]);
+  readonly newRadiusInput = signal<number | null>(1000);
+  private distanceHandleMarkers: maplibregl.Marker[] = [];
+  private radiusHandleMarker: maplibregl.Marker | null = null;
   readonly totalDistanceMeters = computed<number>(() => {
     const pts = this.distancePoints();
     let total = 0;
@@ -292,6 +297,37 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
     return Math.round(total);
   });
+
+  undoLastDistancePoint(): void {
+    this.distancePoints.update((pts) => pts.slice(0, -1));
+  }
+
+  clearDistanceTool(): void {
+    this.distancePoints.set([]);
+    if (this.tracking.activeTool() === 'distance') {
+      this.tracking.activeTool.set('none');
+    }
+  }
+
+  addRadiusRing(): void {
+    const val = Number(this.newRadiusInput());
+    if (!Number.isFinite(val) || val <= 0) return;
+    const rounded = Math.round(val);
+    this.radiusMeters.update((list) =>
+      list.includes(rounded) ? list : [...list, rounded].sort((a, b) => a - b)
+    );
+  }
+
+  removeRadiusRing(meters: number): void {
+    this.radiusMeters.update((list) => list.filter((m) => m !== meters));
+  }
+
+  clearRadiusTool(): void {
+    this.radiusCenter.set(null);
+    if (this.tracking.activeTool() === 'radius') {
+      this.tracking.activeTool.set('none');
+    }
+  }
 
   // Search results (live sidebar search)
   readonly searchResults = computed<MapMarker[]>(() => {
@@ -475,6 +511,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       clearInterval(this.clockTimer);
       this.clockTimer = null;
     }
+    for (const m of this.distanceHandleMarkers) m.remove();
+    this.distanceHandleMarkers = [];
+    this.radiusHandleMarker?.remove();
+    this.radiusHandleMarker = null;
     this.native3dAbort?.abort();
     this.native3dLayer?.dispose();
     this.hoverWall3dLayer?.dispose();
@@ -1590,6 +1630,41 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         properties: {},
       });
     }
+
+    // Sync draggable handles for distance points
+    for (const hm of this.distanceHandleMarkers) hm.remove();
+    this.distanceHandleMarkers = pts.map((pt, idx) => {
+      const el = document.createElement('div');
+      el.className =
+        'w-5 h-5 rounded-full bg-[#141820] border-2 border-[#f4a6ce] text-[#fff3fa] text-[10px] font-bold flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing select-none';
+      el.textContent = String(idx + 1);
+      el.title = 'Drag to move point · Right-click to remove';
+      el.addEventListener('click', (ev) => ev.stopPropagation());
+      el.addEventListener('contextmenu', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.ngZone.run(() => {
+          this.distancePoints.update((arr) => arr.filter((_, i) => i !== idx));
+        });
+      });
+
+      const handle = new maplibregl.Marker({ element: el, draggable: true })
+        .setLngLat(pt)
+        .addTo(this.map!);
+
+      const updateCoord = () => {
+        const ll = handle.getLngLat();
+        this.ngZone.run(() => {
+          this.distancePoints.update((arr) =>
+            arr.map((p, i) => (i === idx ? [ll.lng, ll.lat] : p))
+          );
+        });
+      };
+      handle.on('drag', updateCoord);
+      handle.on('dragend', updateCoord);
+      return handle;
+    });
+
     const rc = this.radiusCenter();
     if (rc) {
       features.push({
@@ -1597,12 +1672,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         geometry: { type: 'Point', coordinates: rc },
         properties: {},
       });
-      // Draw 100m, 250m, 500m approximate rings
-      for (const degRadius of [0.002, 0.005, 0.01]) {
+      const [wx, wy] = lngLatToGameWorld(rc[0], rc[1]);
+      for (const meters of this.radiusMeters()) {
         const ring: [number, number][] = [];
         for (let a = 0; a <= 64; a++) {
           const theta = (a / 64) * Math.PI * 2;
-          ring.push([rc[0] + Math.cos(theta) * degRadius, rc[1] + Math.sin(theta) * degRadius]);
+          ring.push(
+            gameWorldToLngLat(wx + Math.cos(theta) * meters, wy + Math.sin(theta) * meters)
+          );
         }
         features.push({
           type: 'Feature',
@@ -1610,7 +1687,37 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           properties: {},
         });
       }
+
+      if (!this.radiusHandleMarker) {
+        const el = document.createElement('div');
+        el.className =
+          'w-6 h-6 rounded-full bg-[#141820]/90 border-2 border-[#38bdf8] flex items-center justify-center shadow-lg cursor-grab active:cursor-grabbing';
+        const dot = document.createElement('div');
+        dot.className = 'w-2 h-2 rounded-full bg-[#38bdf8]';
+        el.appendChild(dot);
+        el.title = 'Drag to move radius center';
+        el.addEventListener('click', (ev) => ev.stopPropagation());
+
+        const handle = new maplibregl.Marker({ element: el, draggable: true })
+          .setLngLat(rc)
+          .addTo(this.map);
+        const onDrag = () => {
+          const ll = handle.getLngLat();
+          this.ngZone.run(() => {
+            this.radiusCenter.set([ll.lng, ll.lat]);
+          });
+        };
+        handle.on('drag', onDrag);
+        handle.on('dragend', onDrag);
+        this.radiusHandleMarker = handle;
+      } else {
+        this.radiusHandleMarker.setLngLat(rc);
+      }
+    } else if (this.radiusHandleMarker) {
+      this.radiusHandleMarker.remove();
+      this.radiusHandleMarker = null;
     }
+
     src.setData({ type: 'FeatureCollection', features });
   }
 
