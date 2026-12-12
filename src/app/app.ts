@@ -62,6 +62,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private native3dLayer: Native3DLayerHandle | null = null;
   private native3dAbort: AbortController | null = null;
   private loadedIconSet = new Set<string>();
+  private loadingIcons = new Map<string, Promise<void>>();
   private customDomMarkers = new Map<string, maplibregl.Marker>();
   private lastMouseUpdate = 0;
   private lastSpiderfyActive = false;
@@ -91,6 +92,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     unique: true,
   });
   readonly poiExpanded = signal<boolean>(false);
+  readonly shopsExpanded = signal<boolean>(true);
+  readonly styleExpanded = signal<boolean>(false);
+  readonly foodDrinkExpanded = signal<boolean>(false);
+  readonly robberyTargetsExpanded = signal<boolean>(true);
+  readonly gangsExpanded = signal<boolean>(true);
+  readonly dropoffsExpanded = signal<boolean>(false);
+  readonly cardsExpanded = signal<boolean>(true);
   readonly vehicleSearch = signal<string>('');
   readonly selectedWildlifeKey = signal<string | null>(null);
   readonly wildlifeCount = signal<number>(0);
@@ -446,6 +454,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         void this.syncMarkersToMap();
       }
     });
+
+    this.map.on('styleimagemissing', (e) => {
+      if (e.id && !e.id.startsWith('region-label-')) {
+        void this.loadSingleIcon(e.id);
+      }
+    });
   }
 
   private setupMapLayers(): void {
@@ -495,7 +509,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       filter: ['get', 'hasIcon'],
       layout: {
         'icon-image': ['get', 'icon'],
-        'icon-size': ['*', ['get', 'scale'], ['get', 'sizeMult']],
+        'icon-size': ['*', 0.6, ['*', ['get', 'scale'], ['get', 'sizeMult']]],
+        'icon-padding': 0,
         'icon-allow-overlap': true,
         'icon-ignore-placement': true,
       },
@@ -599,34 +614,41 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private loadSingleIcon(name: string): Promise<void> {
+    if (!this.map || !name || this.loadedIconSet.has(name) || this.map.hasImage(name)) {
+      this.loadedIconSet.add(name);
+      return Promise.resolve();
+    }
+    const inFlight = this.loadingIcons.get(name);
+    if (inFlight) return inFlight;
+
+    const prom = new Promise<void>((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        if (this.map && !this.map.hasImage(name)) {
+          this.map.addImage(name, img);
+        }
+        this.loadedIconSet.add(name);
+        this.loadingIcons.delete(name);
+        resolve();
+      };
+      img.onerror = () => {
+        this.loadingIcons.delete(name);
+        resolve();
+      };
+      img.src = `assets/images/icons/${name}.png`;
+    });
+
+    this.loadingIcons.set(name, prom);
+    return prom;
+  }
+
   private async ensureIconsLoaded(iconNames: string[]): Promise<void> {
     if (!this.map) return;
     const missing = iconNames.filter((name) => name && !this.loadedIconSet.has(name));
     if (missing.length === 0) return;
-
-    await Promise.all(
-      missing.map(
-        (name) =>
-          new Promise<void>((resolve) => {
-            if (!this.map || this.map.hasImage(name)) {
-              this.loadedIconSet.add(name);
-              resolve();
-              return;
-            }
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            img.onload = () => {
-              if (this.map && !this.map.hasImage(name)) {
-                this.map.addImage(name, img);
-              }
-              this.loadedIconSet.add(name);
-              resolve();
-            };
-            img.onerror = () => resolve();
-            img.src = `assets/images/icons/${name}.png`;
-          })
-      )
-    );
+    await Promise.all(missing.map((name) => this.loadSingleIcon(name)));
   }
 
   private async syncMarkersToMap(): Promise<void> {
@@ -641,23 +663,31 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const spiderfyActive = this.tracking.spiderfyEnabled() && this.map.getZoom() >= 15;
     this.lastSpiderfyActive = spiderfyActive;
     const zoom = this.map.getZoom();
+    const bounds = this.map.getBounds();
 
     const cats = this.mapData.categories();
     const catLabelMap = new Map(cats.map((c) => [c.key, c.label]));
     const activeMarkers: MapMarker[] = [];
-    const neededIcons = new Set<string>();
+    const viewportIcons = new Set<string>();
 
     for (const cat of cats) {
       if (!visibleCats.has(cat.key)) continue;
       for (const m of cat.markers) {
         if (hideCollected && collected[m.key]) continue;
         activeMarkers.push(m);
-        if (m.icon && !this.loadedIconSet.has(m.icon)) neededIcons.add(m.icon);
+        if (
+          m.icon &&
+          !this.loadedIconSet.has(m.icon) &&
+          bounds.contains([m.lng, m.lat])
+        ) {
+          viewportIcons.add(m.icon);
+        }
       }
     }
 
-    if (neededIcons.size > 0) {
-      await this.ensureIconsLoaded([...neededIcons]);
+    // Load only icons currently visible in the viewport without blocking GeoJSON update
+    if (viewportIcons.size > 0) {
+      void this.ensureIconsLoaded([...viewportIcons]);
     }
 
     // Optional spiderfy offset for overlapping markers when zoomed in (>= 15)
@@ -692,7 +722,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
               title: m.title,
               categoryLabel: catLabelMap.get(m.categoryKey) ?? '',
               icon: m.icon,
-              hasIcon: this.map?.hasImage(m.icon) ?? false,
+              hasIcon: !!m.icon,
               scale: m.scale || 0.45,
               sizeMult,
               collected: !!collected[m.key],
@@ -710,7 +740,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             title: m.title,
             categoryLabel: catLabelMap.get(m.categoryKey) ?? '',
             icon: m.icon,
-            hasIcon: this.map?.hasImage(m.icon) ?? false,
+            hasIcon: !!m.icon,
             scale: m.scale || 0.45,
             sizeMult,
             collected: !!collected[m.key],
@@ -1017,19 +1047,88 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   // Sidebar Category Helpers
   categoriesForSection(sectionKey: string): MapCategory[] {
-    return this.mapData.categories().filter((c) => c.sectionKey === sectionKey);
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === sectionKey)
+      .sort((a, b) => a.label.localeCompare(b.label));
   }
 
   poiCategories(): MapCategory[] {
     return this.mapData
       .categories()
-      .filter((c) => c.sectionKey === 'locations' && c.groupKey === 'points_of_interest');
+      .filter((c) => c.sectionKey === 'locations' && c.groupKey === 'points_of_interest')
+      .sort((a, b) => a.label.localeCompare(b.label));
   }
 
-  nonPoiLocationCategories(): MapCategory[] {
+  shopLocationCategories(): MapCategory[] {
     return this.mapData
       .categories()
-      .filter((c) => c.sectionKey === 'locations' && c.groupKey !== 'points_of_interest');
+      .filter((c) => c.sectionKey === 'locations' && c.groupKey === 'locations')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  styleLocationCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'locations' && c.groupKey === 'style')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  foodDrinkLocationCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'locations' && c.groupKey === 'food_drink')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  otherLocationCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter(
+        (c) =>
+          c.sectionKey === 'locations' &&
+          !['points_of_interest', 'locations', 'style', 'food_drink'].includes(c.groupKey)
+      )
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  robberyTargetCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'robberies' && c.groupKey === 'robberies')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  gangCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'robberies' && c.groupKey === 'illegal_operations')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  dropoffCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter(
+        (c) =>
+          c.sectionKey === 'robberies' &&
+          (c.groupKey === 'goods_dropoffs' || c.groupKey === 'vehicle_dropoffs')
+      )
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  cardCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'collections' && c.groupKey === 'collectible_cards')
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  nonCardCollectionCategories(): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === 'collections' && c.groupKey !== 'collectible_cards')
+      .sort((a, b) => a.label.localeCompare(b.label));
   }
 
   hideAllVehicleCategories(): void {

@@ -34,14 +34,19 @@
 }
 
 :root {
-  --gtavi-bg: #18121e;
-  --gtavi-surface: #211829;
-  --gtavi-surface-2: #2b2036;
-  --gtavi-border: rgba(255, 255, 255, 0.12);
-  --gtavi-accent: #ff4fa3;
+  --gtavi-bg: #181420;
+  --gtavi-bg-strong: #100e18;
+  --gtavi-surface: #282033;
+  --gtavi-surface-2: #382c46;
+  --gtavi-border: #eea8cf38;
+  --gtavi-border-strong: #eea8cf80;
+  --gtavi-accent: #f4a6ce;
+  --gtavi-accent-soft: #f4a6ce24;
+  --gtavi-accent-strong: #d77eac;
   --gtavi-accent-2: #38bdf8;
-  --gtavi-text: #f3edf7;
-  --gtavi-muted: #b3a4c2;
+  --gtavi-danger: #ff999f;
+  --gtavi-text: #fff3fa;
+  --gtavi-muted: #c5b1cd;
 }
 
 html,
@@ -53,7 +58,7 @@ body {
   overflow: hidden;
   background-color: var(--gtavi-bg);
   color: var(--gtavi-text);
-  font-family: 'ChaletLondon', 'RobinPro', system-ui, -apple-system, sans-serif;
+  font-family: 'RobinPro', 'ChaletLondon', system-ui, -apple-system, sans-serif;
 }
 
 .font-artdeco {
@@ -64,50 +69,50 @@ body {
   font-family: 'ChaletComprime', sans-serif;
 }
 
-/* Custom scrollbars */
+/* Custom scrollbars matching GTAVIMap */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.25);
+  background: #181420;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 79, 163, 0.45);
+  background: #80658d;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 79, 163, 0.75);
+  background: #f4a6ce;
 }
 
-/* MapLibre popup dark Vice City theme */
+/* MapLibre popup GTAVIMap theme */
 .maplibregl-popup-content {
-  background: #211829 !important;
-  color: #f3edf7 !important;
-  border: 1px solid rgba(255, 79, 163, 0.35);
+  background: #181420f7 !important;
+  color: #fff3fa !important;
+  border: 1px solid #eea8cf80;
   border-radius: 8px !important;
   padding: 0 !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.72) !important;
   max-width: 340px !important;
 }
 
 .maplibregl-popup-tip {
-  border-top-color: #211829 !important;
-  border-bottom-color: #211829 !important;
+  border-top-color: #181420f7 !important;
+  border-bottom-color: #181420f7 !important;
 }
 
 .maplibregl-ctrl-group {
-  background: rgba(33, 24, 41, 0.92) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: #181420f7 !important;
+  border: 1px solid #eea8cf38 !important;
 }
 
 .maplibregl-ctrl-group button {
-  color: #f3edf7 !important;
+  color: #fff3fa !important;
 }
 
 .maplibregl-ctrl-group button + button {
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-top: 1px solid #eea8cf38 !important;
 }

@@ -115,6 +115,7 @@ export const MAIN_SECTIONS: Omit<MapSection, 'label'>[] = [
 const DEFAULT_HIDDEN_GROUPS = new Set([
   'easter_eggs',
   'missions',
+  'vehicles',
 ]);
 
 @Injectable({
@@ -187,8 +188,8 @@ export class MapDataService {
   }
 
   rebuildLocalizedData(): void {
-    const cats: MapCategory[] = [];
-    const markersList: MapMarker[] = [];
+    const catsByKey = new Map<string, MapCategory>();
+    const seenMarkersByCat = new Map<string, Set<string>>();
 
     for (const rawCat of this.rawCategories) {
       if (!rawCat.markers || rawCat.markers.length === 0) continue;
@@ -204,7 +205,17 @@ export class MapDataService {
         groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
       const defaultVisible = !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !isNormalVehicle;
 
-      const mappedMarkers: MapMarker[] = rawCat.markers.map((m) => {
+      let seen = seenMarkersByCat.get(rawCat.key);
+      if (!seen) {
+        seen = new Set<string>();
+        seenMarkersByCat.set(rawCat.key, seen);
+      }
+
+      const mappedMarkers: MapMarker[] = [];
+      for (const m of rawCat.markers) {
+        if (m['hidden'] || seen.has(m.key)) continue;
+        seen.add(m.key);
+
         const [lng, lat] = gameWorldToLngLat(m.x, m.y);
         const mI18nKey = m.i18nKey ?? rawCat.markerNameI18nKey ?? m.key;
         const title = this.i18n.t(`base.${mI18nKey}.name`, undefined, catLabel);
@@ -218,7 +229,7 @@ export class MapDataService {
           desc = this.i18n.t(`base.${i18nKey}.description`);
         }
 
-        const marker: MapMarker = {
+        mappedMarkers.push({
           key: m.key,
           categoryKey: rawCat.key,
           groupKey,
@@ -234,24 +245,33 @@ export class MapDataService {
           collectible: m.collectible ?? rawCat.collectible ?? false,
           screenshot: m.screenshot,
           checklistKeys: Array.isArray(m.checklist) ? m.checklist : undefined,
-        };
-        markersList.push(marker);
-        return marker;
-      });
+        });
+      }
 
-      cats.push({
-        key: rawCat.key,
-        groupKey,
-        sectionKey: section,
-        label: catLabel,
-        icon: catIcon,
-        collectible: rawCat.collectible ?? false,
-        collectionSize: rawCat.collectionSize,
-        markers: mappedMarkers,
-        defaultVisible,
-      });
+      const existing = catsByKey.get(rawCat.key);
+      if (existing) {
+        existing.markers.push(...mappedMarkers);
+        if (!existing.collectionSize && rawCat.collectionSize) {
+          existing.collectionSize = rawCat.collectionSize;
+        }
+        if (rawCat.collectible) existing.collectible = true;
+      } else if (mappedMarkers.length > 0) {
+        catsByKey.set(rawCat.key, {
+          key: rawCat.key,
+          groupKey,
+          sectionKey: section,
+          label: catLabel,
+          icon: catIcon,
+          collectible: rawCat.collectible ?? false,
+          collectionSize: rawCat.collectionSize,
+          markers: mappedMarkers,
+          defaultVisible,
+        });
+      }
     }
 
+    const cats = [...catsByKey.values()];
+    const markersList = cats.flatMap((c) => c.markers);
     this.categories.set(cats);
     this.allMarkers.set(markersList);
   }
