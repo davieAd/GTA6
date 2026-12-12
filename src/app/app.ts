@@ -95,13 +95,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     unique: true,
   });
   readonly poiExpanded = signal<boolean>(false);
+  readonly transportExpanded = signal<boolean>(false);
   readonly shopsExpanded = signal<boolean>(true);
   readonly styleExpanded = signal<boolean>(false);
   readonly foodDrinkExpanded = signal<boolean>(false);
   readonly robberyTargetsExpanded = signal<boolean>(true);
   readonly gangsExpanded = signal<boolean>(true);
   readonly dropoffsExpanded = signal<boolean>(false);
+  readonly wainkExpanded = signal<boolean>(true);
+  readonly explorationExpanded = signal<boolean>(true);
   readonly cardsExpanded = signal<boolean>(true);
+  readonly missionsExpanded = signal<boolean>(false);
+  readonly sportsExpanded = signal<boolean>(true);
+  readonly sideActivitiesExpanded = signal<boolean>(true);
+  readonly stuntsExpanded = signal<boolean>(true);
+  readonly racingExpanded = signal<boolean>(true);
+  readonly randomEncountersExpanded = signal<boolean>(false);
+  readonly expandedVehicleTypes = signal<{ [groupKey: string]: boolean }>({});
   readonly vehicleSearch = signal<string>('');
   readonly selectedWildlifeKey = signal<string | null>(null);
   readonly wildlifeCount = signal<number>(0);
@@ -236,11 +246,27 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       .sort((a, b) => b.done - a.done || a.label.localeCompare(b.label));
   });
 
-  readonly filteredVehicleCategories = computed<MapCategory[]>(() => {
+  readonly vehicleTypeGroups = computed<
+    { groupKey: string; label: string; categories: MapCategory[]; totalMarkers: number }[]
+  >(() => {
     const q = this.vehicleSearch().trim().toLowerCase();
-    const list = this.categoriesForSection('vehicles');
-    if (!q) return list;
-    return list.filter((c) => c.label.toLowerCase().includes(q) || c.key.toLowerCase().includes(q));
+    const byGroup = new Map<string, MapCategory[]>();
+    for (const c of this.categoriesForSection('vehicles')) {
+      if (q && !c.label.toLowerCase().includes(q) && !c.groupKey.toLowerCase().includes(q)) {
+        continue;
+      }
+      const arr = byGroup.get(c.groupKey) ?? [];
+      arr.push(c);
+      byGroup.set(c.groupKey, arr);
+    }
+    return [...byGroup.entries()]
+      .map(([groupKey, categories]) => ({
+        groupKey,
+        label: this.i18n.t(`base.${groupKey}.name`, undefined, groupKey.replace(/^native_vehicle_/, '').replace(/_/g, ' ')),
+        categories: categories.sort((a, b) => a.label.localeCompare(b.label)),
+        totalMarkers: categories.reduce((s, c) => s + c.markers.length, 0),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   });
 
   readonly checklistItems = computed<MapMarker[]>(() => {
@@ -1163,11 +1189,52 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       .sort((a, b) => a.label.localeCompare(b.label));
   }
 
+  categoriesByGroup(sectionKey: string, groupKey: string): MapCategory[] {
+    return this.mapData
+      .categories()
+      .filter((c) => c.sectionKey === sectionKey && c.groupKey === groupKey)
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  transportCategories(): MapCategory[] {
+    return this.categoriesByGroup('locations', 'vehicles');
+  }
+
+  wainkCategories(): MapCategory[] {
+    return this.categoriesByGroup('collections', 'waink_locations');
+  }
+
+  explorationCategories(): MapCategory[] {
+    return this.categoriesByGroup('collections', 'exploration');
+  }
+
   nonCardCollectionCategories(): MapCategory[] {
     return this.mapData
       .categories()
-      .filter((c) => c.sectionKey === 'collections' && c.groupKey !== 'collectible_cards')
+      .filter(
+        (c) =>
+          c.sectionKey === 'collections' &&
+          !['waink_locations', 'exploration', 'collectible_cards'].includes(c.groupKey)
+      )
       .sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  isGroupAllVisible(categories: MapCategory[]): boolean {
+    const vis = this.tracking.visibleCategoriesSet();
+    return categories.length > 0 && categories.every((c) => vis.has(c.key));
+  }
+
+  isGroupAnyVisible(categories: MapCategory[]): boolean {
+    const vis = this.tracking.visibleCategoriesSet();
+    return categories.some((c) => vis.has(c.key));
+  }
+
+  toggleCategoryGroup(categories: MapCategory[]): void {
+    this.tracking.toggleGroupCategories(categories.map((c) => c.key));
+  }
+
+  toggleVehicleTypeExpanded(groupKey: string): void {
+    this.expandedVehicleTypes.update((m) => ({ ...m, [groupKey]: !m[groupKey] }));
   }
 
   hideAllVehicleCategories(): void {

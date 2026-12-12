@@ -235,6 +235,31 @@
                           }
                         </div>
                       }
+                      @if (transportCategories().length > 0) {
+                        <div class="rounded bg-white/4 px-1.5 py-1">
+                          <button
+                            type="button"
+                            (click)="transportExpanded.set(!transportExpanded())"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                          >
+                            <span>Transport and services</span>
+                            <span class="text-[10px] text-[#c5b1cd]">{{ transportExpanded() ? '▾' : '▸' }}</span>
+                          </button>
+                          @if (transportExpanded()) {
+                            <div class="pl-2 mt-1 space-y-0.5">
+                              @for (cat of transportCategories(); track cat.key) {
+                                <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition group" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
+                                  <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <span class="truncate text-white">{{ cat.label }}</span>
+                                  </button>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
                       @if (shopLocationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
                           <button
@@ -390,33 +415,106 @@
                       }
                     }
 
-                    @if (sec.key === 'collections' && cardCategories().length > 0) {
-                      <div class="rounded bg-white/4 px-1.5 py-1">
-                        <button
-                          type="button"
-                          (click)="cardsExpanded.set(!cardsExpanded())"
-                          class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
-                        >
-                          <span>Collectible Cards</span>
-                          <span class="text-[10px] text-[#c5b1cd]">{{ cardsExpanded() ? '▾' : '▸' }}</span>
-                        </button>
-                        @if (cardsExpanded()) {
-                          <div class="pl-2 mt-1 space-y-0.5">
-                            @for (cat of cardCategories(); track cat.key) {
-                              <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
-                                <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
-                                  <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
-                                  <span class="truncate text-white">{{ cat.label }}</span>
-                                </button>
-                                <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                    @if (sec.key === 'collections') {
+                      @if (wainkCategories().length > 0) {
+                        <div class="rounded bg-white/4 px-1.5 py-1">
+                          <button type="button" (click)="wainkExpanded.set(!wainkExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                            <span>WAiNK Locations</span>
+                            <span class="text-[10px] text-[#c5b1cd]">{{ wainkExpanded() ? '▾' : '▸' }}</span>
+                          </button>
+                          @if (wainkExpanded()) {
+                            <div class="pl-2 mt-1 space-y-0.5">
+                              @for (cat of wainkCategories(); track cat.key) {
+                                <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
+                                  <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <span class="truncate text-white">{{ cat.label }}</span>
+                                  </button>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                      @if (explorationCategories().length > 0) {
+                        <div class="rounded bg-white/4 px-1.5 py-1">
+                          <button type="button" (click)="explorationExpanded.set(!explorationExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                            <span>Exploration</span>
+                            <span class="text-[10px] text-[#c5b1cd]">{{ explorationExpanded() ? '▾' : '▸' }}</span>
+                          </button>
+                          @if (explorationExpanded()) {
+                            <div class="pl-2 mt-1 space-y-0.5">
+                              @for (cat of explorationCategories(); track cat.key) {
+                                <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
+                                  <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <span class="truncate text-white">{{ cat.label }}</span>
+                                  </button>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                      @if (cardCategories().length > 0) {
+                        <div class="rounded bg-white/4 px-1.5 py-1">
+                          <button type="button" (click)="cardsExpanded.set(!cardsExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                            <span>Collectible Cards</span>
+                            <span class="text-[10px] text-[#c5b1cd]">{{ cardsExpanded() ? '▾' : '▸' }}</span>
+                          </button>
+                          @if (cardsExpanded()) {
+                            <div class="pl-2 mt-1 space-y-0.5">
+                              @for (cat of cardCategories(); track cat.key) {
+                                <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
+                                  <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
+                                    <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                    <span class="truncate text-white">{{ cat.label }}</span>
+                                  </button>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                    }
+
+                    @if (sec.key === 'activities') {
+                      @for (actGroup of [
+                        { key: 'missions', label: 'Missions', expanded: missionsExpanded(), toggle: missionsExpanded },
+                        { key: 'sports', label: 'Sports', expanded: sportsExpanded(), toggle: sportsExpanded },
+                        { key: 'activities', label: 'Side activities', expanded: sideActivitiesExpanded(), toggle: sideActivitiesExpanded },
+                        { key: 'stunts', label: 'Stunts', expanded: stuntsExpanded(), toggle: stuntsExpanded },
+                        { key: 'racing', label: 'Racing', expanded: racingExpanded(), toggle: racingExpanded },
+                        { key: 'random_encounters', label: 'Random Encounters', expanded: randomEncountersExpanded(), toggle: randomEncountersExpanded }
+                      ]; track actGroup.key) {
+                        @if (categoriesByGroup('activities', actGroup.key).length > 0) {
+                          <div class="rounded bg-white/4 px-1.5 py-1">
+                            <button type="button" (click)="actGroup.toggle.set(!actGroup.expanded)" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                              <span>{{ actGroup.label }}</span>
+                              <span class="text-[10px] text-[#c5b1cd]">{{ actGroup.expanded ? '▾' : '▸' }}</span>
+                            </button>
+                            @if (actGroup.expanded) {
+                              <div class="pl-2 mt-1 space-y-0.5 max-h-56 overflow-y-auto">
+                                @for (cat of categoriesByGroup('activities', actGroup.key); track cat.key) {
+                                  <div class="flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs transition" [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)">
+                                    <button type="button" (click)="tracking.toggleCategoryVisibility(cat.key)" class="flex items-center gap-2 flex-1 text-left min-w-0 cursor-pointer">
+                                      <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
+                                      <span class="truncate text-white">{{ cat.label }}</span>
+                                    </button>
+                                    <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
+                                  </div>
+                                }
                               </div>
                             }
                           </div>
                         }
-                      </div>
+                      }
                     }
 
-                    @for (cat of (sec.key === 'locations' ? otherLocationCategories() : sec.key === 'collections' ? nonCardCollectionCategories() : sec.key === 'robberies' ? [] : categoriesForSection(sec.key)); track cat.key) {
+                    @for (cat of (sec.key === 'locations' ? otherLocationCategories() : sec.key === 'collections' ? nonCardCollectionCategories() : (sec.key === 'robberies' || sec.key === 'activities') ? [] : categoriesForSection(sec.key)); track cat.key) {
                       <div
                         class="flex items-center justify-between px-2 py-1 rounded hover:bg-white/8 text-xs transition group"
                         [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
@@ -479,17 +577,46 @@
                       Hide All
                     </button>
                   </div>
-                  <div class="grid grid-cols-1 gap-1 max-h-64 overflow-y-auto pr-1">
-                    @for (cat of filteredVehicleCategories(); track cat.key) {
-                      <button
-                        type="button"
-                        (click)="tracking.toggleCategoryVisibility(cat.key)"
-                        class="flex items-center justify-between px-2 py-1 rounded hover:bg-white/8 text-xs transition cursor-pointer"
-                        [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
-                      >
-                        <span class="truncate text-white">{{ cat.label }}</span>
-                        <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
-                      </button>
+                  <div class="space-y-1 max-h-72 overflow-y-auto pr-1">
+                    @for (vt of vehicleTypeGroups(); track vt.groupKey) {
+                      <div class="rounded bg-white/4 px-1.5 py-1">
+                        <div class="flex items-center justify-between gap-1 text-xs">
+                          <button
+                            type="button"
+                            (click)="toggleCategoryGroup(vt.categories)"
+                            class="flex items-center gap-1.5 flex-1 text-left min-w-0 cursor-pointer"
+                            [class.opacity-50]="!isGroupAnyVisible(vt.categories)"
+                          >
+                            <span class="text-[#f4a6ce]">{{ isGroupAllVisible(vt.categories) ? '☑' : isGroupAnyVisible(vt.categories) ? '▣' : '☐' }}</span>
+                            <span class="truncate text-white font-medium">{{ vt.label }}</span>
+                          </button>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] text-[#c5b1cd]">{{ vt.totalMarkers }}</span>
+                            <button
+                              type="button"
+                              (click)="toggleVehicleTypeExpanded(vt.groupKey)"
+                              class="text-[10px] text-[#c5b1cd] hover:text-white px-1 cursor-pointer"
+                            >
+                              {{ expandedVehicleTypes()[vt.groupKey] ? '▾' : '▸' }}
+                            </button>
+                          </div>
+                        </div>
+                        @if (expandedVehicleTypes()[vt.groupKey]) {
+                          <div class="pl-4 mt-1 space-y-0.5">
+                            @for (cat of vt.categories; track cat.key) {
+                              <button
+                                type="button"
+                                (click)="tracking.toggleCategoryVisibility(cat.key)"
+                                class="w-full flex items-center justify-between px-1.5 py-0.5 rounded hover:bg-white/8 text-[11px] transition cursor-pointer"
+                                [class.opacity-45]="!tracking.visibleCategoriesSet().has(cat.key)"
+                              >
+                                <span class="truncate text-white">{{ cat.label }}</span>
+                                <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
+                              </button>
+                            }
+                          </div>
+                        }
+                      </div>
                     }
                   </div>
                 </div>
