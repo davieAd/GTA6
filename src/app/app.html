@@ -1038,33 +1038,81 @@
     </aside>
   }
 
-  <!-- RIGHT TRACKER & TOOLS DRAWER (from rdr2-map) -->
+  <!-- RIGHT TRACKER & TOOLS DRAWER -->
   @if (rightSidebarOpen()) {
-    <aside class="fixed top-[100px] right-3 bottom-12 w-80 z-25 bg-[#141820]/94 border border-white/15 rounded-[2px] flex flex-col shadow-2xl backdrop-blur-md overflow-hidden">
-      <div class="flex border-b border-white/10 text-xs font-medium">
-        <button type="button" (click)="rightTab.set('progress')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'progress'" [class.text-[#f4a6ce]]="rightTab() === 'progress'">Progress</button>
-        <button type="button" (click)="rightTab.set('markers')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'markers'" [class.text-[#f4a6ce]]="rightTab() === 'markers'">My Pins</button>
-        <button type="button" (click)="rightTab.set('presets')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'presets'" [class.text-[#f4a6ce]]="rightTab() === 'presets'">Presets</button>
-        <button type="button" (click)="rightTab.set('tools')" class="flex-1 py-2.5 cursor-pointer" [class.bg-[#f4a6ce]/20]="rightTab() === 'tools'" [class.text-[#f4a6ce]]="rightTab() === 'tools'">Tools</button>
+    <aside class="fixed top-[100px] right-3 bottom-12 w-80 z-25 bg-gradient-to-l from-[#12161e]/96 via-[#151a24]/92 to-[#181e29]/85 border border-white/15 rounded-[2px] flex flex-col shadow-2xl backdrop-blur-md overflow-hidden text-[#f3f5f8]">
+      <div class="flex border-b border-white/15 text-xs font-medium bg-black/25">
+        <button
+          type="button"
+          (click)="rightTab.set('progress')"
+          class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
+          [class.text-[#f4a6ce]]="rightTab() === 'progress'"
+          [class.text-white/60]="rightTab() !== 'progress'"
+          [class.hover:text-white]="rightTab() !== 'progress'"
+        >
+          Progress
+          @if (rightTab() === 'progress') {
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+          }
+        </button>
+        <button
+          type="button"
+          (click)="rightTab.set('markers')"
+          class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
+          [class.text-[#f4a6ce]]="rightTab() === 'markers'"
+          [class.text-white/60]="rightTab() !== 'markers'"
+          [class.hover:text-white]="rightTab() !== 'markers'"
+        >
+          My Pins
+          @if (rightTab() === 'markers') {
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+          }
+        </button>
+        <button
+          type="button"
+          (click)="rightTab.set('presets')"
+          class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
+          [class.text-[#f4a6ce]]="rightTab() === 'presets'"
+          [class.text-white/60]="rightTab() !== 'presets'"
+          [class.hover:text-white]="rightTab() !== 'presets'"
+        >
+          Presets
+          @if (rightTab() === 'presets') {
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+          }
+        </button>
+        <button
+          type="button"
+          (click)="rightTab.set('tools')"
+          class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
+          [class.text-[#f4a6ce]]="rightTab() === 'tools'"
+          [class.text-white/60]="rightTab() !== 'tools'"
+          [class.hover:text-white]="rightTab() !== 'tools'"
+        >
+          Tools
+          @if (rightTab() === 'tools') {
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+          }
+        </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs">
         @if (rightTab() === 'progress') {
           <!-- Profile Selector -->
-          <div class="space-y-1.5">
-            <label class="text-[11px] text-[#c5b1cd] uppercase">Active Profile</label>
+          <div class="space-y-2 pb-3 border-b border-white/15">
+            <label class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75 block">Active Profile</label>
             <div class="flex gap-1.5">
               <select
                 [ngModel]="tracking.activeProfileId()"
                 (ngModelChange)="tracking.switchProfile($event)"
-                class="flex-1 bg-[#18121e] border border-white/15 rounded px-2 py-1.5 text-white"
+                class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#f4a6ce] focus:outline-none"
               >
                 @for (prof of tracking.profiles(); track prof.id) {
                   <option [value]="prof.id">{{ prof.name }}</option>
                 }
               </select>
               @if (tracking.profiles().length > 1) {
-                <button type="button" (click)="tracking.deleteProfile(tracking.activeProfileId())" class="px-2 rounded bg-red-500/20 text-red-300 cursor-pointer">Del</button>
+                <button type="button" (click)="tracking.deleteProfile(tracking.activeProfileId())" class="px-2.5 rounded-[2px] bg-red-500/20 hover:bg-red-500/35 border border-red-400/30 text-red-200 text-[11px] uppercase tracking-wider cursor-pointer">Del</button>
               }
             </div>
             <div class="flex gap-1.5">
@@ -1073,12 +1121,12 @@
                 [ngModel]="newProfileName()"
                 (ngModelChange)="newProfileName.set($event)"
                 placeholder="New profile name..."
-                class="flex-1 bg-[#18121e] border border-white/15 rounded px-2 py-1 text-white"
+                class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/40 focus:border-[#f4a6ce] focus:outline-none"
               />
               <button
                 type="button"
                 (click)="tracking.createProfile(newProfileName(), mapData.categories()); newProfileName.set('')"
-                class="px-2.5 py-1 rounded bg-[#f4a6ce] text-white font-semibold cursor-pointer"
+                class="px-3 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-bold cursor-pointer"
               >
                 +
               </button>
@@ -1086,46 +1134,46 @@
           </div>
 
           <!-- Overall Progress (Pizza Circle) -->
-          <div class="p-3 rounded-lg bg-[#18121e] border border-[#eea8cf38] space-y-2">
+          <div class="p-3 rounded-[2px] bg-black/35 border border-white/15 space-y-2.5">
             <div class="flex items-center gap-3">
               <div
-                class="w-14 h-14 rounded-full shrink-0 border border-[#eea8cf80] shadow-inner"
+                class="w-14 h-14 rounded-full shrink-0 border border-white/25 shadow-inner"
                 [style.background]="pizzaChartBackground()"
               ></div>
               <div class="flex-1">
-                <div class="text-[11px] text-[#c5b1cd]">Completable Markers</div>
-                <div class="text-base font-bold text-white">
+                <div class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75">Completable Markers</div>
+                <div class="text-base font-bold text-white tabular-nums">
                   {{ tracking.collectedCount() }} / {{ totalCollectibles() }}
                 </div>
-                <div class="text-xs text-[#f4a6ce] font-semibold">{{ completionPercent() }}%</div>
+                <div class="text-xs text-[#f4a6ce] font-semibold tabular-nums">{{ completionPercent() }}%</div>
               </div>
             </div>
             <button
               type="button"
               (click)="checklistOpen.set(true)"
-              class="w-full py-1.5 rounded bg-white/10 hover:bg-white/20 text-center font-medium cursor-pointer"
+              class="w-full py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] uppercase tracking-wider font-semibold text-white text-center transition cursor-pointer"
             >
               Open Interactive Checklist
             </button>
           </div>
 
           <!-- Per-Category Progress Bars -->
-          <div class="space-y-2">
-            <div class="text-[11px] text-[#c5b1cd] uppercase">Collectibles Breakdown</div>
+          <div class="space-y-1.5">
+            <div class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75">Collectibles Breakdown</div>
             @for (cp of categoryProgressList(); track cp.key) {
               <button
                 type="button"
                 (click)="openCategoryChecklist(cp.key)"
-                class="w-full text-left p-2 rounded bg-[#18121e] border border-white/8 hover:border-[#f4a6ce]/50 space-y-1 transition cursor-pointer"
+                class="w-full text-left p-2 rounded-[2px] bg-black/30 border border-white/10 hover:border-white/30 space-y-1.5 transition cursor-pointer"
               >
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <img [src]="sidebarIconUrl(cp.icon)" alt="" class="w-3.5 h-3.5 object-contain shrink-0" />
                     <span class="truncate text-white">{{ cp.label }}</span>
                   </div>
-                  <span class="text-[10px] text-[#c5b1cd] shrink-0">{{ cp.done }} / {{ cp.total }}</span>
+                  <span class="text-[10px] text-white/65 tabular-nums shrink-0">{{ cp.done }} / {{ cp.total }}</span>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                <div class="w-full h-1 rounded-[1px] bg-white/10 overflow-hidden">
                   <div class="h-full bg-gradient-to-r from-[#f4a6ce] to-[#38bdf8]" [style.width.%]="cp.pct"></div>
                 </div>
               </button>
@@ -1134,50 +1182,54 @@
         }
 
         @if (rightTab() === 'markers') {
-          <p class="text-[11px] text-[#c5b1cd]">Right-click anywhere on the map and choose "Add marker here" to place custom pins.</p>
-          @for (cm of tracking.customMarkers(); track cm.key) {
-            <div class="p-2 rounded bg-[#18121e] border border-white/10 flex items-center justify-between gap-2">
-              <button
-                type="button"
-                (click)="map?.flyTo({ center: [cm.lng, cm.lat], zoom: 16 })"
-                class="flex items-center gap-2 text-left flex-1 min-w-0 cursor-pointer"
-              >
-                <img [src]="'assets/images/icons/' + cm.icon + '.png'" alt="" class="w-4 h-4 object-contain" />
-                <span class="truncate text-white">{{ cm.title }}</span>
-              </button>
-              <button type="button" (click)="openEditCustomMarker(cm)" class="text-[#38bdf8] hover:underline cursor-pointer">Edit</button>
-            </div>
-          }
+          <p class="text-[11px] text-white/65">Right-click anywhere on the map and choose "Add marker here" to place custom pins.</p>
+          <div class="divide-y divide-white/10 border-t border-white/15">
+            @for (cm of tracking.customMarkers(); track cm.key) {
+              <div class="py-2 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  (click)="map?.flyTo({ center: [cm.lng, cm.lat], zoom: 16 })"
+                  class="flex items-center gap-2 text-left flex-1 min-w-0 hover:text-[#f4a6ce] transition cursor-pointer"
+                >
+                  <img [src]="'assets/images/icons/' + cm.icon + '.png'" alt="" class="w-4 h-4 object-contain" />
+                  <span class="truncate text-white">{{ cm.title }}</span>
+                </button>
+                <button type="button" (click)="openEditCustomMarker(cm)" class="text-[11px] uppercase tracking-wider text-[#38bdf8] hover:underline cursor-pointer">Edit</button>
+              </div>
+            }
+          </div>
         }
 
         @if (rightTab() === 'presets') {
-          <div class="flex gap-1.5">
+          <div class="flex gap-1.5 pb-2 border-b border-white/15">
             <input
               type="text"
               [ngModel]="newPresetTitle()"
               (ngModelChange)="newPresetTitle.set($event)"
               placeholder="Save current filters as..."
-              class="flex-1 bg-[#18121e] border border-white/15 rounded px-2 py-1 text-white"
+              class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/40 focus:border-[#f4a6ce] focus:outline-none"
             />
             <button
               type="button"
               (click)="tracking.saveCurrentAsPreset(newPresetTitle()); newPresetTitle.set('')"
-              class="px-2.5 py-1 rounded bg-[#f4a6ce] text-white font-semibold cursor-pointer"
+              class="px-3 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] text-[11px] uppercase tracking-wider font-bold cursor-pointer"
             >
               Save
             </button>
           </div>
-          @for (pr of tracking.presets(); track pr.id) {
-            <div class="flex items-center justify-between p-2 rounded bg-[#18121e] border border-white/10">
-              <button type="button" (click)="tracking.applyPreset(pr)" class="text-left flex-1 hover:text-[#f4a6ce] cursor-pointer">
-                <span class="font-medium text-white">{{ pr.title }}</span>
-                @if (pr.hotkey) { <span class="ml-1.5 text-[10px] text-[#c5b1cd]">({{ pr.hotkey }})</span> }
-              </button>
-              @if (!pr.isDefault) {
-                <button type="button" (click)="tracking.deletePreset(pr.id)" class="text-red-400 text-[11px] cursor-pointer">×</button>
-              }
-            </div>
-          }
+          <div class="divide-y divide-white/10">
+            @for (pr of tracking.presets(); track pr.id) {
+              <div class="flex items-center justify-between py-2">
+                <button type="button" (click)="tracking.applyPreset(pr)" class="text-left flex-1 hover:text-[#f4a6ce] transition cursor-pointer">
+                  <span class="font-medium text-white">{{ pr.title }}</span>
+                  @if (pr.hotkey) { <span class="ml-1.5 text-[10px] text-white/55">({{ pr.hotkey }})</span> }
+                </button>
+                @if (!pr.isDefault) {
+                  <button type="button" (click)="tracking.deletePreset(pr.id)" class="text-red-400 hover:text-red-300 text-xs px-1 cursor-pointer">×</button>
+                }
+              </div>
+            }
+          </div>
         }
 
         @if (rightTab() === 'tools') {
@@ -1185,22 +1237,26 @@
             <button
               type="button"
               (click)="tracking.activeTool.set(tracking.activeTool() === 'distance' ? 'none' : 'distance')"
-              class="w-full py-2 px-3 rounded border text-left transition cursor-pointer"
+              class="w-full py-2.5 px-3 rounded-[2px] border text-left transition cursor-pointer flex items-center justify-between"
               [class.border-[#f4a6ce]]="tracking.activeTool() === 'distance'"
-              [class.bg-[#f4a6ce]/20]="tracking.activeTool() === 'distance'"
+              [class.bg-[#f4a6ce]/15]="tracking.activeTool() === 'distance'"
               [class.border-white/15]="tracking.activeTool() !== 'distance'"
+              [class.bg-black/30]="tracking.activeTool() !== 'distance'"
             >
-              Measure Distance (Click points on map)
+              <span>Measure Distance (Click points on map)</span>
+              <span class="text-[#f4a6ce] text-xs">↗</span>
             </button>
             <button
               type="button"
               (click)="tracking.activeTool.set(tracking.activeTool() === 'radius' ? 'none' : 'radius')"
-              class="w-full py-2 px-3 rounded border text-left transition cursor-pointer"
+              class="w-full py-2.5 px-3 rounded-[2px] border text-left transition cursor-pointer flex items-center justify-between"
               [class.border-[#38bdf8]]="tracking.activeTool() === 'radius'"
-              [class.bg-[#38bdf8]/20]="tracking.activeTool() === 'radius'"
+              [class.bg-[#38bdf8]/15]="tracking.activeTool() === 'radius'"
               [class.border-white/15]="tracking.activeTool() !== 'radius'"
+              [class.bg-black/30]="tracking.activeTool() !== 'radius'"
             >
-              Radius Rings Tool (Click center on map)
+              <span>Radius Rings Tool (Click center on map)</span>
+              <span class="text-[#38bdf8] text-xs">◎</span>
             </button>
           </div>
         }
@@ -1211,7 +1267,7 @@
   <!-- Hovered Marker Tooltip -->
   @if (hoveredMarker() && !selectedMarker()) {
     <div
-      class="fixed z-30 pointer-events-none px-2.5 py-1.5 rounded bg-[#282033]/95 border border-white/20 shadow-xl text-xs"
+      class="fixed z-30 pointer-events-none px-2.5 py-1.5 rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 shadow-xl text-xs"
       [style.left.px]="tooltipPos().x"
       [style.top.px]="tooltipPos().y"
     >
