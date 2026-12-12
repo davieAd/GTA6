@@ -116,3 +116,9 @@ body {
 .maplibregl-ctrl-group button + button {
   border-top: 1px solid #eea8cf38 !important;
 }
+
+/* GTA-style circular map cursor (like gtabase.com/gta-6/map/) */
+.maplibregl-canvas-container.maplibregl-interactive,
+.maplibregl-canvas-container.maplibregl-interactive canvas.maplibregl-canvas {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='9' fill='rgba(244,166,206,0.12)' stroke='%23181420' stroke-width='3'/%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%23fff3fa' stroke-width='1.5'/%3E%3Ccircle cx='13' cy='13' r='1.8' fill='%23f4a6ce'/%3E%3C/svg%3E") 13 13, crosshair;
+}
