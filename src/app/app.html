@@ -169,8 +169,8 @@
   <!-- Top GTA VI Pause Menu Navigation Bar -->
   <header
     class="fixed top-0 left-0 right-0 z-30 h-11 backdrop-blur-md border-b border-white/10 flex items-center justify-center px-4 transition-colors"
-    [class.bg-[#1d152b]/92]="activePauseTab() === 'jason-lucia'"
-    [class.bg-[#141820]/84]="activePauseTab() !== 'jason-lucia'"
+    [class.bg-[#1d152b]/92]="activePauseTab() === 'jason-lucia' || activePauseTab() === 'progress'"
+    [class.bg-[#141820]/84]="activePauseTab() === 'map'"
   >
     <div class="hidden sm:block absolute left-4 text-[13px] text-white/80 font-medium tabular-nums">
       {{ currentTimeLabel() }}
@@ -213,17 +213,29 @@
       </button>
       <button
         type="button"
-        disabled
-        class="font-artdeco text-[18px] tracking-[0.06em] uppercase text-white/35 cursor-not-allowed"
-        title="Coming soon"
+        (click)="activePauseTab.set('progress')"
+        class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
+        [class.text-[#f4a6ce]]="activePauseTab() === 'progress'"
+        [class.text-white/75]="activePauseTab() !== 'progress'"
+        [class.hover:text-white]="activePauseTab() !== 'progress'"
       >
         PROGRESS
+        @if (activePauseTab() === 'progress') {
+          <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+        }
       </button>
     </nav>
   </header>
 
   @if (activePauseTab() === 'jason-lucia') {
     <app-jason-lucia
+      [saveDetails]="tracking.activeSaveDetails()"
+      (exit)="activePauseTab.set('map')"
+      (importSave)="storySaveInput.click()"
+    />
+  }
+  @if (activePauseTab() === 'progress') {
+    <app-progress
       [saveDetails]="tracking.activeSaveDetails()"
       (exit)="activePauseTab.set('map')"
       (importSave)="storySaveInput.click()"
@@ -2184,7 +2196,7 @@
 
   <!-- PS5 Save Import Diff Dialog -->
   @if (saveDialogOpen()) {
-    @let isJLTheme = activePauseTab() === 'jason-lucia';
+    @let isJLTheme = activePauseTab() !== 'map';
     <div class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
       <div
         class="w-full max-w-3xl p-6 space-y-4 shadow-2xl text-sm border"

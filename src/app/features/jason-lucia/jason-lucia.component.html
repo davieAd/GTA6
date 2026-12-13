@@ -1,6 +1,6 @@
-<div class="jason-lucia-backdrop fixed inset-x-0 top-11 bottom-0 z-25 flex flex-col justify-between overflow-hidden select-none text-white">
+<app-pause-shell (exit)="exit.emit()">
   <!-- Main Content -->
-  <div class="flex-1 flex items-center justify-center px-6 sm:px-14 min-h-0">
+  <div class="w-full flex items-center justify-center px-6 sm:px-14 min-h-0">
     @if (viewMode() === 'duo') {
       <!-- DUO LANDING VIEW -->
       <div class="w-full max-w-6xl flex items-center justify-between gap-6">
@@ -201,38 +201,28 @@
     }
   </div>
 
-  <!-- Bottom Bar: Shared Finances & Exit -->
-  <div class="relative px-6 pb-4 flex items-center justify-center">
-    @let rel = relationshipInfo(saveDetails()?.gangOpsTogether);
-    <div class="flex flex-wrap items-center gap-4 px-5 py-2 rounded-[2px] bg-[#141820]/90 border border-white/15 shadow-xl text-base">
-      <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.05em] uppercase text-white">
-        <img [src]="rel.icon" [alt]="rel.label" class="w-5 h-5 object-contain" />
-        {{ rel.label }} ({{ rel.count }}/4)
-      </span>
-      <span class="text-white/25">|</span>
-      <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
-        <img src="assets/images/hud/app-buckme.png" alt="BuckMe Checking" class="w-5 h-5 object-contain" />
-        <span>{{ formatMoney(saveDetails()?.money?.checking) }}</span>
-      </span>
-      <span class="text-white/25">|</span>
-      <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
-        <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-label="Savings">
-          <path d="M8.5 3.5a2 2 0 0 1 2 2v5.1A6.2 6.2 0 1 1 6.5 16V5.5a2 2 0 0 1 2-2Z" fill="#a86ef7" />
-          <path d="M10.8 14.5c.6.6 1.5.6 2.1 0M14.2 14.5c.6.6 1.5.6 2.1 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
-          <path d="M11.6 17.1c1 .9 2.9.9 3.9 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
-          <ellipse cx="14.2" cy="20.4" rx="2.1" ry="1.1" fill="#facc15" stroke="#b45309" stroke-width="0.6" />
-          <ellipse cx="17.2" cy="19.8" rx="1.9" ry="1" fill="#fde047" stroke="#b45309" stroke-width="0.6" />
-        </svg>
-        <span>{{ formatMoney(saveDetails()?.money?.savings) }}</span>
-      </span>
-    </div>
-
-    <button
-      type="button"
-      (click)="exit.emit()"
-      class="absolute right-6 bottom-4 px-4 py-1.5 rounded-[2px] bg-[#141820]/85 hover:bg-white/15 border border-white/15 font-artdeco text-[16px] tracking-[0.06em] uppercase text-white/85 hover:text-white transition cursor-pointer"
-    >
-      EXIT
-    </button>
+  <!-- Bottom Bar: Shared Finances -->
+  @let rel = relationshipInfo(saveDetails()?.gangOpsTogether);
+  <div pauseFooterCenter class="flex flex-wrap items-center gap-4 px-5 py-2 rounded-[2px] bg-[#141820]/90 border border-white/15 shadow-xl text-base">
+    <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.05em] uppercase text-white">
+      <img [src]="rel.icon" [alt]="rel.label" class="w-5 h-5 object-contain" />
+      {{ rel.label }} ({{ rel.count }}/4)
+    </span>
+    <span class="text-white/25">|</span>
+    <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
+      <img src="assets/images/hud/app-buckme.png" alt="BuckMe Checking" class="w-5 h-5 object-contain" />
+      <span>{{ formatMoney(saveDetails()?.money?.checking) }}</span>
+    </span>
+    <span class="text-white/25">|</span>
+    <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
+      <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-label="Savings">
+        <path d="M8.5 3.5a2 2 0 0 1 2 2v5.1A6.2 6.2 0 1 1 6.5 16V5.5a2 2 0 0 1 2-2Z" fill="#a86ef7" />
+        <path d="M10.8 14.5c.6.6 1.5.6 2.1 0M14.2 14.5c.6.6 1.5.6 2.1 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
+        <path d="M11.6 17.1c1 .9 2.9.9 3.9 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
+        <ellipse cx="14.2" cy="20.4" rx="2.1" ry="1.1" fill="#facc15" stroke="#b45309" stroke-width="0.6" />
+        <ellipse cx="17.2" cy="19.8" rx="1.9" ry="1" fill="#fde047" stroke="#b45309" stroke-width="0.6" />
+      </svg>
+      <span>{{ formatMoney(saveDetails()?.money?.savings) }}</span>
+    </span>
   </div>
-</div>
+</app-pause-shell>

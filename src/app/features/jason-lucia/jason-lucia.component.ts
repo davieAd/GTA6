@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, input, output, signal } from '@angular/core';
-import { CharacterSaveProfile, SaveStoryDetails } from '../../models/gtavi-map.model';
+import { SaveStoryDetails, CharacterSaveProfile } from '../../models/gtavi-map.model';
+import { PauseShellComponent } from '../../shared/pause-shell/pause-shell.component';
 
 export interface CharacterStatRow {
   label: string;
@@ -11,7 +12,7 @@ export interface CharacterStatRow {
 @Component({
   selector: 'app-jason-lucia',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PauseShellComponent],
   templateUrl: './jason-lucia.component.html',
   styleUrl: './jason-lucia.component.css',
 })
