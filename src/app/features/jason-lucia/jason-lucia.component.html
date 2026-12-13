@@ -6,13 +6,24 @@
       <div class="w-full max-w-5xl flex items-center justify-between gap-6">
         <button
           type="button"
-          (click)="viewMode.set('jason')"
-          class="group flex items-center gap-3 cursor-pointer py-4 px-2"
+          [disabled]="!saveDetails()"
+          (click)="saveDetails() && viewMode.set('jason')"
+          class="group flex items-center gap-3 py-4 px-2 transition"
+          [class.cursor-pointer]="!!saveDetails()"
+          [class.cursor-not-allowed]="!saveDetails()"
+          [class.opacity-35]="!saveDetails()"
+          [title]="saveDetails() ? 'View Jason Duval stats' : 'Import a save file first'"
         >
-          <span class="w-6 h-6 rounded-full bg-white/15 group-hover:bg-white/30 border border-white/25 flex items-center justify-center text-xs transition">
+          <span
+            class="w-6 h-6 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-xs transition"
+            [class.group-hover:bg-white/30]="!!saveDetails()"
+          >
             ‹
           </span>
-          <span class="font-artdeco text-4xl sm:text-5xl tracking-[0.06em] uppercase text-white group-hover:text-[#f4a6ce] transition">
+          <span
+            class="font-artdeco text-4xl sm:text-5xl tracking-[0.06em] uppercase text-white transition"
+            [class.group-hover:text-[#f4a6ce]]="!!saveDetails()"
+          >
             JASON
           </span>
         </button>
@@ -51,13 +62,24 @@
 
         <button
           type="button"
-          (click)="viewMode.set('lucia')"
-          class="group flex items-center gap-3 cursor-pointer py-4 px-2"
+          [disabled]="!saveDetails()"
+          (click)="saveDetails() && viewMode.set('lucia')"
+          class="group flex items-center gap-3 py-4 px-2 transition"
+          [class.cursor-pointer]="!!saveDetails()"
+          [class.cursor-not-allowed]="!saveDetails()"
+          [class.opacity-35]="!saveDetails()"
+          [title]="saveDetails() ? 'View Lucia Caminos stats' : 'Import a save file first'"
         >
-          <span class="font-artdeco text-4xl sm:text-5xl tracking-[0.06em] uppercase text-white group-hover:text-[#f4a6ce] transition">
+          <span
+            class="font-artdeco text-4xl sm:text-5xl tracking-[0.06em] uppercase text-white transition"
+            [class.group-hover:text-[#f4a6ce]]="!!saveDetails()"
+          >
             LUCIA
           </span>
-          <span class="w-6 h-6 rounded-full bg-white/15 group-hover:bg-white/30 border border-white/25 flex items-center justify-center text-xs transition">
+          <span
+            class="w-6 h-6 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-xs transition"
+            [class.group-hover:bg-white/30]="!!saveDetails()"
+          >
             ›
           </span>
         </button>
