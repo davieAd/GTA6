@@ -78,6 +78,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Hoops, pool, golf, fishing & more',
     gradient: 'linear-gradient(160deg, #7c3b15 0%, #c2410c 48%, #291811 100%)',
     accent: '#fb923c',
+    image: 'assets/images/progress/activities.png',
   },
   {
     id: 'contacts',
@@ -85,6 +86,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Characters, quests & encounters',
     gradient: 'linear-gradient(160deg, #163a2f 0%, #115e59 48%, #111f1c 100%)',
     accent: '#2dd4bf',
+    image: 'assets/images/progress/contacts.png',
   },
   {
     id: 'gangs',
