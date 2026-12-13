@@ -89,9 +89,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     marker: MapMarker;
     lng: number;
     lat: number;
+    mercX: number;
+    mercY: number;
     categoryLabel: string;
     collected: boolean;
   }[] = [];
+  private overlayRenderKey = '';
+  private overlayMarkersVersion = 0;
   private last3dHitTargets: {
     marker: MapMarker;
     categoryLabel: string;
@@ -1320,6 +1324,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly warnedIconAnomalies = new Set<string>();
 
+  private canWarnIconAnomaly(tag: string, key: string): boolean {
+    const id = `${tag}:${key}`;
+    return !this.warnedIconAnomalies.has(id) && this.warnedIconAnomalies.size < 200;
+  }
+
   private warnIconAnomaly(tag: string, key: string, details: Record<string, unknown>): void {
     const id = `${tag}:${key}`;
     if (this.warnedIconAnomalies.has(id) || this.warnedIconAnomalies.size >= 200) return;
@@ -1364,6 +1373,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         }
         this.loadedIconSet.add(name);
         this.loadingIcons.delete(name);
+        this.overlayMarkersVersion++;
         if (this.map && this.map.getPitch() > 0.01) {
           this.render3dMarkerOverlay();
         }
@@ -1465,7 +1475,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           }
           const categoryLabel = catLabelMap.get(m.categoryKey) ?? '';
           const isCollected = !!collected[m.key];
-          renderItems.push({ marker: m, lng, lat, categoryLabel, collected: isCollected });
+          const merc = maplibregl.MercatorCoordinate.fromLngLat([lng, lat]);
+          renderItems.push({ marker: m, lng, lat, mercX: merc.x, mercY: merc.y, categoryLabel, collected: isCollected });
           features.push({
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [lng, lat] },
@@ -1486,10 +1497,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       for (const m of activeMarkers) {
         const categoryLabel = catLabelMap.get(m.categoryKey) ?? '';
         const isCollected = !!collected[m.key];
+        const merc = maplibregl.MercatorCoordinate.fromLngLat([m.lng, m.lat]);
         renderItems.push({
           marker: m,
           lng: m.lng,
           lat: m.lat,
+          mercX: merc.x,
+          mercY: merc.y,
           categoryLabel,
           collected: isCollected,
         });
@@ -1511,6 +1525,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.activeRenderMarkers = renderItems;
+    this.overlayMarkersVersion++;
     src.setData({ type: 'FeatureCollection', features });
     if (this.map.getPitch() > 0.01) {
       this.render3dMarkerOverlay();
@@ -1621,26 +1636,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
 
       const pt = this.map.project([item.lng, item.lat]);
-      if (
-        !Number.isFinite(pt.x) ||
-        !Number.isFinite(pt.y) ||
-        Math.abs(pt.x) > 1e7 ||
-        Math.abs(pt.y) > 1e7
-      ) {
-        this.warnIconAnomaly('3d-projected-overflow', m.key, {
-          key: m.key,
-          title: m.title,
-          category: m.categoryKey,
-          icon: m.icon,
-          lng: item.lng,
-          lat: item.lat,
-          ptX: pt.x,
-          ptY: pt.y,
-          viewportW: width,
-          viewportH: height,
-          pitch,
-          zoom,
-        });
+      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
         continue;
       }
       if (pt.x < -pad || pt.x > width + pad || pt.y < -pad || pt.y > height + pad) {
