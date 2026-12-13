@@ -1198,7 +1198,7 @@
                                     <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
-                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
                                 </div>
                               }
                             </div>
@@ -1222,7 +1222,7 @@
                                     <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
-                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
                                 </div>
                               }
                             </div>
@@ -1246,7 +1246,7 @@
                                     <img [src]="sidebarIconUrl(cat.icon)" alt="" class="w-4 h-4 object-contain shrink-0" />
                                     <span class="truncate text-white">{{ cat.label }}</span>
                                   </button>
-                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.collectionSize ? cat.markers.length + '/' + cat.collectionSize : cat.markers.length }}</span>
+                                  <span class="text-[10px] text-[#c5b1cd]">{{ cat.markers.length }}</span>
                                 </div>
                               }
                             </div>
@@ -1986,29 +1986,40 @@
 
   <!-- Checklist Modal -->
   @if (checklistOpen()) {
-    <div class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-      <div class="w-full max-w-2xl rounded-xl bg-[#282033] border border-white/20 p-5 space-y-3 shadow-2xl text-xs">
-        <div class="flex items-center justify-between">
-          <h3 class="text-base font-bold text-white">Interactive Checklist</h3>
-          <button type="button" (click)="checklistOpen.set(false)" class="text-lg text-[#c5b1cd] cursor-pointer">×</button>
+    <div class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4" (click)="checklistOpen.set(false)">
+      <div class="w-full max-w-2xl rounded-[2px] bg-gradient-to-b from-[#141820]/96 to-[#181e29]/96 border border-white/15 p-5 space-y-3 shadow-2xl text-xs text-[#f3f5f8]" (click)="$event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+          <h3 class="font-artdeco text-xl tracking-[0.04em] uppercase text-white">Interactive Checklist</h3>
+          <button
+            type="button"
+            (click)="checklistOpen.set(false)"
+            class="w-7 h-7 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-sm text-white/80 hover:text-white flex items-center justify-center transition cursor-pointer"
+          >
+            ×
+          </button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <select [(ngModel)]="checklistCategory" class="bg-[#18121e] border border-white/15 rounded px-2 py-1.5 text-white">
-            <option value="all">All Categories</option>
+          <select [(ngModel)]="checklistCategory" class="bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#f4a6ce] focus:outline-none">
+            <option value="all" class="bg-[#141820]">All Categories</option>
             @for (cat of mapData.categories(); track cat.key) {
-              <option [value]="cat.key">{{ cat.label }} ({{ cat.markers.length }})</option>
+              <option [value]="cat.key" class="bg-[#141820]">{{ cat.label }} ({{ cat.markers.length }})</option>
             }
           </select>
-          <select [(ngModel)]="checklistStatus" class="bg-[#18121e] border border-white/15 rounded px-2 py-1.5 text-white">
-            <option value="all">All</option>
-            <option value="uncollected">Uncollected</option>
-            <option value="collected">Collected</option>
+          <select [(ngModel)]="checklistStatus" class="bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#f4a6ce] focus:outline-none">
+            <option value="all" class="bg-[#141820]">All</option>
+            <option value="uncollected" class="bg-[#141820]">Uncollected</option>
+            <option value="collected" class="bg-[#141820]">Collected</option>
           </select>
-          <input type="text" [(ngModel)]="checklistSearch" placeholder="Filter..." class="flex-1 bg-[#18121e] border border-white/15 rounded px-2 py-1.5 text-white" />
+          <input
+            type="text"
+            [(ngModel)]="checklistSearch"
+            placeholder="Filter..."
+            class="flex-1 bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/45 focus:border-[#f4a6ce] focus:outline-none"
+          />
         </div>
-        <div class="max-h-96 overflow-y-auto space-y-1">
+        <div class="max-h-96 overflow-y-auto space-y-1 pr-1">
           @for (m of checklistItems(); track m.key) {
-            <div class="flex items-center justify-between px-2.5 py-1.5 rounded bg-[#18121e] border border-white/8">
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-[2px] bg-black/30 border border-white/10 hover:border-white/25 transition">
               <label class="flex items-center gap-2 flex-1 min-w-0 cursor-pointer">
                 <input
                   type="checkbox"
@@ -2016,9 +2027,15 @@
                   (change)="tracking.toggleMarkerCollected(m.key)"
                   class="accent-[#f4a6ce]"
                 />
-                <span class="truncate text-white" [class.line-through]="tracking.isMarkerCollected(m.key)">{{ m.title }}</span>
+                <span class="truncate text-white" [class.line-through]="tracking.isMarkerCollected(m.key)" [class.opacity-50]="tracking.isMarkerCollected(m.key)">{{ m.title }}</span>
               </label>
-              <button type="button" (click)="flyToMarker(m)" class="text-[#38bdf8] hover:underline ml-2 cursor-pointer">Locate</button>
+              <button
+                type="button"
+                (click)="flyToMarker(m)"
+                class="px-2 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[11px] text-[#38bdf8] ml-2 transition cursor-pointer"
+              >
+                Locate
+              </button>
             </div>
           }
         </div>

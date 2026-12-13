@@ -1,3 +1,5 @@
+import { DEFAULT_MAP_VIEW } from '../config/settings-defaults';
+
 export const GTAVI_GRID = {
   baseZoom: 8,
   origin: [127, 127] as const,
@@ -8,8 +10,8 @@ export const GTAVI_GRID = {
 
 export const GTAVI_MAP_CONFIG = {
   bounds: [-1.40625, 0, 0, 1.4061088354351563] as [number, number, number, number],
-  center: [-0.68, 0.72] as [number, number],
-  zoom: 9.8,
+  center: DEFAULT_MAP_VIEW.center,
+  zoom: DEFAULT_MAP_VIEW.zoom,
   minZoom: 8,
   maxZoom: 17,
   tileMaxZoom: 17,

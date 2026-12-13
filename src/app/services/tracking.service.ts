@@ -8,6 +8,11 @@ import {
   UserProfile,
 } from '../models/gtavi-map.model';
 
+import {
+  DEFAULT_SSAO_SETTINGS,
+  DEFAULT_VISIBLE_CATEGORY_KEYS,
+} from '../config/settings-defaults';
+
 const STORAGE_KEY = 'gtavi_offline_map_state_v1';
 
 @Injectable({
@@ -33,10 +38,10 @@ export class TrackingService {
   readonly selectedTileset = signal<'game' | 'night'>('game');
   readonly always3DMode = signal<boolean>(true);
   readonly is3DMode = signal<boolean>(true);
-  readonly ssaoMode = signal<'on' | 'debug' | 'off'>('on');
-  readonly ssaoDebug = signal<boolean>(false);
-  readonly ssaoStrength = signal<number>(0.175);
-  readonly ssaoHeight = signal<number>(300);
+  readonly ssaoMode = signal<'on' | 'debug' | 'off'>(DEFAULT_SSAO_SETTINGS.mode);
+  readonly ssaoDebug = signal<boolean>(DEFAULT_SSAO_SETTINGS.debug);
+  readonly ssaoStrength = signal<number>(DEFAULT_SSAO_SETTINGS.strength);
+  readonly ssaoHeight = signal<number>(DEFAULT_SSAO_SETTINGS.height);
   readonly markerSize = signal<number>(1);
   readonly regionLabelsEnabled = signal<boolean>(true);
   readonly spiderfyEnabled = signal<boolean>(true);
@@ -121,7 +126,12 @@ export class TrackingService {
   }
 
   initialize(categories: MapCategory[]): void {
-    this.defaultVisibleKeys = categories.filter((c) => c.defaultVisible).map((c) => c.key);
+    const validKeys = new Set(categories.map((c) => c.key));
+    const filteredDefaults = DEFAULT_VISIBLE_CATEGORY_KEYS.filter((k) => validKeys.has(k));
+    this.defaultVisibleKeys =
+      filteredDefaults.length > 0
+        ? filteredDefaults
+        : categories.filter((c) => c.defaultVisible).map((c) => c.key);
     const defaultTracked = categories.filter((c) => c.collectible).map((c) => c.key);
 
     const loaded = this.loadFromLocalStorageSync();

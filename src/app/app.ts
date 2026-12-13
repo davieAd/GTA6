@@ -33,6 +33,7 @@ import {
   Native3DService,
   RegionHoverWallHandle,
 } from './services/native-3d.service';
+import { DEFAULT_SIDEBAR_STATE } from './config/settings-defaults';
 import { TrackingService } from './services/tracking.service';
 import {
   GTAVI_MAP_CONFIG,
@@ -191,35 +192,31 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   // Accordion states
   readonly expandedSections = signal<{ [key: string]: boolean }>({
-    locations: true,
-    robberies: true,
-    collections: true,
-    activities: true,
-    'easter-eggs': false,
-    vehicles: false,
-    wildlife: false,
+    ...DEFAULT_SIDEBAR_STATE.expandedSections,
   });
   readonly expandedWildlifeGroups = signal<{ [key: string]: boolean }>({
-    unique: true,
+    ...DEFAULT_SIDEBAR_STATE.expandedWildlifeGroups,
   });
-  readonly poiExpanded = signal<boolean>(false);
-  readonly transportExpanded = signal<boolean>(false);
-  readonly shopsExpanded = signal<boolean>(true);
-  readonly styleExpanded = signal<boolean>(false);
-  readonly foodDrinkExpanded = signal<boolean>(false);
-  readonly robberyTargetsExpanded = signal<boolean>(true);
-  readonly gangsExpanded = signal<boolean>(true);
-  readonly dropoffsExpanded = signal<boolean>(false);
-  readonly wainkExpanded = signal<boolean>(true);
-  readonly explorationExpanded = signal<boolean>(true);
-  readonly cardsExpanded = signal<boolean>(true);
-  readonly missionsExpanded = signal<boolean>(false);
-  readonly sportsExpanded = signal<boolean>(true);
-  readonly sideActivitiesExpanded = signal<boolean>(true);
-  readonly stuntsExpanded = signal<boolean>(true);
-  readonly racingExpanded = signal<boolean>(true);
-  readonly randomEncountersExpanded = signal<boolean>(false);
-  readonly expandedVehicleTypes = signal<{ [groupKey: string]: boolean }>({});
+  readonly poiExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['poi']);
+  readonly transportExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['transport']);
+  readonly shopsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['shops']);
+  readonly styleExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['style']);
+  readonly foodDrinkExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['foodDrink']);
+  readonly robberyTargetsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['robberyTargets']);
+  readonly gangsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['gangs']);
+  readonly dropoffsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['dropoffs']);
+  readonly wainkExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['waink']);
+  readonly explorationExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['exploration']);
+  readonly cardsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['cards']);
+  readonly missionsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['missions']);
+  readonly sportsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['sports']);
+  readonly sideActivitiesExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['sideActivities']);
+  readonly stuntsExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['stunts']);
+  readonly racingExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['racing']);
+  readonly randomEncountersExpanded = signal<boolean>(DEFAULT_SIDEBAR_STATE.expandedSubsections['randomEncounters']);
+  readonly expandedVehicleTypes = signal<{ [groupKey: string]: boolean }>({
+    ...DEFAULT_SIDEBAR_STATE.expandedVehicleTypes,
+  });
   private sidebarStateHydrated = false;
   private readonly subsectionSignals: Record<string, WritableSignal<boolean>> = {
     poi: this.poiExpanded,
