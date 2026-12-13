@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { MeshoptDecoder } from 'meshoptimizer';
 import type * as maplibregl from 'maplibre-gl';
 import { GTAVI_GRID } from '../utils/coordinates';
@@ -194,6 +195,8 @@ export class Native3DService {
     let themeReqId = 0;
 
     const scene = new THREE.Scene();
+    scene.matrixWorldAutoUpdate = false;
+    scene.matrixAutoUpdate = false;
     const camera = new THREE.Camera();
 
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xffffff, Math.PI);
@@ -231,6 +234,11 @@ export class Native3DService {
     };
     let maxBuildingY = 0;
 
+    const groupedGeoms = new Map<
+      string,
+      { priority: number; mat: THREE.Material; geoms: THREE.BufferGeometry[] }
+    >();
+
     gltf.scene.updateMatrixWorld(true);
     gltf.scene.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
@@ -253,24 +261,14 @@ export class Native3DService {
         }
       }
 
-      if (priority !== 1 && geom.getAttribute('_palette')) {
-        const attr = this.buildPaletteColorAttribute(geom, activePalette);
-        if (attr) {
-          geom.setAttribute('color', attr);
-          colorGeoms.push(geom);
-          initialAttrs.push(attr);
-        }
-      }
-
       let matForPriority = matByPriority.get(priority);
       if (!matForPriority) {
         const baseMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
         const isLitStructure = priority === 4 || priority === 7 || priority === 8;
         let cloned: THREE.Material;
         if (isLitStructure) {
-          cloned = new THREE.MeshLambertMaterial({
+          cloned = new THREE.MeshBasicMaterial({
             vertexColors: true,
-            flatShading: true,
             polygonOffset: priority > 0,
             polygonOffsetFactor: 0,
             polygonOffsetUnits: -2 * priority,
@@ -295,11 +293,47 @@ export class Native3DService {
         matForPriority = cloned;
       }
 
-      const mesh = new THREE.Mesh(geom, matForPriority);
-      mesh.renderOrder = priority;
-      scene.add(mesh);
+      const attrSig = Object.keys(geom.attributes).sort().join(',');
+      const groupKey = `${priority}|${attrSig}|${geom.index ? 1 : 0}`;
+      let entry = groupedGeoms.get(groupKey);
+      if (!entry) {
+        entry = { priority, mat: matForPriority, geoms: [] };
+        groupedGeoms.set(groupKey, entry);
+      }
+      entry.geoms.push(geom);
       obj.geometry.dispose();
     });
+
+    for (const { priority, mat, geoms } of groupedGeoms.values()) {
+      let finalGeoms: THREE.BufferGeometry[];
+      if (geoms.length > 1) {
+        const merged = mergeGeometries(geoms, false);
+        if (merged) {
+          for (const g of geoms) g.dispose();
+          finalGeoms = [merged];
+        } else {
+          finalGeoms = geoms;
+        }
+      } else {
+        finalGeoms = geoms;
+      }
+
+      for (const geom of finalGeoms) {
+        if (priority !== 1 && geom.getAttribute('_palette')) {
+          const attr = this.buildPaletteColorAttribute(geom, activePalette);
+          if (attr) {
+            geom.setAttribute('color', attr);
+            colorGeoms.push(geom);
+            initialAttrs.push(attr);
+          }
+        }
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.renderOrder = priority;
+        mesh.matrixAutoUpdate = false;
+        mesh.updateMatrixWorld(true);
+        scene.add(mesh);
+      }
+    }
 
     if (maxBuildingY > 0) {
       aoUniforms.uAoHeight.value = Math.max(4, maxBuildingY * 0.14);
@@ -625,6 +659,8 @@ export class Native3DService {
     fromLngLat: (lngLat: [number, number], altitude?: number) => { x: number; y: number; z?: number }
   ): RegionHoverWallHandle {
     const scene = new THREE.Scene();
+    scene.matrixWorldAutoUpdate = false;
+    scene.matrixAutoUpdate = false;
     const camera = new THREE.Camera();
     let renderer: THREE.WebGLRenderer | null = null;
     let mapRef: maplibregl.Map | null = null;
@@ -727,6 +763,14 @@ export class Native3DService {
       return geo;
     };
 
+    let hoverRepaintTimer: ReturnType<typeof setTimeout> | null = null;
+    const clearHoverRepaintTimer = () => {
+      if (hoverRepaintTimer !== null) {
+        clearTimeout(hoverRepaintTimer);
+        hoverRepaintTimer = null;
+      }
+    };
+
     const layer: RegionHoverWallHandle = {
       id: 'region-hover-wall-3d',
       type: 'custom',
@@ -734,11 +778,13 @@ export class Native3DService {
       setEnabled(next: boolean) {
         enabled = next;
         if (!next) {
+          clearHoverRepaintTimer();
           clearMesh();
         }
         mapRef?.triggerRepaint();
       },
       setGeometry(geom) {
+        clearHoverRepaintTimer();
         clearMesh();
         if (geom && enabled) {
           const geo = buildWallGeometry(geom);
@@ -774,15 +820,24 @@ export class Native3DService {
         if ('bindVertexArray' in gl) {
           (gl as WebGL2RenderingContext).bindVertexArray(null);
         }
-        mapRef.triggerRepaint();
+        if (hoverRepaintTimer === null) {
+          hoverRepaintTimer = setTimeout(() => {
+            hoverRepaintTimer = null;
+            if (enabled && wallMesh && mapRef) {
+              mapRef.triggerRepaint();
+            }
+          }, 40);
+        }
       },
       onRemove() {
+        clearHoverRepaintTimer();
         clearMesh();
         renderer?.dispose();
         renderer = null;
         mapRef = null;
       },
       dispose() {
+        clearHoverRepaintTimer();
         clearMesh();
         material.dispose();
         renderer?.dispose();
