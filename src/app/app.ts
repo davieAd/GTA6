@@ -1523,6 +1523,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const viewportIcons = new Set<string>();
     const allActiveIcons = new Set<string>();
 
+    const layerMinZoom = searchQ ? GTAVI_MAP_CONFIG.minZoom : 10.8;
+    if (this.map.getLayer('markers-symbol')) {
+      this.map.setLayerZoomRange('markers-symbol', layerMinZoom, 24);
+    }
+    if (this.map.getLayer('markers-circle-fallback')) {
+      this.map.setLayerZoomRange('markers-circle-fallback', layerMinZoom, 24);
+    }
+
     for (const cat of cats) {
       const catMatches = searchQ ? cat.label.toLowerCase().includes(searchQ) : false;
       if (!searchQ && !visibleCats.has(cat.key)) continue;
@@ -1719,7 +1727,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const foveaShape = this.tracking.foveatedShape();
     const foveaSize = this.tracking.foveatedSize();
     const regionLabelsOn = this.tracking.regionLabelsEnabled();
-    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${foveaEffect},${foveaShape},${foveaSize},${regionLabelsOn},${this.overlayMarkersVersion}`;
+    const hasSearch = this.tracking.searchQuery().trim().length > 0;
+    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${foveaEffect},${foveaShape},${foveaSize},${regionLabelsOn},${hasSearch},${this.overlayMarkersVersion}`;
     if (renderKey === this.overlayRenderKey) return;
     this.overlayRenderKey = renderKey;
 
@@ -1736,7 +1745,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
-    if (zoom < 10.8) {
+    if (zoom < 10.8 && !hasSearch) {
       this.last3dHitTargets = [];
       return;
     }
