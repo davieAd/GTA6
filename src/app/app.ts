@@ -1184,11 +1184,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       data: { type: 'FeatureCollection', features: [] },
     });
 
+    const initialMarkerVis =
+      this.tracking.is3DMode() || this.map.getPitch() > 0.01 ? 'none' : 'visible';
+
     this.map.addLayer({
       id: 'markers-circle-fallback',
       type: 'circle',
       source: 'markers-source',
       filter: ['!', ['get', 'hasIcon']],
+      layout: {
+        visibility: initialMarkerVis,
+      },
       paint: {
         'circle-radius': ['*', 6, ['get', 'sizeMult']],
         'circle-color': ['case', ['get', 'collected'], '#4ade80', '#ff4fa3'],
@@ -1204,6 +1210,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       source: 'markers-source',
       filter: ['get', 'hasIcon'],
       layout: {
+        visibility: initialMarkerVis,
         'icon-image': ['get', 'icon'],
         'icon-size': ['*', 0.6, ['*', ['get', 'scale'], ['get', 'sizeMult']]],
         'icon-pitch-alignment': 'viewport',
@@ -1595,14 +1602,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    if (!this.is3dOverlayVisible) {
-      if (this.map.getLayer('markers-symbol')) {
+    const symLayer = this.map.getLayer('markers-symbol');
+    const symVis = symLayer ? this.map.getLayoutProperty('markers-symbol', 'visibility') : undefined;
+    if (!this.is3dOverlayVisible || (symLayer && symVis !== 'none')) {
+      if (symLayer) {
         this.map.setLayoutProperty('markers-symbol', 'visibility', 'none');
       }
       if (this.map.getLayer('markers-circle-fallback')) {
         this.map.setLayoutProperty('markers-circle-fallback', 'visibility', 'none');
       }
-      this.is3dOverlayVisible = true;
+      if (symLayer) {
+        this.is3dOverlayVisible = true;
+      }
       this.overlayRenderKey = '';
     }
 
