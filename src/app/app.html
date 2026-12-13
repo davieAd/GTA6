@@ -418,6 +418,15 @@
               <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z" />
             </svg>
           }
+          @case ('wildlife') {
+            <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+              <circle cx="4.5" cy="9.5" r="2.2" />
+              <circle cx="9" cy="5.5" r="2.2" />
+              <circle cx="15" cy="5.5" r="2.2" />
+              <circle cx="19.5" cy="9.5" r="2.2" />
+              <path d="M17.34 14.86c-.87-1.02-1.6-1.89-2.48-2.91-.46-.54-1.05-1.08-1.75-1.32-.11-.04-.22-.07-.33-.09-.25-.04-.52-.04-.78-.04s-.53 0-.79.05c-.11.02-.22.05-.33.09-.7.24-1.28.78-1.75 1.32-.87 1.02-1.6 1.89-2.48 2.91-1.31 1.31-2.92 2.76-2.62 4.79.29 1.02 1.02 2.03 2.33 2.32.73.15 3.06-.44 5.54-.44h.18c2.48 0 4.81.58 5.54.44 1.31-.29 2.04-1.31 2.33-2.32.31-2.04-1.3-3.49-2.61-4.8z" />
+            </svg>
+          }
           @case ('settings') {
             <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
               <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.02 7.02 0 00-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 00-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z" />
@@ -518,22 +527,21 @@
           <!-- Scrollable Sidebar Content -->
           <div class="flex-1 overflow-y-auto py-2 space-y-3">
         @if (activeLeftTab() === 'settings') {
-          <!-- Save Progress (PS5 SARC0000 - SARC0014) -->
+          <!-- Save Progress (PS5 SARC / ASAV file "0") -->
           <section class="border-b border-white/8 pb-3 space-y-1.5">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#c5b1cd]">
               {{ i18n.t('ui.save_import.preview', undefined, 'Save progress') }}
             </h2>
             <button
               type="button"
-              disabled
-              title="Coming soon"
-              class="w-full py-2 px-3 rounded-[2px] bg-white/8 border border-white/12 text-xs font-semibold text-white/40 cursor-not-allowed flex items-center justify-between"
+              (click)="storySaveInput.click()"
+              class="w-full py-2 px-3 rounded-[2px] bg-[#f4a6ce]/15 hover:bg-[#f4a6ce]/25 border border-[#f4a6ce]/45 text-xs font-semibold text-white cursor-pointer flex items-center justify-between transition"
             >
               <span>{{ i18n.t('ui.save_import.file', undefined, 'Import GTA VI save') }}</span>
-              <span class="text-[10px] uppercase tracking-wider text-white/45">Coming soon</span>
+              <span class="text-[10px] uppercase tracking-wider text-[#f4a6ce]">Select "0"</span>
             </button>
-            <p class="text-[10px] text-white/45 leading-relaxed">
-              Save file import (SARC0000–SARC0014) is coming soon.
+            <p class="text-[10px] text-white/55 leading-relaxed">
+              Select the file named <strong class="text-white/85">"0"</strong> inside your GTA VI save folder (e.g. <span class="font-mono text-white/70">SARC0015.../v2059/0</span>).
             </p>
           </section>
 
@@ -1632,43 +1640,50 @@
           <!-- Wildlife Section -->
           @if (showWildlifeSection()) {
           <section class="border-b border-white/15 pb-2">
-            <button
-              type="button"
+            <div
+              role="button"
+              tabindex="0"
               (click)="toggleSection('wildlife')"
-              class="w-full flex items-center justify-between py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-400 hover:text-white transition cursor-pointer"
+              (keydown.enter)="toggleSection('wildlife')"
+              class="w-full flex items-center justify-between py-1.5 font-artdeco text-[15px] tracking-[0.06em] uppercase text-white/90 hover:text-white transition cursor-pointer"
             >
               <span>{{ i18n.t('ui.wildlife.title', undefined, 'Wildlife') }}</span>
-              <span>{{ expandedSections()['wildlife'] ? '▾' : '▸' }}</span>
-            </button>
-            @if (expandedSections()['wildlife']) {
-              <div class="space-y-1.5 mt-1">
+              <span class="text-xs font-sans text-white/60">{{ expandedSections()['wildlife'] ? '▾' : '▸' }}</span>
+            </div>
+            @if (expandedSections()['wildlife'] || activeLeftTab() === 'wildlife') {
+              <div class="grid grid-cols-1 gap-1 mt-1">
                 @if (selectedWildlifeKey()) {
-                  <div class="flex items-center justify-between px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/30 text-[11px]">
+                  <div class="flex items-center justify-between px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/30 text-xs">
                     <span class="text-emerald-300 truncate">{{ wildlifeLabel(selectedWildlifeKey()!) }} ({{ wildlifeCount() }} pts)</span>
                     <button type="button" (click)="selectWildlife(selectedWildlifeKey()!)" class="text-white underline ml-2 cursor-pointer">Clear</button>
                   </div>
                 }
                 @for (wg of mapData.wildlifeGroups(); track wg.key) {
-                  <div>
-                    <button
-                      type="button"
+                  <div class="rounded bg-white/4 px-1.5 py-1">
+                    <div
+                      role="button"
+                      tabindex="0"
                       (click)="toggleWildlifeGroup(wg.key)"
-                      class="w-full flex items-center justify-between px-1.5 py-1 text-[11px] font-medium text-[#c5b1cd] hover:text-white cursor-pointer"
+                      (keydown.enter)="toggleWildlifeGroup(wg.key)"
+                      class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
                     >
-                      <span>{{ wg.label }} ({{ wg.species.length }})</span>
-                      <span>{{ expandedWildlifeGroups()[wg.key] ? '▾' : '▸' }}</span>
-                    </button>
+                      <span>{{ wg.label }}</span>
+                      <span class="flex items-center gap-2 shrink-0">
+                        <span class="text-[10px] text-[#c5b1cd]">{{ wg.species.length }}</span>
+                        <span class="text-[10px] text-[#c5b1cd]">{{ expandedWildlifeGroups()[wg.key] ? '▾' : '▸' }}</span>
+                      </span>
+                    </div>
                     @if (expandedWildlifeGroups()[wg.key]) {
-                      <div class="pl-2 space-y-0.5 max-h-44 overflow-y-auto">
+                      <div class="pl-2 mt-1 space-y-0.5 max-h-48 overflow-y-auto">
                         @for (sp of wg.species; track sp.key) {
                           <button
                             type="button"
                             (click)="selectWildlife(sp.key)"
-                            class="w-full text-left px-2 py-1 rounded text-[11px] hover:bg-white/10 transition cursor-pointer"
-                            [class.bg-emerald-500/25]="selectedWildlifeKey() === sp.key"
+                            class="w-full flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs text-left transition cursor-pointer text-white"
+                            [class.bg-emerald-500/20]="selectedWildlifeKey() === sp.key"
                             [class.text-emerald-300]="selectedWildlifeKey() === sp.key"
                           >
-                            {{ sp.label }}
+                            <span class="truncate">{{ sp.label }}</span>
                           </button>
                         }
                       </div>
