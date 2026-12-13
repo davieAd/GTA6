@@ -1637,7 +1637,32 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const drawQueueCollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
     const fallbackQueue: { x: number; y: number; r: number; collected: boolean }[] = [];
 
-    for (const item of this.activeRenderMarkers) {
+    const bounds = this.map.getBounds();
+    const lngSpan = Math.max(0.05, bounds.getEast() - bounds.getWest());
+    const latSpan = Math.max(0.05, bounds.getNorth() - bounds.getSouth());
+    const padLng = Math.max(0.025, lngSpan * 0.25);
+    const padLat = Math.max(0.025, latSpan * 0.25);
+    const invCell = 1 / this.markerGridCellDeg;
+    const minGx = Math.floor((bounds.getWest() - padLng) * invCell);
+    const maxGx = Math.floor((bounds.getEast() + padLng) * invCell);
+    const minGy = Math.floor((bounds.getSouth() - padLat) * invCell);
+    const maxGy = Math.floor((bounds.getNorth() + padLat) * invCell);
+
+    const centerX = width * 0.5;
+    const centerY = height * 0.5;
+    const foveaR = Math.min(width, height) * 0.36;
+    const foveaR2 = foveaR * foveaR;
+    const occCols = (width >> 4) + 2;
+    const occRows = (height >> 4) + 2;
+    const occNeed = occCols * occRows;
+    if (this.peripheryOccupancy.length < occNeed) {
+      this.peripheryOccupancy = new Uint8Array(occNeed);
+    } else {
+      this.peripheryOccupancy.fill(0, 0, occNeed);
+    }
+    const occ = this.peripheryOccupancy;
+
+    const processMarkerItem = (item: (typeof this.activeRenderMarkers)[number]) => {
       const m = item.marker;
       if (
         !Number.isFinite(item.lng) ||
@@ -1657,22 +1682,37 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             zoom,
           });
         }
-        continue;
+        return;
       }
 
       if (camPos && fLenSq > 0) {
         const dot = (item.mercX - camPos.x) * fx + (item.mercY - camPos.y) * fy + (-camPos.z) * fz;
         if (dot <= fLenSq * 0.02) {
-          continue;
+          return;
         }
       }
 
+      if (!this.map) return;
       const pt = this.map.project([item.lng, item.lat]);
-      if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
-        continue;
+      if (
+        !Number.isFinite(pt.x) ||
+        !Number.isFinite(pt.y) ||
+        Math.abs(pt.x) > 1e7 ||
+        Math.abs(pt.y) > 1e7
+      ) {
+        return;
       }
       if (pt.x < -pad || pt.x > width + pad || pt.y < -pad || pt.y > height + pad) {
-        continue;
+        return;
+      }
+
+      // Foveated culling: full density in central fovea, 16px occupancy thinning in periphery
+      const dxC = pt.x - centerX;
+      const dyC = pt.y - centerY;
+      if (dxC * dxC + dyC * dyC > foveaR2 && pt.x >= 0 && pt.x < width && pt.y >= 0 && pt.y < height) {
+        const occIdx = ((pt.y >> 4) * occCols) + (pt.x >> 4);
+        if (occ[occIdx]) return;
+        occ[occIdx] = 1;
       }
 
       if (m.icon) {
@@ -1681,38 +1721,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         }
         const cached = this.iconCanvasCache.get(m.icon);
         if (cached) {
-          const rawScale = m.scale || 0.45;
+          const rawScale = Number.isFinite(m.scale) && m.scale > 0 && m.scale <= 2 ? m.scale : 0.45;
           const imgW = cached instanceof HTMLImageElement ? cached.naturalWidth || cached.width : cached.width;
           const imgH = cached instanceof HTMLImageElement ? cached.naturalHeight || cached.height : cached.height;
-          const drawW = Math.round(imgW * 0.6 * rawScale * sizeMult);
-          const drawH = Math.round(imgH * 0.6 * rawScale * sizeMult);
-          const drawSize = Math.max(drawW, drawH);
+          let drawW = Math.round(imgW * 0.6 * rawScale * sizeMult);
+          let drawH = Math.round(imgH * 0.6 * rawScale * sizeMult);
           if (
-            !Number.isFinite(drawSize) ||
-            drawSize <= 0 ||
-            drawSize > 128 ||
-            !Number.isFinite(rawScale) ||
-            rawScale <= 0 ||
-            rawScale > 2
+            !Number.isFinite(drawW) ||
+            !Number.isFinite(drawH) ||
+            drawW <= 0 ||
+            drawH <= 0 ||
+            drawW > 128 ||
+            drawH > 128
           ) {
-            if (this.canWarnIconAnomaly('3d-size-overflow', m.key)) {
-              this.warnIconAnomaly('3d-size-overflow', m.key, {
-                key: m.key,
-                title: m.title,
-                category: m.categoryKey,
-                icon: m.icon,
-                cachedW: imgW,
-                cachedH: imgH,
-                scale: m.scale,
-                sizeMult,
-                drawSize,
-                ptX: pt.x,
-                ptY: pt.y,
-                pitch,
-                zoom,
-              });
-            }
+            drawW = Math.round(imgW * 0.6 * 0.45);
+            drawH = Math.round(imgH * 0.6 * 0.45);
           }
+          const drawSize = Math.max(drawW, drawH);
           const dx = Math.round(pt.x - drawW * 0.5);
           const dy = Math.round(pt.y - drawH * 0.5);
           if (item.collected) {
@@ -1728,7 +1753,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             y: pt.y,
             r: Math.max(10, drawSize * 0.6),
           });
-          continue;
+          return;
         }
       }
 
@@ -1742,6 +1767,16 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         y: pt.y,
         r: Math.max(10, r + 3),
       });
+    };
+
+    for (let gx = minGx; gx <= maxGx; gx++) {
+      for (let gy = minGy; gy <= maxGy; gy++) {
+        const cell = this.markerSpatialGrid.get(((gx + 10000) << 15) | (gy + 10000));
+        if (!cell) continue;
+        for (let i = 0; i < cell.length; i++) {
+          processMarkerItem(cell[i]);
+        }
+      }
     }
 
     if (drawQueueUncollected.length > 0) {
