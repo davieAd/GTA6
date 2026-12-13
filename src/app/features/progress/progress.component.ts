@@ -44,7 +44,11 @@ export class ProgressComponent {
   readonly visibleCount = signal<number>(this.computeVisibleCount());
 
   private computeVisibleCount(): number {
-    return typeof window !== 'undefined' && window.innerWidth >= 1800 ? 6 : 4;
+    if (typeof window === 'undefined') return 4;
+    if (window.innerWidth >= 1800) return 6;
+    if (window.innerWidth >= 1024) return 4;
+    if (window.innerWidth >= 640) return 2;
+    return 1;
   }
 
   @HostListener('window:resize')
