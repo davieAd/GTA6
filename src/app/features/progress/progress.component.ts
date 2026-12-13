@@ -59,7 +59,7 @@ export class ProgressComponent {
   readonly windowStart = computed<number>(() => {
     const count = this.visibleCount();
     const page = Math.floor(this.activeIndex() / count);
-    return Math.min(page * count, Math.max(0, this.cards.length - count));
+    return page * count;
   });
 
   readonly visibleCards = computed<ProgressCardConfig[]>(() => {
