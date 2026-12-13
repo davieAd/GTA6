@@ -1684,15 +1684,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const innerHalfW = halfW - cornerR;
     const innerHalfH = halfH - cornerR;
     const cornerR2 = cornerR * cornerR;
-    const occCols = (width >> 4) + 2;
-    const occRows = (height >> 4) + 2;
-    const occNeed = occCols * occRows;
-    if (this.peripheryOccupancy.length < occNeed) {
-      this.peripheryOccupancy = new Uint8Array(occNeed);
-    } else {
-      this.peripheryOccupancy.fill(0, 0, occNeed);
-    }
-    const occ = this.peripheryOccupancy;
+
+    const stableBit = (key: string): number => {
+      let h = 2166136261;
+      for (let i = 0; i < key.length; i++) {
+        h ^= key.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h & 1;
+    };
 
     const processMarkerItem = (item: (typeof this.activeRenderMarkers)[number]) => {
       const m = item.marker;
@@ -1751,10 +1751,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           outsideFovea = dxC * dxC + dyC * dyC > foveaR2;
         }
       }
-      if (outsideFovea && pt.x >= 0 && pt.x < width && pt.y >= 0 && pt.y < height) {
-        const occIdx = ((pt.y >> 4) * occCols) + (pt.x >> 4);
-        if (occ[occIdx]) return;
-        occ[occIdx] = 1;
+      if (outsideFovea && stableBit(m.key) !== 0) {
+        return;
       }
 
       if (m.icon) {
