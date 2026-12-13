@@ -227,7 +227,8 @@
   }
   <input #storySaveInput type="file" class="hidden" (change)="onSaveFileSelected($event)" />
 
-  <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
+  @if (activePauseTab() === 'map') {
+    <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
   <div class="fixed top-14 right-3 z-20 flex items-center gap-2">
     <div class="relative">
       <button
@@ -1921,6 +1922,7 @@
       <div class="font-semibold text-white">{{ hoveredMarker()!.title }}</div>
       <div class="text-[10px] text-[#c5b1cd]">{{ hoveredMarker()!.category }}</div>
     </div>
+  }
   }
 
   <!-- Anchored MapLibre Popup Host -->
