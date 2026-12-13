@@ -1,0 +1,233 @@
+<div class="jason-lucia-backdrop fixed inset-x-0 top-11 bottom-0 z-25 flex flex-col justify-between overflow-hidden select-none text-white">
+  <!-- Main Content -->
+  <div class="flex-1 flex items-center justify-center px-6 sm:px-14 min-h-0">
+    @if (viewMode() === 'duo') {
+      <!-- DUO LANDING VIEW -->
+      <div class="w-full max-w-5xl flex items-center justify-between gap-6">
+        <button
+          type="button"
+          (click)="viewMode.set('jason')"
+          class="group flex items-center gap-3 cursor-pointer py-4 px-2"
+        >
+          <span class="w-6 h-6 rounded-full bg-white/15 group-hover:bg-white/30 border border-white/25 flex items-center justify-center text-xs transition">
+            ‹
+          </span>
+          <span class="font-artdeco text-4xl sm:text-5xl tracking-[0.06em] uppercase text-white group-hover:text-[#f4a6ce] transition">
+            JASON
+          </span>
+        </button>
+
+        <div class="flex flex-col items-center text-center gap-4 max-w-sm">
+          <div class="w-44 h-44 sm:w-56 sm:h-56 rounded-full bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-white/5"></div>
+            <span class="relative font-artdeco text-5xl sm:text-6xl tracking-[0.08em] text-white/90">J &amp; L</span>
+            <span class="relative text-[11px] uppercase tracking-[0.2em] text-[#f4a6ce] mt-1">
+              {{ saveDetails() ? saveDetails()!.title : 'No Save Loaded' }}
+            </span>
+          </div>
+
+          @if (!saveDetails()) {
+            <button
+              type="button"
+              (click)="importSave.emit()"
+              class="px-5 py-2 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[15px] tracking-[0.06em] uppercase shadow-lg transition cursor-pointer"
+            >
+              Import Save File (ASAV / SARC)
+            </button>
+          } @else {
+            <div class="text-xs text-white/75 flex items-center gap-3">
+              @if (saveDetails()!.storyCompletionPct !== undefined) {
+                <span>Story: <strong class="text-white">{{ saveDetails()!.storyCompletionPct!.toFixed(1) }}%</strong></span>
+              }
+              @if (saveDetails()!.overallCompletionPct !== undefined) {
+                <span>100%: <strong class="text-white">{{ saveDetails()!.overallCompletionPct!.toFixed(1) }}%</strong></span>
+              }
+              @if (saveDetails()!.timePlayedMs !== undefined) {
+                <span>Played: <strong class="text-white">{{ formatDuration(saveDetails()!.timePlayedMs) }}</strong></span>
+              }
+            </div>
+          }
+        </div>
+
+        <button
+          type="button"
+          (click)="viewMode.set('lucia')"
+          class="group flex items-center gap-3 cursor-pointer py-4 px-2"
+        >
+          <span class="font-artdeco text-4xl sm:text-5xl tracking-[0.06em] uppercase text-white group-hover:text-[#f4a6ce] transition">
+            LUCIA
+          </span>
+          <span class="w-6 h-6 rounded-full bg-white/15 group-hover:bg-white/30 border border-white/25 flex items-center justify-center text-xs transition">
+            ›
+          </span>
+        </button>
+      </div>
+    } @else if (viewMode() === 'jason') {
+      <!-- JASON DUVAL VIEW: Portrait Left, Stats Right -->
+      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-5 flex flex-col items-center justify-center gap-4">
+          <div class="w-56 h-72 sm:w-64 sm:h-80 rounded-[2px] bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-end p-5 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+            <div class="relative text-center">
+              <div class="font-artdeco text-6xl text-white/25 mb-3">JD</div>
+              <div class="font-artdeco text-2xl tracking-[0.06em] uppercase text-white">JASON DUVAL</div>
+              <div class="text-[11px] uppercase tracking-wider text-[#f4a6ce] mt-0.5">Protagonist</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="viewMode.set('duo')"
+              class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] uppercase tracking-wider cursor-pointer"
+            >
+              ‹ Duo
+            </button>
+            <button
+              type="button"
+              (click)="viewMode.set('lucia')"
+              class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] uppercase tracking-wider cursor-pointer"
+            >
+              Lucia ›
+            </button>
+          </div>
+        </div>
+
+        <div class="md:col-span-7">
+          <h2 class="font-artdeco text-[24px] tracking-[0.05em] uppercase text-white pb-2 border-b border-[#f4a6ce]/70">
+            JASON DUVAL
+          </h2>
+          @if (!saveDetails()) {
+            <div class="py-10 text-center space-y-3">
+              <p class="text-sm text-white/75">Import a GTA VI story save (ASAV or SARC) to inspect Jason's stats.</p>
+              <button
+                type="button"
+                (click)="importSave.emit()"
+                class="px-4 py-2 rounded-[2px] bg-[#f4a6ce] text-[#141820] font-artdeco text-sm uppercase tracking-wider cursor-pointer"
+              >
+                Import Save
+              </button>
+            </div>
+          } @else {
+            <div class="max-h-[58vh] overflow-y-auto divide-y divide-white/15 pr-2">
+              @for (row of jasonRows(); track row.label) {
+                <div class="flex items-center justify-between py-2 text-[12px]">
+                  <span class="font-comprime text-[15px] tracking-[0.05em] uppercase text-white/80">{{ row.label }}</span>
+                  <span class="flex items-center gap-1.5 font-medium text-white tabular-nums">
+                    <span>{{ row.value }}</span>
+                    @if (row.badge === 'cash') {
+                      <span class="w-4 h-4 rounded-full bg-emerald-500/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">$</span>
+                    } @else if (row.badge === 'strength') {
+                      <span class="w-4 h-4 rounded-full bg-rose-400/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">♥</span>
+                    } @else if (row.badge === 'cardio') {
+                      <span class="w-4 h-4 rounded-full bg-emerald-400/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">⚡</span>
+                    } @else if (row.badge === 'focus') {
+                      <span class="w-4 h-4 rounded-full bg-sky-400/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">◉</span>
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <!-- LUCIA CAMINOS VIEW (INVERTED POSITION): Stats Left, Portrait Right -->
+      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div class="md:col-span-7 order-2 md:order-1">
+          <h2 class="font-artdeco text-[24px] tracking-[0.05em] uppercase text-white pb-2 border-b border-[#f4a6ce]/70">
+            LUCIA CAMINOS
+          </h2>
+          @if (!saveDetails()) {
+            <div class="py-10 text-center space-y-3">
+              <p class="text-sm text-white/75">Import a GTA VI story save (ASAV or SARC) to inspect Lucia's stats.</p>
+              <button
+                type="button"
+                (click)="importSave.emit()"
+                class="px-4 py-2 rounded-[2px] bg-[#f4a6ce] text-[#141820] font-artdeco text-sm uppercase tracking-wider cursor-pointer"
+              >
+                Import Save
+              </button>
+            </div>
+          } @else {
+            <div class="max-h-[58vh] overflow-y-auto divide-y divide-white/15 pr-2">
+              @for (row of luciaRows(); track row.label) {
+                <div class="flex items-center justify-between py-2 text-[12px]">
+                  <span class="font-comprime text-[15px] tracking-[0.05em] uppercase text-white/80">{{ row.label }}</span>
+                  <span class="flex items-center gap-1.5 font-medium text-white tabular-nums">
+                    <span>{{ row.value }}</span>
+                    @if (row.badge === 'cash') {
+                      <span class="w-4 h-4 rounded-full bg-emerald-500/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">$</span>
+                    } @else if (row.badge === 'strength') {
+                      <span class="w-4 h-4 rounded-full bg-rose-400/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">♥</span>
+                    } @else if (row.badge === 'cardio') {
+                      <span class="w-4 h-4 rounded-full bg-emerald-400/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">⚡</span>
+                    } @else if (row.badge === 'focus') {
+                      <span class="w-4 h-4 rounded-full bg-sky-400/85 text-[#141820] text-[10px] font-bold flex items-center justify-center">◉</span>
+                    }
+                  </span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="md:col-span-5 order-1 md:order-2 flex flex-col items-center justify-center gap-4">
+          <div class="w-56 h-72 sm:w-64 sm:h-80 rounded-[2px] bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-end p-5 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+            <div class="relative text-center">
+              <div class="font-artdeco text-6xl text-white/25 mb-3">LC</div>
+              <div class="font-artdeco text-2xl tracking-[0.06em] uppercase text-white">LUCIA CAMINOS</div>
+              <div class="text-[11px] uppercase tracking-wider text-[#f4a6ce] mt-0.5">Protagonist</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              (click)="viewMode.set('jason')"
+              class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] uppercase tracking-wider cursor-pointer"
+            >
+              ‹ Jason
+            </button>
+            <button
+              type="button"
+              (click)="viewMode.set('duo')"
+              class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] uppercase tracking-wider cursor-pointer"
+            >
+              Duo ›
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Bottom Bar: Shared Finances & Exit -->
+  <div class="relative px-6 pb-4 flex items-center justify-center">
+    @if (saveDetails(); as sd) {
+      <div class="flex flex-wrap items-center gap-4 px-4 py-1.5 rounded-[2px] bg-[#141820]/88 border border-white/15 shadow-xl text-xs">
+        <span class="flex items-center gap-1.5 font-comprime text-[14px] tracking-[0.05em] uppercase text-white">
+          <span class="text-[#f4a6ce]">♥</span>
+          TOGETHER ({{ sd.gangOpsTogether ?? 0 }}/4)
+        </span>
+        <span class="text-white/25">|</span>
+        <span class="flex items-center gap-1.5 tabular-nums">
+          <span class="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center">B</span>
+          <span>{{ formatMoney(sd.money.checking) }}</span>
+        </span>
+        <span class="text-white/25">|</span>
+        <span class="flex items-center gap-1.5 tabular-nums">
+          <span class="w-4 h-4 rounded-full bg-[#f4a6ce] text-[#141820] text-[10px] font-bold flex items-center justify-center">$</span>
+          <span>{{ formatMoney(sd.money.savings) }}</span>
+        </span>
+      </div>
+    }
+
+    <button
+      type="button"
+      (click)="exit.emit()"
+      class="absolute right-6 bottom-4 px-3 py-1 rounded-[2px] bg-[#141820]/85 hover:bg-white/15 border border-white/15 font-artdeco text-[14px] tracking-[0.06em] uppercase text-white/85 hover:text-white transition cursor-pointer"
+    >
+      EXIT
+    </button>
+  </div>
+</div>

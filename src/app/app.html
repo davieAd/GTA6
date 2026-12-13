@@ -175,18 +175,30 @@
     <nav class="flex items-center gap-6 sm:gap-8" aria-label="Pause menu">
       <button
         type="button"
-        disabled
-        class="font-artdeco text-[18px] tracking-[0.06em] uppercase text-white/35 cursor-not-allowed"
-        title="Coming soon"
+        (click)="activePauseTab.set('jason-lucia')"
+        class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
+        [class.text-[#f4a6ce]]="activePauseTab() === 'jason-lucia'"
+        [class.text-white/75]="activePauseTab() !== 'jason-lucia'"
+        [class.hover:text-white]="activePauseTab() !== 'jason-lucia'"
       >
         JASON &amp; LUCIA
+        @if (activePauseTab() === 'jason-lucia') {
+          <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+        }
       </button>
-      <span
-        class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase text-[#f4a6ce] py-2 cursor-default"
+      <button
+        type="button"
+        (click)="activePauseTab.set('map')"
+        class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
+        [class.text-[#f4a6ce]]="activePauseTab() === 'map'"
+        [class.text-white/75]="activePauseTab() !== 'map'"
+        [class.hover:text-white]="activePauseTab() !== 'map'"
       >
         MAP
-        <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
-      </span>
+        @if (activePauseTab() === 'map') {
+          <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+        }
+      </button>
       <button
         type="button"
         disabled
@@ -205,6 +217,14 @@
       </button>
     </nav>
   </header>
+
+  @if (activePauseTab() === 'jason-lucia') {
+    <app-jason-lucia
+      [saveDetails]="tracking.activeSaveDetails()"
+      (exit)="activePauseTab.set('map')"
+      (importSave)="storySaveInput.nativeElement.click()"
+    />
+  }
 
   <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
   <div class="fixed top-14 right-3 z-20 flex items-center gap-2">

@@ -189,8 +189,62 @@ export interface SaveCountEntry {
   locations?: string[];
 }
 
+export interface CharacterSaveProfile {
+  name: string;
+  fullName: string;
+  pocketCash?: number;
+  moneyEarned?: number;
+  timePlayedMs?: number;
+  timeInCombatMs?: number;
+  strengthLevelUps?: number;
+  cardioLevelUps?: number;
+  focusLevelUps?: number;
+  gymExercises?: number;
+  robberiesCommitted?: number;
+  cleanRobberies?: number;
+  vehiclesStolen?: number;
+  stealthTakedowns?: number;
+  timesWanted?: number;
+  crimesReported?: number;
+  totalAccuracyPct?: number;
+  favoriteVehicle?: string;
+  favoriteWeapon?: string;
+}
+
+export interface SaveStoryDetails {
+  title: string;
+  savedAt: number;
+  verified: boolean;
+  blocks: number;
+  storyCompletionPct?: number;
+  overallCompletionPct?: number;
+  timePlayedMs?: number;
+  timeTogetherMs?: number;
+  robberiesTogether?: number;
+  gangOpsTogether?: number;
+  money: {
+    jason?: number;
+    lucia?: number;
+    checking?: number;
+    savings?: number;
+  };
+  activity: {
+    wanted?: number;
+    deaths?: number;
+    shots?: number;
+    fish?: number;
+  };
+  jason: CharacterSaveProfile;
+  lucia: CharacterSaveProfile;
+  vehicles: { model: string; plate: string }[];
+  books: { name: string; status: string }[];
+  guns: { owner: string; name: string; status: string }[];
+  stats: { label: string; value: number | string | boolean }[];
+}
+
 export interface SaveProgressResult {
   markers: Map<string, boolean>;
   checklist: Map<string, boolean>;
   counts: Map<string, SaveCountEntry>;
+  details?: SaveStoryDetails;
 }

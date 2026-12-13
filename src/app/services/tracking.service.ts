@@ -4,6 +4,7 @@ import {
   FilterPreset,
   MapCategory,
   SaveProgressResult,
+  SaveStoryDetails,
   TrackingExportBundle,
   UserProfile,
 } from '../models/gtavi-map.model';
@@ -15,6 +16,7 @@ import {
 } from '../config/settings-defaults';
 
 const STORAGE_KEY = 'gtavi_offline_map_state_v1';
+const SAVE_DETAILS_STORAGE_KEY = 'gtavi_save_details_v1';
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +24,29 @@ const STORAGE_KEY = 'gtavi_offline_map_state_v1';
 export class TrackingService {
   readonly profiles = signal<UserProfile[]>([]);
   readonly activeProfileId = signal<string>('default');
+  readonly activeSaveDetails = signal<SaveStoryDetails | null>(this.loadSaveDetailsFromStorage());
+
+  private loadSaveDetailsFromStorage(): SaveStoryDetails | null {
+    try {
+      const raw = localStorage.getItem(SAVE_DETAILS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as SaveStoryDetails) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  setSaveDetails(details: SaveStoryDetails | null): void {
+    this.activeSaveDetails.set(details);
+    try {
+      if (details) {
+        localStorage.setItem(SAVE_DETAILS_STORAGE_KEY, JSON.stringify(details));
+      } else {
+        localStorage.removeItem(SAVE_DETAILS_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage quota errors for optional save details cache
+    }
+  }
 
   // Executable Auto-Save & Backup state (Documents\gtavi-map)
   readonly isExecutableMode = signal<boolean>(false);

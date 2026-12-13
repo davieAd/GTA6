@@ -35,6 +35,7 @@ import {
   RegionHoverWallHandle,
 } from './services/native-3d.service';
 import { DEFAULT_SIDEBAR_STATE } from './config/settings-defaults';
+import { JasonLuciaComponent } from './features/jason-lucia/jason-lucia.component';
 import { TrackingService } from './services/tracking.service';
 import {
   GTAVI_MAP_CONFIG,
@@ -48,7 +49,7 @@ let pmtilesProtocolRegistered = false;
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, JasonLuciaComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -152,6 +153,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly mapScaleLat = signal<number>(1);
 
   // Sidebars & Popovers
+  readonly activePauseTab = signal<'map' | 'jason-lucia'>('map');
   readonly leftSidebarOpen = signal<boolean>(true);
   readonly activeLeftTab = signal<
     'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about'
@@ -3143,7 +3145,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const res = await this.saveParser.parseSaveBytes(bytes);
+      const res = await this.saveParser.parseSaveBytes(bytes, file.name);
       this.pendingSaveResult = res;
 
       let added = 0;
@@ -3179,6 +3181,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   applyPendingSave(): void {
     if (this.pendingSaveResult) {
       this.tracking.applySaveProgress(this.pendingSaveResult);
+      this.tracking.setSaveDetails(this.pendingSaveResult.details ?? null);
       this.pendingSaveResult = null;
       this.saveDialogOpen.set(false);
       this.showToast('GTA VI save progress applied!', false);
