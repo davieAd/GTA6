@@ -113,6 +113,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private lastMouseUpdate = 0;
   private lastSpiderfyActive = false;
   private hoveredRegionId: string | number | null = null;
+  private readonly regionLabelSizes = new Map<string, { w: number; h: number }>();
   private initDataPromise: Promise<void> | null = null;
 
   readonly mapLoaded = signal<boolean>(false);
@@ -1717,7 +1718,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const foveaEffect = this.tracking.foveatedEffect();
     const foveaShape = this.tracking.foveatedShape();
     const foveaSize = this.tracking.foveatedSize();
-    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${foveaEffect},${foveaShape},${foveaSize},${this.overlayMarkersVersion}`;
+    const regionLabelsOn = this.tracking.regionLabelsEnabled();
+    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${foveaEffect},${foveaShape},${foveaSize},${regionLabelsOn},${this.overlayMarkersVersion}`;
     if (renderKey === this.overlayRenderKey) return;
     this.overlayRenderKey = renderKey;
 
@@ -1737,6 +1739,35 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     if (zoom < 10.8) {
       this.last3dHitTargets = [];
       return;
+    }
+
+    const labelBoxes: { minX: number; maxX: number; minY: number; maxY: number }[] = [];
+    if (regionLabelsOn && this.map.getLayer('region-labels')) {
+      const clampedZ = Math.max(8, Math.min(14.5, zoom));
+      const zoomScale = Math.pow(2, clampedZ - 8);
+      const renderedLabels = this.map.queryRenderedFeatures({ layers: ['region-labels'] });
+      const seenLabels = new Set<string>();
+      for (let i = 0; i < renderedLabels.length; i++) {
+        const feat = renderedLabels[i];
+        const imageId = feat.properties?.['imageId'] as string | undefined;
+        if (!imageId || seenLabels.has(imageId)) continue;
+        seenLabels.add(imageId);
+        const sz = this.regionLabelSizes.get(imageId);
+        const coords = (feat.geometry as GeoJSON.Point | undefined)?.coordinates;
+        if (!sz || !coords || coords.length < 2) continue;
+        const baseScale = Number(feat.properties?.['baseScale']) || 0.05;
+        const iconSize = baseScale * zoomScale;
+        const halfW = sz.w * iconSize * 0.25 + 4;
+        const halfH = sz.h * iconSize * 0.25 + 4;
+        const lpt = this.map.project([coords[0], coords[1]]);
+        if (!Number.isFinite(lpt.x) || !Number.isFinite(lpt.y)) continue;
+        labelBoxes.push({
+          minX: lpt.x - halfW,
+          maxX: lpt.x + halfW,
+          minY: lpt.y - halfH,
+          maxY: lpt.y + halfH,
+        });
+      }
     }
 
     const hits: typeof this.last3dHitTargets = [];
@@ -1872,10 +1903,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           const drawSize = Math.max(drawW, drawH);
           const dx = Math.round(pt.x - drawW * 0.5);
           const dy = Math.round(pt.y - drawH * 0.5);
-          if (item.collected) {
-            drawQueueCollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
-          } else if (outsideFovea && foveaEffect === 'fade') {
+          let overlapsLabel = false;
+          for (let li = 0; li < labelBoxes.length; li++) {
+            const lb = labelBoxes[li];
+            if (dx + drawW > lb.minX && dx < lb.maxX && dy + drawH > lb.minY && dy < lb.maxY) {
+              overlapsLabel = true;
+              break;
+            }
+          }
+          if (overlapsLabel || (outsideFovea && foveaEffect === 'fade')) {
             drawQueueFaded.push({ img: cached, dx, dy, w: drawW, h: drawH });
+          } else if (item.collected) {
+            drawQueueCollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
           } else {
             drawQueueUncollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
           }
@@ -2027,6 +2066,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
     });
 
+    this.regionLabelSizes.set(imageId, { w: canvas.width, h: canvas.height });
     this.map.addImage(imageId, ctx.getImageData(0, 0, canvas.width, canvas.height), {
       pixelRatio: 2,
     });
