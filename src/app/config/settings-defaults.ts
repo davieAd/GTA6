@@ -21,7 +21,7 @@ export function getDefaultFoveatedSettings(
   device: DeviceClass = getDeviceClass()
 ): FoveatedDeviceSettings {
   return device === 'mobile'
-    ? { effect: 'fade', shape: 'rounded-square', size: 0.84 }
+    ? { effect: 'fade', shape: 'rounded-square', size: 0.8 }
     : { effect: 'fade', shape: 'circle', size: 0.5 };
 }
 
