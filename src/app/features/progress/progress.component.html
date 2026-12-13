@@ -26,18 +26,33 @@
             [class.hover:opacity-100]="!isFocused"
             [style.background]="card.gradient"
           >
-            <!-- Stylized GTA VI Card Motif -->
-            <div
-              class="absolute inset-0 opacity-30 group-hover:opacity-45 transition-opacity"
-              [style.background]="'radial-gradient(circle at 50% 34%, ' + card.accent + '66 0%, transparent 64%)'"
-            ></div>
-            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span
-                class="font-artdeco text-[110px] leading-none tracking-[0.04em] text-white/12 group-hover:text-white/20 transition"
-              >
-                {{ deckIdx + 1 }}
-              </span>
-            </div>
+            @if (card.image) {
+              <!-- Card Artwork blended with pause-menu backdrop -->
+              <img
+                [src]="card.image"
+                [alt]="card.title"
+                loading="lazy"
+                class="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              />
+              <div
+                class="absolute inset-0 opacity-45 mix-blend-soft-light pointer-events-none"
+                [style.background]="card.gradient"
+              ></div>
+              <div class="absolute inset-0 bg-gradient-to-b from-[#2b193d]/35 via-transparent to-black/80 pointer-events-none"></div>
+            } @else {
+              <!-- Stylized GTA VI Card Motif -->
+              <div
+                class="absolute inset-0 opacity-30 group-hover:opacity-45 transition-opacity"
+                [style.background]="'radial-gradient(circle at 50% 34%, ' + card.accent + '66 0%, transparent 64%)'"
+              ></div>
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span
+                  class="font-artdeco text-[110px] leading-none tracking-[0.04em] text-white/12 group-hover:text-white/20 transition"
+                >
+                  {{ deckIdx + 1 }}
+                </span>
+              </div>
+            }
 
             <!-- Bottom Title Scrim -->
             <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/92 via-black/68 to-transparent px-4 pt-12 pb-3.5">

@@ -18,6 +18,7 @@ export interface ProgressCardConfig {
   subtitle: string;
   gradient: string;
   accent: string;
+  image?: string;
   requiresSave?: boolean;
 }
 
@@ -28,6 +29,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Overall story, time & career metrics',
     gradient: 'linear-gradient(160deg, #162447 0%, #1f4068 45%, #3b1c4a 100%)',
     accent: '#38bdf8',
+    image: 'assets/images/progress/stats.png',
     requiresSave: true,
   },
   {
@@ -36,6 +38,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Saved garage, plates & fleet',
     gradient: 'linear-gradient(160deg, #69141c 0%, #991b1b 45%, #2b131d 100%)',
     accent: '#f87171',
+    image: 'assets/images/progress/vehicles.png',
   },
   {
     id: 'weapons',
@@ -43,6 +46,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Owned & unlocked firearms',
     gradient: 'linear-gradient(160deg, #1e232a 0%, #374151 50%, #111827 100%)',
     accent: '#cbd5e1',
+    image: 'assets/images/progress/weapons.png',
     requiresSave: true,
   },
   {
@@ -51,6 +55,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Leonida wildlife & legendary species',
     gradient: 'linear-gradient(160deg, #1d3b22 0%, #3f6212 48%, #142617 100%)',
     accent: '#a3e635',
+    image: 'assets/images/progress/animals.png',
   },
   {
     id: 'equipment',
@@ -65,6 +70,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Cards, murals, relics & secrets',
     gradient: 'linear-gradient(160deg, #523b12 0%, #854d0e 45%, #241b0f 100%)',
     accent: '#fbbf24',
+    image: 'assets/images/progress/collections.png',
   },
   {
     id: 'activities',
