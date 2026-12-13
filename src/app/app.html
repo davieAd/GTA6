@@ -206,14 +206,6 @@
       </button>
       <button
         type="button"
-        disabled
-        class="font-artdeco text-[18px] tracking-[0.06em] uppercase text-white/35 cursor-not-allowed"
-        title="Coming soon"
-      >
-        BRIEF
-      </button>
-      <button
-        type="button"
         (click)="activePauseTab.set('progress')"
         class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
         [class.text-[#f4a6ce]]="activePauseTab() === 'progress'"
@@ -225,21 +217,19 @@
           <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
         }
       </button>
-      @if (isLocalDev) {
-        <button
-          type="button"
-          (click)="activePauseTab.set('save-edit')"
-          class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
-          [class.text-[#4ade80]]="activePauseTab() === 'save-edit'"
-          [class.text-emerald-300/80]="activePauseTab() !== 'save-edit'"
-          [class.hover:text-emerald-200]="activePauseTab() !== 'save-edit'"
-        >
-          SAVE EDIT
-          @if (activePauseTab() === 'save-edit') {
-            <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#4ade80] shadow-[0_0_8px_#4ade80]"></span>
-          }
-        </button>
-      }
+      <button
+        type="button"
+        (click)="activePauseTab.set('save-edit')"
+        class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
+        [class.text-[#4ade80]]="activePauseTab() === 'save-edit'"
+        [class.text-emerald-300/80]="activePauseTab() !== 'save-edit'"
+        [class.hover:text-emerald-200]="activePauseTab() !== 'save-edit'"
+      >
+        SAVE EDIT
+        @if (activePauseTab() === 'save-edit') {
+          <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#4ade80] shadow-[0_0_8px_#4ade80]"></span>
+        }
+      </button>
     </nav>
   </header>
 
@@ -257,7 +247,7 @@
       (importSave)="storySaveInput.click()"
     />
   }
-  @if (isLocalDev && activePauseTab() === 'save-edit') {
+  @if (activePauseTab() === 'save-edit') {
     <app-save-edit (exit)="activePauseTab.set('map')" />
   }
   <input #storySaveInput type="file" class="hidden" (change)="onSaveFileSelected($event)" />
