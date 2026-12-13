@@ -3,9 +3,14 @@
     <!-- Top Header & Actions -->
     <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#f4a6ce]/70">
       <div class="flex items-center gap-3">
-        <span class="px-2 py-0.5 rounded-[2px] bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wider text-amber-300">
-          Dev Only
-        </span>
+        <div class="flex flex-col gap-1">
+          <span class="px-2 py-0.5 rounded-[2px] bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wider text-amber-300 text-center">
+            Dev Only
+          </span>
+          <span class="px-2 py-0.5 rounded-[2px] bg-[#f4a6ce]/15 border border-[#f4a6ce]/40 text-[10px] font-bold uppercase tracking-wider text-[#f4a6ce] text-center">
+            In progress
+          </span>
+        </div>
         <div>
           <h2 class="font-artdeco text-[30px] leading-none tracking-[0.05em] uppercase text-white">
             SAVE EDITOR
@@ -66,6 +71,12 @@
           </button>
         }
       </div>
+    </div>
+
+    <!-- Work-in-progress & Backup Disclaimer -->
+    <div class="px-3.5 py-2 rounded-[2px] bg-amber-950/55 border border-amber-400/40 text-xs text-amber-100 flex items-center gap-2">
+      <span class="font-bold uppercase tracking-wider text-amber-300 shrink-0">In progress:</span>
+      <span>Always make a backup of your save file before editing or replacing it. I am not responsible for any broken or corrupted save games.</span>
     </div>
 
     @if (errorMessage()) {
