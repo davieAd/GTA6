@@ -11,6 +11,7 @@ import {
   computed,
   effect,
   inject,
+  isDevMode,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -73,6 +74,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private markerPopup: maplibregl.Popup | null = null;
   private selectedRingMarker: maplibregl.Marker | null = null;
   private selectedRingKey: string | null = null;
+  private boundsTransformMarkers: maplibregl.Marker[] = [];
   private native3dLayer: Native3DLayerHandle | null = null;
   private hoverWall3dLayer: RegionHoverWallHandle | null = null;
   private native3dAbort: AbortController | null = null;
@@ -109,6 +111,45 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly sidebarIconUrls = signal<Record<string, string>>({});
   readonly loading3D = signal<boolean>(false);
   readonly error3D = signal<string | null>(null);
+
+  // Temporary Region Bounds Alignment Debug Controls (local dev only)
+  readonly isLocalDev = isDevMode();
+  readonly showBoundsDebugPanel = signal<boolean>(false);
+  readonly boundsDebugShowAll = signal<boolean>(false);
+  readonly boundsDebugTargetId = signal<number | null>(null);
+  readonly boundsDebugSearch = signal<string>('');
+  readonly boundsOffsetLng = signal<number>(0);
+  readonly boundsOffsetLat = signal<number>(0);
+  readonly boundsScaleLng = signal<number>(1);
+  readonly boundsScaleLat = signal<number>(1);
+  readonly boundsRotateDeg = signal<number>(0);
+  private readonly perRegionTransforms = new Map<
+    number,
+    { ox: number; oy: number; sx: number; sy: number; rot: number }
+  >();
+  private readonly perRegionDebugColors = new Map<number, string>();
+  private debugColorCounter = 0;
+
+  readonly boundsDebugRegions = computed(() => {
+    const q = this.boundsDebugSearch().trim().toLowerCase();
+    const feats = this.mapData.regionBoundaries().features;
+    return feats
+      .map((f) => ({
+        id: Number(f.properties?.['id']),
+        title: String(f.properties?.['title'] || f.properties?.['id'] || ''),
+        level: Number(f.properties?.['level'] ?? 2),
+        centerX: Number(f.properties?.['centerX'] ?? -0.68),
+        centerY: Number(f.properties?.['centerY'] ?? 0.72),
+      }))
+      .filter((r) => Number.isFinite(r.id) && (!q || r.title.toLowerCase().includes(q)))
+      .sort((a, b) => a.level - b.level || a.title.localeCompare(b.title));
+  });
+
+  // Temporary 3D Map Alignment Debug Controls
+  readonly mapOffsetLng = signal<number>(0);
+  readonly mapOffsetLat = signal<number>(0);
+  readonly mapScaleLng = signal<number>(1);
+  readonly mapScaleLat = signal<number>(1);
 
   // Sidebars & Popovers
   readonly leftSidebarOpen = signal<boolean>(true);
@@ -604,6 +645,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
     for (const m of this.distanceHandleMarkers) m.remove();
     this.distanceHandleMarkers = [];
+    this.clearBoundsTransformHandles();
     this.selectedRingMarker?.remove();
     this.selectedRingMarker = null;
     this.radiusHandleMarker?.remove();
@@ -961,7 +1003,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     // 0. Region Boundaries & Hover Highlighting (Levels 1: Counties, 2: Areas/Cities, 3: Districts/Subdistricts)
     this.map.addSource('region-boundaries-source', {
       type: 'geojson',
-      data: this.mapData.regionBoundaries(),
+      data: this.getTransformedBoundaries(),
       generateId: true,
     });
 
@@ -1058,7 +1100,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           const regionId = bestHit.properties?.['id'];
           const fullFeat =
             regionId !== undefined
-              ? this.mapData.regionBoundaries().features.find((f) => f.properties?.['id'] === regionId)
+              ? this.getTransformedBoundaries().features.find((f) => f.properties?.['id'] === regionId)
               : undefined;
           const geom = (fullFeat?.geometry ?? bestHit.geometry) as
             | GeoJSON.Polygon
@@ -1196,6 +1238,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         'circle-color': '#38bdf8',
         'circle-stroke-width': 1.5,
         'circle-stroke-color': '#ffffff',
+      },
+    });
+
+    // 5b. Bounds Debug Free-Transform Bounding Box
+    this.map.addSource('bounds-debug-box-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'bounds-debug-box-line',
+      type: 'line',
+      source: 'bounds-debug-box-source',
+      paint: {
+        'line-color': '#38bdf8',
+        'line-width': 1.8,
+        'line-dasharray': [3, 2],
       },
     });
 
@@ -1622,7 +1680,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       | maplibregl.GeoJSONSource
       | undefined;
     if (boundarySrc) {
-      boundarySrc.setData(this.mapData.regionBoundaries());
+      boundarySrc.setData(this.getTransformedBoundaries());
     }
 
     const src = this.map.getSource('regions-source') as maplibregl.GeoJSONSource | undefined;
@@ -2081,6 +2139,606 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       const next = Math.round(this.tracking.ssaoHeight() + (up ? step : -step));
       this.setSsaoHeight(Math.max(0, Math.min(1000, next)));
     }
+  }
+
+  private getTransformedBoundaries(): GeoJSON.FeatureCollection {
+    const raw = this.mapData.regionBoundaries();
+    const ox = this.boundsOffsetLng();
+    const oy = this.boundsOffsetLat();
+    const sx = this.boundsScaleLng();
+    const sy = this.boundsScaleLat();
+    const rot = this.boundsRotateDeg();
+    const hasGlobal = ox !== 0 || oy !== 0 || sx !== 1 || sy !== 1 || rot !== 0;
+    const hasPerRegion = this.perRegionTransforms.size > 0;
+    if (!hasGlobal && !hasPerRegion) {
+      return raw;
+    }
+
+    const scanBounds = (coords: any) => {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const scan = (c: any) => {
+        if (typeof c[0] === 'number') {
+          if (c[0] < minX) minX = c[0];
+          if (c[0] > maxX) maxX = c[0];
+          if (c[1] < minY) minY = c[1];
+          if (c[1] > maxY) maxY = c[1];
+        } else {
+          for (const child of c) scan(child);
+        }
+      };
+      scan(coords);
+      return {
+        cx: Number.isFinite(minX) ? (minX + maxX) / 2 : -0.68,
+        cy: Number.isFinite(minY) ? (minY + maxY) / 2 : 0.72,
+      };
+    };
+
+    let gCx = -0.68;
+    let gCy = 0.72;
+    if (hasGlobal) {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      const scanAll = (c: any) => {
+        if (typeof c[0] === 'number') {
+          if (c[0] < minX) minX = c[0];
+          if (c[0] > maxX) maxX = c[0];
+          if (c[1] < minY) minY = c[1];
+          if (c[1] > maxY) maxY = c[1];
+        } else {
+          for (const child of c) scanAll(child);
+        }
+      };
+      for (const f of raw.features) {
+        if (f.geometry && 'coordinates' in f.geometry) {
+          scanAll((f.geometry as any).coordinates);
+        }
+      }
+      gCx = Number.isFinite(minX) ? (minX + maxX) / 2 : -0.68;
+      gCy = Number.isFinite(minY) ? (minY + maxY) / 2 : 0.72;
+    }
+
+    return {
+      type: 'FeatureCollection',
+      features: raw.features.map((f) => {
+        if (!f.geometry || !('coordinates' in f.geometry)) return f;
+        const regId = Number(f.properties?.['id']);
+        const regTx = Number.isFinite(regId) ? this.perRegionTransforms.get(regId) : undefined;
+        if (!hasGlobal && !regTx) return f;
+
+        let coords = (f.geometry as any).coordinates;
+        if (hasGlobal) {
+          const gRad = (rot * Math.PI) / 180;
+          const gCos = Math.cos(gRad);
+          const gSin = Math.sin(gRad);
+          const txGlobal = (c: any): any => {
+            if (typeof c[0] !== 'number') return c.map(txGlobal);
+            const dx = (c[0] - gCx) * sx;
+            const dy = (c[1] - gCy) * sy;
+            return [gCx + dx * gCos - dy * gSin + ox, gCy + dx * gSin + dy * gCos + oy];
+          };
+          coords = txGlobal(coords);
+        }
+        if (
+          regTx &&
+          (regTx.ox !== 0 || regTx.oy !== 0 || regTx.sx !== 1 || regTx.sy !== 1 || regTx.rot !== 0)
+        ) {
+          const { cx, cy } = scanBounds(coords);
+          const rRad = (regTx.rot * Math.PI) / 180;
+          const rCos = Math.cos(rRad);
+          const rSin = Math.sin(rRad);
+          const txReg = (c: any): any => {
+            if (typeof c[0] !== 'number') return c.map(txReg);
+            const dx = (c[0] - cx) * regTx.sx;
+            const dy = (c[1] - cy) * regTx.sy;
+            return [cx + dx * rCos - dy * rSin + regTx.ox, cy + dx * rSin + dy * rCos + regTx.oy];
+          };
+          coords = txReg(coords);
+        }
+
+        return {
+          ...f,
+          geometry: {
+            ...f.geometry,
+            coordinates: coords,
+          } as GeoJSON.Geometry,
+        };
+      }),
+    };
+  }
+
+  private syncBoundsDebugToMap(): void {
+    if (!this.map) return;
+    const data = this.getTransformedBoundaries();
+    const src = this.map.getSource('region-boundaries-source') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (src) {
+      src.setData(data);
+    }
+    const showAll = this.boundsDebugShowAll();
+    const targetId = this.boundsDebugTargetId();
+    const opacityExpr: any =
+      targetId !== null
+        ? [
+            'case',
+            ['==', ['get', 'id'], targetId],
+            0.95,
+            ['boolean', ['feature-state', 'hover'], false],
+            0.9,
+            showAll ? 0.35 : 0,
+          ]
+        : [
+            'case',
+            ['boolean', ['feature-state', 'hover'], false],
+            0.9,
+            showAll ? 0.45 : 0,
+          ];
+    const colorPairs: any[] = [];
+    for (const [regId, hex] of this.perRegionDebugColors.entries()) {
+      colorPairs.push(regId, hex);
+    }
+    if (targetId !== null && !this.perRegionDebugColors.has(targetId)) {
+      colorPairs.push(targetId, '#ff4fa3');
+    }
+    const colorExpr: any =
+      colorPairs.length > 0 ? ['match', ['get', 'id'], ...colorPairs, '#FFFFFF'] : '#FFFFFF';
+    for (const id of [
+      'region-boundaries-line-1',
+      'region-boundaries-line-2',
+      'region-boundaries-line-3',
+    ]) {
+      if (this.map.getLayer(id)) {
+        this.map.setPaintProperty(id, 'line-opacity', opacityExpr);
+        this.map.setPaintProperty(id, 'line-color', colorExpr);
+      }
+    }
+    this.syncBoundsTransformBox();
+    this.map.triggerRepaint();
+  }
+
+  private ensureUniqueDebugColor(regionId: number): void {
+    if (this.perRegionDebugColors.has(regionId)) return;
+    // Golden-angle hue distribution so every edited region gets a distinct, never-reused color
+    const hue = (this.debugColorCounter++ * 137.508) % 360;
+    const h = hue / 60;
+    const c = 0.78;
+    const x = c * (1 - Math.abs((h % 2) - 1));
+    const m = 0.2;
+    let r = 0, g = 0, b = 0;
+    if (h < 1) { r = c; g = x; }
+    else if (h < 2) { r = x; g = c; }
+    else if (h < 3) { g = c; b = x; }
+    else if (h < 4) { g = x; b = c; }
+    else if (h < 5) { r = x; b = c; }
+    else { r = c; b = x; }
+    const toHex = (v: number) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+    this.perRegionDebugColors.set(regionId, `#${toHex(r)}${toHex(g)}${toHex(b)}`);
+  }
+
+  private clearBoundsTransformHandles(): void {
+    for (const mk of this.boundsTransformMarkers) mk.remove();
+    this.boundsTransformMarkers = [];
+  }
+
+  private getFeatureBBox(feat: GeoJSON.Feature): [number, number, number, number] | null {
+    if (!feat.geometry || !('coordinates' in feat.geometry)) return null;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    const scan = (c: any) => {
+      if (typeof c[0] === 'number') {
+        if (c[0] < minX) minX = c[0];
+        if (c[0] > maxX) maxX = c[0];
+        if (c[1] < minY) minY = c[1];
+        if (c[1] > maxY) maxY = c[1];
+      } else {
+        for (const child of c) scan(child);
+      }
+    };
+    scan((feat.geometry as any).coordinates);
+    return Number.isFinite(minX) ? [minX, minY, maxX, maxY] : null;
+  }
+
+  private syncBoundsTransformBox(rebuildHandles = true): void {
+    if (!this.map) return;
+    const boxSrc = this.map.getSource('bounds-debug-box-source') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    const targetId = this.boundsDebugTargetId();
+    if (targetId === null) {
+      boxSrc?.setData({ type: 'FeatureCollection', features: [] });
+      this.clearBoundsTransformHandles();
+      return;
+    }
+
+    const data = this.getTransformedBoundaries();
+    const feat = data.features.find((f) => Number(f.properties?.['id']) === targetId);
+    const bbox = feat ? this.getFeatureBBox(feat) : null;
+    if (!bbox) {
+      boxSrc?.setData({ type: 'FeatureCollection', features: [] });
+      this.clearBoundsTransformHandles();
+      return;
+    }
+
+    const [minX, minY, maxX, maxY] = bbox;
+    const cx = (minX + maxX) / 2;
+    const cy = (minY + maxY) / 2;
+
+    boxSrc?.setData({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          geometry: {
+            type: 'Polygon',
+            coordinates: [
+              [
+                [minX, minY],
+                [maxX, minY],
+                [maxX, maxY],
+                [minX, maxY],
+                [minX, minY],
+              ],
+            ],
+          },
+          properties: {},
+        },
+      ],
+    });
+
+    if (!rebuildHandles) return;
+    this.clearBoundsTransformHandles();
+
+    const baseFeat = this.mapData
+      .regionBoundaries()
+      .features.find((f) => Number(f.properties?.['id']) === targetId);
+    const baseBBox = baseFeat ? this.getFeatureBBox(baseFeat) : null;
+    if (!baseBBox) return;
+    const baseW = Math.max(1e-5, baseBBox[2] - baseBBox[0]);
+    const baseH = Math.max(1e-5, baseBBox[3] - baseBBox[1]);
+    const baseCx = (baseBBox[0] + baseBBox[2]) / 2;
+    const baseCy = (baseBBox[1] + baseBBox[3]) / 2;
+
+    // 1. Center Move Handle
+    const moveEl = document.createElement('div');
+    moveEl.className = 'bounds-move-handle';
+    moveEl.title = 'Drag to move region';
+    const moveMarker = new maplibregl.Marker({ element: moveEl, draggable: true, anchor: 'center' })
+      .setLngLat([cx, cy])
+      .addTo(this.map);
+
+    let dragStartCur = { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0 };
+    let dragStartLngLat = { lng: cx, lat: cy };
+    moveMarker.on('dragstart', () => {
+      dragStartCur = this.perRegionTransforms.get(targetId) ?? { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0 };
+      dragStartLngLat = moveMarker.getLngLat();
+    });
+    moveMarker.on('drag', () => {
+      const ll = moveMarker.getLngLat();
+      const dx = ll.lng - dragStartLngLat.lng;
+      const dy = ll.lat - dragStartLngLat.lat;
+      this.ensureUniqueDebugColor(targetId);
+      this.perRegionTransforms.set(targetId, {
+        ...dragStartCur,
+        ox: Math.round((dragStartCur.ox + dx) * 10000) / 10000,
+        oy: Math.round((dragStartCur.oy + dy) * 10000) / 10000,
+      });
+      this.syncBoundsDebugOnlyData();
+    });
+    moveMarker.on('dragend', () => {
+      this.syncBoundsTransformBox(true);
+    });
+    this.boundsTransformMarkers.push(moveMarker);
+
+    // 2. 8 Resize Handles (Photoshop Free Transform style)
+    type HandleKind = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';
+    const handleDefs: Array<{ kind: HandleKind; lng: number; lat: number; xSign: -1 | 0 | 1; ySign: -1 | 0 | 1 }> = [
+      { kind: 'nw', lng: minX, lat: maxY, xSign: -1, ySign: 1 },
+      { kind: 'n', lng: cx, lat: maxY, xSign: 0, ySign: 1 },
+      { kind: 'ne', lng: maxX, lat: maxY, xSign: 1, ySign: 1 },
+      { kind: 'e', lng: maxX, lat: cy, xSign: 1, ySign: 0 },
+      { kind: 'se', lng: maxX, lat: minY, xSign: 1, ySign: -1 },
+      { kind: 's', lng: cx, lat: minY, xSign: 0, ySign: -1 },
+      { kind: 'sw', lng: minX, lat: minY, xSign: -1, ySign: -1 },
+      { kind: 'w', lng: minX, lat: cy, xSign: -1, ySign: 0 },
+    ];
+
+    for (const h of handleDefs) {
+      const el = document.createElement('div');
+      el.className = 'bounds-transform-handle';
+      el.title = `Drag to resize (${h.kind.toUpperCase()})`;
+      const mk = new maplibregl.Marker({ element: el, draggable: true, anchor: 'center' })
+        .setLngLat([h.lng, h.lat])
+        .addTo(this.map);
+
+      let startBBox: [number, number, number, number] = [minX, minY, maxX, maxY];
+      mk.on('dragstart', () => {
+        const curData = this.getTransformedBoundaries();
+        const curFeat = curData.features.find((f) => Number(f.properties?.['id']) === targetId);
+        startBBox = (curFeat ? this.getFeatureBBox(curFeat) : null) ?? [minX, minY, maxX, maxY];
+      });
+      mk.on('drag', () => {
+        const ll = mk.getLngLat();
+        let nextMinX = startBBox[0];
+        let nextMinY = startBBox[1];
+        let nextMaxX = startBBox[2];
+        let nextMaxY = startBBox[3];
+        if (h.xSign === -1) nextMinX = Math.min(ll.lng, nextMaxX - 1e-4);
+        if (h.xSign === 1) nextMaxX = Math.max(ll.lng, nextMinX + 1e-4);
+        if (h.ySign === -1) nextMinY = Math.min(ll.lat, nextMaxY - 1e-4);
+        if (h.ySign === 1) nextMaxY = Math.max(ll.lat, nextMinY + 1e-4);
+
+        const nextSx = Math.round(((nextMaxX - nextMinX) / baseW) * 10000) / 10000;
+        const nextSy = Math.round(((nextMaxY - nextMinY) / baseH) * 10000) / 10000;
+        const nextOx = Math.round(((nextMinX + nextMaxX) / 2 - baseCx) * 10000) / 10000;
+        const nextOy = Math.round(((nextMinY + nextMaxY) / 2 - baseCy) * 10000) / 10000;
+
+        const curReg = this.perRegionTransforms.get(targetId);
+        this.ensureUniqueDebugColor(targetId);
+        this.perRegionTransforms.set(targetId, {
+          ox: nextOx,
+          oy: nextOy,
+          sx: Math.max(0.1, nextSx),
+          sy: Math.max(0.1, nextSy),
+          rot: curReg?.rot ?? 0,
+        });
+        this.syncBoundsDebugOnlyData();
+      });
+      mk.on('dragend', () => {
+        this.syncBoundsTransformBox(true);
+      });
+      this.boundsTransformMarkers.push(mk);
+    }
+
+    // 3. Top Rotation Handle (Photoshop Free Transform)
+    const rotHandleLat = maxY + Math.max(0.008, (maxY - minY) * 0.16);
+    const rotEl = document.createElement('div');
+    rotEl.className = 'bounds-rotate-handle';
+    rotEl.title = 'Drag to rotate region';
+    const rotMk = new maplibregl.Marker({ element: rotEl, draggable: true, anchor: 'center' })
+      .setLngLat([cx, rotHandleLat])
+      .addTo(this.map);
+
+    let rotStartAngle = 0;
+    let rotStartBase = { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0 };
+    rotMk.on('dragstart', () => {
+      rotStartBase = this.perRegionTransforms.get(targetId) ?? { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0 };
+      const ll = rotMk.getLngLat();
+      rotStartAngle = Math.atan2(ll.lat - cy, ll.lng - cx);
+    });
+    rotMk.on('drag', () => {
+      const ll = rotMk.getLngLat();
+      const angle = Math.atan2(ll.lat - cy, ll.lng - cx);
+      const deltaDeg = ((angle - rotStartAngle) * 180) / Math.PI;
+      const nextRot = Math.round((rotStartBase.rot + deltaDeg) * 100) / 100;
+      this.ensureUniqueDebugColor(targetId);
+      this.perRegionTransforms.set(targetId, { ...rotStartBase, rot: nextRot });
+      this.syncBoundsDebugOnlyData();
+    });
+    rotMk.on('dragend', () => {
+      this.syncBoundsTransformBox(true);
+    });
+    this.boundsTransformMarkers.push(rotMk);
+  }
+
+  private syncBoundsDebugOnlyData(): void {
+    if (!this.map) return;
+    const data = this.getTransformedBoundaries();
+    const src = this.map.getSource('region-boundaries-source') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    src?.setData(data);
+    this.syncBoundsDebugColors();
+    this.syncBoundsTransformBox(false);
+    this.map.triggerRepaint();
+  }
+
+  private syncBoundsDebugColors(): void {
+    if (!this.map) return;
+    const targetId = this.boundsDebugTargetId();
+    const colorPairs: any[] = [];
+    for (const [regId, hex] of this.perRegionDebugColors.entries()) {
+      colorPairs.push(regId, hex);
+    }
+    if (targetId !== null && !this.perRegionDebugColors.has(targetId)) {
+      colorPairs.push(targetId, '#ff4fa3');
+    }
+    const colorExpr: any =
+      colorPairs.length > 0 ? ['match', ['get', 'id'], ...colorPairs, '#FFFFFF'] : '#FFFFFF';
+    for (const id of [
+      'region-boundaries-line-1',
+      'region-boundaries-line-2',
+      'region-boundaries-line-3',
+    ]) {
+      if (this.map.getLayer(id)) {
+        this.map.setPaintProperty(id, 'line-color', colorExpr);
+      }
+    }
+  }
+
+  activeBoundsDebugParam(kind: 'ox' | 'oy' | 'sx' | 'sy' | 'rot'): number {
+    const targetId = this.boundsDebugTargetId();
+    if (targetId !== null) {
+      const reg = this.perRegionTransforms.get(targetId) ?? { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0 };
+      return kind === 'ox'
+        ? reg.ox
+        : kind === 'oy'
+          ? reg.oy
+          : kind === 'sx'
+            ? reg.sx
+            : kind === 'sy'
+              ? reg.sy
+              : reg.rot;
+    }
+    return kind === 'ox'
+      ? this.boundsOffsetLng()
+      : kind === 'oy'
+        ? this.boundsOffsetLat()
+        : kind === 'sx'
+          ? this.boundsScaleLng()
+          : kind === 'sy'
+            ? this.boundsScaleLat()
+            : this.boundsRotateDeg();
+  }
+
+  selectBoundsDebugTarget(rawVal: string | number | null): void {
+    const id = rawVal === null || rawVal === '' || rawVal === 'all' ? null : Number(rawVal);
+    const validId = id !== null && Number.isFinite(id) ? id : null;
+    this.boundsDebugTargetId.set(validId);
+    if (validId !== null && this.map) {
+      const reg = this.boundsDebugRegions().find((r) => r.id === validId);
+      if (reg) {
+        const zoom = reg.level <= 1 ? 10.2 : reg.level === 2 ? 11.8 : 13.4;
+        this.map.flyTo({ center: [reg.centerX, reg.centerY], zoom, duration: 450 });
+      }
+    }
+    this.syncBoundsDebugToMap();
+  }
+
+  setBoundsDebugParam(
+    kind: 'ox' | 'oy' | 'sx' | 'sy' | 'rot',
+    value: number
+  ): void {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return;
+    const targetId = this.boundsDebugTargetId();
+    if (targetId !== null) {
+      this.ensureUniqueDebugColor(targetId);
+      const cur = this.perRegionTransforms.get(targetId) ?? { ox: 0, oy: 0, sx: 1, sy: 1, rot: 0 };
+      const next = { ...cur };
+      if (kind === 'ox') next.ox = num;
+      else if (kind === 'oy') next.oy = num;
+      else if (kind === 'sx') next.sx = Math.max(0.1, num);
+      else if (kind === 'sy') next.sy = Math.max(0.1, num);
+      else next.rot = num;
+      this.perRegionTransforms.set(targetId, next);
+    } else {
+      if (kind === 'ox') this.boundsOffsetLng.set(num);
+      else if (kind === 'oy') this.boundsOffsetLat.set(num);
+      else if (kind === 'sx') this.boundsScaleLng.set(Math.max(0.1, num));
+      else if (kind === 'sy') this.boundsScaleLat.set(Math.max(0.1, num));
+      else this.boundsRotateDeg.set(num);
+    }
+    this.syncBoundsDebugToMap();
+  }
+
+  onBoundsDebugWheel(
+    event: WheelEvent,
+    kind: 'ox' | 'oy' | 'sx' | 'sy' | 'rot'
+  ): void {
+    event.preventDefault();
+    const up = event.deltaY < 0;
+    const isOffset = kind === 'ox' || kind === 'oy';
+    const step =
+      kind === 'rot'
+        ? event.shiftKey
+          ? 0.1
+          : 0.5
+        : isOffset
+          ? event.shiftKey
+            ? 0.0002
+            : 0.002
+          : event.shiftKey
+            ? 0.001
+            : 0.01;
+    const cur = this.activeBoundsDebugParam(kind);
+    const next = Math.round((cur + (up ? step : -step)) * 10000) / 10000;
+    this.setBoundsDebugParam(kind, next);
+  }
+
+  toggleBoundsDebugShowAll(): void {
+    this.boundsDebugShowAll.set(!this.boundsDebugShowAll());
+    this.syncBoundsDebugToMap();
+  }
+
+  resetBoundsDebug(): void {
+    const targetId = this.boundsDebugTargetId();
+    if (targetId !== null) {
+      this.perRegionTransforms.delete(targetId);
+    } else {
+      this.boundsOffsetLng.set(0);
+      this.boundsOffsetLat.set(0);
+      this.boundsScaleLng.set(1);
+      this.boundsScaleLat.set(1);
+      this.boundsRotateDeg.set(0);
+      this.perRegionTransforms.clear();
+    }
+    this.syncBoundsDebugToMap();
+  }
+
+  downloadTransformedBoundaries(): void {
+    const json = JSON.stringify(this.getTransformedBoundaries(), null, 2) + '\n';
+    const blob = new Blob([json], { type: 'application/geo+json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'region-boundaries.geojson';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  jumpToBoundsDebugAnchor(anchor: 'nw' | 'ne' | 'center' | 'south'): void {
+    if (!this.map) return;
+    const targets: Record<'nw' | 'ne' | 'center' | 'south', { center: [number, number]; zoom: number }> = {
+      nw: { center: [-0.855, 0.87], zoom: 13 },
+      ne: { center: [-0.61, 1.145], zoom: 13.5 },
+      center: { center: [-0.454, 0.674], zoom: 14 },
+      south: { center: [-0.635, 0.315], zoom: 13 },
+    };
+    const t = targets[anchor];
+    this.map.flyTo({ center: t.center, zoom: t.zoom, duration: 500 });
+  }
+
+  private syncMapDebugTransform(): void {
+    this.native3dLayer?.setDebugTransform(
+      this.mapOffsetLng(),
+      this.mapOffsetLat(),
+      this.mapScaleLng(),
+      this.mapScaleLat()
+    );
+  }
+
+  setMapDebugParam(kind: 'ox' | 'oy' | 'sx' | 'sy', value: number): void {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return;
+    if (kind === 'ox') this.mapOffsetLng.set(num);
+    else if (kind === 'oy') this.mapOffsetLat.set(num);
+    else if (kind === 'sx') this.mapScaleLng.set(Math.max(0.1, num));
+    else this.mapScaleLat.set(Math.max(0.1, num));
+    this.syncMapDebugTransform();
+  }
+
+  onMapDebugWheel(event: WheelEvent, kind: 'ox' | 'oy' | 'sx' | 'sy'): void {
+    event.preventDefault();
+    const up = event.deltaY < 0;
+    const isOffset = kind === 'ox' || kind === 'oy';
+    const step = isOffset ? (event.shiftKey ? 0.0002 : 0.002) : event.shiftKey ? 0.001 : 0.01;
+    const cur =
+      kind === 'ox'
+        ? this.mapOffsetLng()
+        : kind === 'oy'
+          ? this.mapOffsetLat()
+          : kind === 'sx'
+            ? this.mapScaleLng()
+            : this.mapScaleLat();
+    const next = Math.round((cur + (up ? step : -step)) * 10000) / 10000;
+    this.setMapDebugParam(kind, next);
+  }
+
+  resetMapDebug(): void {
+    this.mapOffsetLng.set(0);
+    this.mapOffsetLat.set(0);
+    this.mapScaleLng.set(1);
+    this.mapScaleLat.set(1);
+    this.syncMapDebugTransform();
   }
 
   // Wildlife Selection

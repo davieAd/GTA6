@@ -16,6 +16,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   setSsaoMode(mode: 'on' | 'debug' | 'off'): void;
   setSsaoStrength(strength: number): void;
   setSsaoHeight(height: number): void;
+  setDebugTransform(oxDeg: number, oyDeg: number, sx: number, sy: number): void;
   dispose(): void;
 }
 
@@ -460,6 +461,21 @@ export class Native3DService {
       setSsaoHeight(height: number) {
         const clamped = Number.isFinite(height) ? Math.max(0, height) : 24;
         aoUniforms.uAoHeight.value = clamped;
+        mapRef?.triggerRepaint();
+      },
+      setDebugTransform(oxDeg: number, oyDeg: number, sx: number, sy: number) {
+        const oxMerc = oxDeg / 360;
+        const oyMerc = -oyDeg / 360;
+        const wx = w * sx;
+        const wy = w * sy;
+        const cx = tx + w * 0; // anchor at world origin
+        const cy = ty;
+        worldMatrix.set(
+          wx, 0, 0, cx + oxMerc,
+          0, 0, wy, cy + oyMerc,
+          0, w, 0, 0,
+          0, 0, 0, 1
+        );
         mapRef?.triggerRepaint();
       },
       async setTheme(theme: 'day' | 'night') {
