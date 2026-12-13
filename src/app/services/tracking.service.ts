@@ -11,6 +11,9 @@ import {
 
 import {
   DEFAULT_AUTO_DAY_NIGHT,
+  DEFAULT_FOVEATED_EFFECT,
+  DEFAULT_FOVEATED_SHAPE,
+  DEFAULT_FOVEATED_SIZE,
   DEFAULT_SSAO_SETTINGS,
   DEFAULT_TIME_FORMAT_24H,
   DEFAULT_UNIT_SYSTEM,
@@ -66,6 +69,9 @@ export class TrackingService {
   readonly timeFormat24h = signal<boolean>(DEFAULT_TIME_FORMAT_24H);
   readonly autoDayNight = signal<boolean>(DEFAULT_AUTO_DAY_NIGHT);
   readonly unitSystem = signal<'metric' | 'imperial'>(DEFAULT_UNIT_SYSTEM);
+  readonly foveatedEffect = signal<'thin' | 'fade' | 'shrink' | 'off'>(DEFAULT_FOVEATED_EFFECT);
+  readonly foveatedShape = signal<'rounded-square' | 'circle'>(DEFAULT_FOVEATED_SHAPE);
+  readonly foveatedSize = signal<number>(DEFAULT_FOVEATED_SIZE);
   readonly selectedTileset = signal<'game' | 'night'>('game');
   readonly always3DMode = signal<boolean>(true);
   readonly is3DMode = signal<boolean>(true);
@@ -252,6 +258,9 @@ export class TrackingService {
     this.timeFormat24h.set(s.timeFormat24h ?? DEFAULT_TIME_FORMAT_24H);
     this.autoDayNight.set(s.autoDayNight ?? DEFAULT_AUTO_DAY_NIGHT);
     this.unitSystem.set(s.unitSystem ?? DEFAULT_UNIT_SYSTEM);
+    this.foveatedEffect.set(s.foveatedEffect ?? DEFAULT_FOVEATED_EFFECT);
+    this.foveatedShape.set(s.foveatedShape ?? DEFAULT_FOVEATED_SHAPE);
+    this.foveatedSize.set(s.foveatedSize ?? DEFAULT_FOVEATED_SIZE);
     this.selectedTileset.set(s.tileset || 'game');
     const always3D = s.always3DMode ?? true;
     this.always3DMode.set(always3D);
@@ -332,6 +341,9 @@ export class TrackingService {
         timeFormat24h: this.timeFormat24h(),
         autoDayNight: this.autoDayNight(),
         unitSystem: this.unitSystem(),
+        foveatedEffect: this.foveatedEffect(),
+        foveatedShape: this.foveatedShape(),
+        foveatedSize: this.foveatedSize(),
         tileset: this.selectedTileset(),
         always3DMode: this.always3DMode(),
         is3DMode: this.is3DMode(),

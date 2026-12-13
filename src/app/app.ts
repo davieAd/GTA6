@@ -1628,7 +1628,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const zoom = this.map.getZoom();
     const bearing = this.map.getBearing();
     const center = this.map.getCenter();
-    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${this.overlayMarkersVersion}`;
+    const foveaEffect = this.tracking.foveatedEffect();
+    const foveaShape = this.tracking.foveatedShape();
+    const foveaSize = this.tracking.foveatedSize();
+    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${foveaEffect},${foveaShape},${foveaSize},${this.overlayMarkersVersion}`;
     if (renderKey === this.overlayRenderKey) return;
     this.overlayRenderKey = renderKey;
 
@@ -1657,6 +1660,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     const drawQueueUncollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
     const drawQueueCollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
+    const drawQueueFaded: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
     const fallbackQueue: { x: number; y: number; r: number; collected: boolean }[] = [];
 
     const bounds = this.map.getBounds();
@@ -1672,8 +1676,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     const centerX = width * 0.5;
     const centerY = height * 0.5;
-    const foveaR = Math.min(width, height) * 0.36;
+    const foveaR = Math.min(width, height) * foveaSize;
     const foveaR2 = foveaR * foveaR;
+    const halfW = Math.max(width * 0.5 * foveaSize * 1.15, 70);
+    const halfH = Math.max(height * 0.5 * foveaSize * 1.15, 70);
+    const cornerR = Math.min(halfW, halfH) * 0.28;
+    const innerHalfW = halfW - cornerR;
+    const innerHalfH = halfH - cornerR;
+    const cornerR2 = cornerR * cornerR;
     const occCols = (width >> 4) + 2;
     const occRows = (height >> 4) + 2;
     const occNeed = occCols * occRows;
@@ -1728,10 +1738,20 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         return;
       }
 
-      // Foveated culling: full density in central fovea, 16px occupancy thinning in periphery
+      // Foveated culling & periphery effects
       const dxC = pt.x - centerX;
       const dyC = pt.y - centerY;
-      if (dxC * dxC + dyC * dyC > foveaR2 && pt.x >= 0 && pt.x < width && pt.y >= 0 && pt.y < height) {
+      let outsideFovea = false;
+      if (foveaEffect !== 'off') {
+        if (foveaShape === 'rounded-square') {
+          const qx = Math.max(Math.abs(dxC) - innerHalfW, 0);
+          const qy = Math.max(Math.abs(dyC) - innerHalfH, 0);
+          outsideFovea = qx * qx + qy * qy > cornerR2;
+        } else {
+          outsideFovea = dxC * dxC + dyC * dyC > foveaR2;
+        }
+      }
+      if (outsideFovea && pt.x >= 0 && pt.x < width && pt.y >= 0 && pt.y < height) {
         const occIdx = ((pt.y >> 4) * occCols) + (pt.x >> 4);
         if (occ[occIdx]) return;
         occ[occIdx] = 1;
@@ -1746,8 +1766,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           const rawScale = Number.isFinite(m.scale) && m.scale > 0 && m.scale <= 2 ? m.scale : 0.45;
           const imgW = cached instanceof HTMLImageElement ? cached.naturalWidth || cached.width : cached.width;
           const imgH = cached instanceof HTMLImageElement ? cached.naturalHeight || cached.height : cached.height;
-          let drawW = Math.round(imgW * 0.6 * rawScale * sizeMult);
-          let drawH = Math.round(imgH * 0.6 * rawScale * sizeMult);
+          const peripheryScale = outsideFovea && foveaEffect === 'shrink' ? 0.62 : 1;
+          let drawW = Math.round(imgW * 0.6 * rawScale * sizeMult * peripheryScale);
+          let drawH = Math.round(imgH * 0.6 * rawScale * sizeMult * peripheryScale);
           if (
             !Number.isFinite(drawW) ||
             !Number.isFinite(drawH) ||
@@ -1756,14 +1777,16 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             drawW > 128 ||
             drawH > 128
           ) {
-            drawW = Math.round(imgW * 0.6 * 0.45);
-            drawH = Math.round(imgH * 0.6 * 0.45);
+            drawW = Math.round(imgW * 0.6 * 0.45 * peripheryScale);
+            drawH = Math.round(imgH * 0.6 * 0.45 * peripheryScale);
           }
           const drawSize = Math.max(drawW, drawH);
           const dx = Math.round(pt.x - drawW * 0.5);
           const dy = Math.round(pt.y - drawH * 0.5);
           if (item.collected) {
             drawQueueCollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
+          } else if (outsideFovea && foveaEffect === 'fade') {
+            drawQueueFaded.push({ img: cached, dx, dy, w: drawW, h: drawH });
           } else {
             drawQueueUncollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
           }
@@ -1812,6 +1835,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       ctx.globalAlpha = 0.35;
       for (let i = 0; i < drawQueueCollected.length; i++) {
         const d = drawQueueCollected[i];
+        ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+      }
+    }
+    if (drawQueueFaded.length > 0) {
+      ctx.globalAlpha = 0.25;
+      for (let i = 0; i < drawQueueFaded.length; i++) {
+        const d = drawQueueFaded[i];
         ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
       }
     }
@@ -2371,6 +2401,57 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         img.src = card.image;
       }
     }
+  }
+
+  readonly foveatedPreviewActive = signal<boolean>(false);
+  private foveatedPreviewTimer: ReturnType<typeof setTimeout> | null = null;
+
+  readonly foveatedPreviewBox = computed<{ w: number; h: number; r: number }>(() => {
+    const size = this.tracking.foveatedSize();
+    const shape = this.tracking.foveatedShape();
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
+    if (shape === 'circle') {
+      const d = Math.round(Math.min(vw, vh) * size * 2);
+      return { w: d, h: d, r: Math.round(d * 0.5) };
+    }
+    const w = Math.round(Math.max(vw * size * 1.15, 140));
+    const h = Math.round(Math.max(vh * size * 1.15, 140));
+    const r = Math.round(Math.min(w, h) * 0.14);
+    return { w, h, r };
+  });
+
+  triggerFoveatedPreview(): void {
+    this.foveatedPreviewActive.set(true);
+    if (this.foveatedPreviewTimer) clearTimeout(this.foveatedPreviewTimer);
+    this.foveatedPreviewTimer = setTimeout(() => {
+      this.foveatedPreviewActive.set(false);
+    }, 1200);
+  }
+
+  setFoveatedEffect(effect: 'thin' | 'fade' | 'shrink' | 'off'): void {
+    this.tracking.foveatedEffect.set(effect);
+    this.tracking.saveToStorage();
+    this.overlayRenderKey = '';
+    this.render3dMarkerOverlay();
+    this.triggerFoveatedPreview();
+  }
+
+  setFoveatedShape(shape: 'rounded-square' | 'circle'): void {
+    this.tracking.foveatedShape.set(shape);
+    this.tracking.saveToStorage();
+    this.overlayRenderKey = '';
+    this.render3dMarkerOverlay();
+    this.triggerFoveatedPreview();
+  }
+
+  setFoveatedSize(size: number): void {
+    const clamped = Math.min(0.85, Math.max(0.2, Number(size) || 0.44));
+    this.tracking.foveatedSize.set(clamped);
+    this.tracking.saveToStorage();
+    this.overlayRenderKey = '';
+    this.render3dMarkerOverlay();
+    this.triggerFoveatedPreview();
   }
 
   setUnitSystem(unit: 'metric' | 'imperial'): void {

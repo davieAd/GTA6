@@ -4,6 +4,19 @@
   <!-- Crisp 2D Marker Overlay for 3D Pitched Mode -->
   <canvas #marker3dCanvas class="absolute inset-0 w-full h-full pointer-events-none z-[1]"></canvas>
 
+  <!-- Foveated Zone Size Live Preview -->
+  @if (activePauseTab() === 'map' && foveatedPreviewActive() && tracking.foveatedEffect() !== 'off') {
+    @let box = foveatedPreviewBox();
+    <div class="fixed inset-0 z-15 pointer-events-none flex items-center justify-center">
+      <div
+        class="border-2 border-dashed border-[#38bdf8] bg-[#38bdf8]/8 shadow-[0_0_0_9999px_rgba(10,14,22,0.35)] transition-all duration-75"
+        [style.width.px]="box.w"
+        [style.height.px]="box.h"
+        [style.borderRadius.px]="box.r"
+      ></div>
+    </div>
+  }
+
   <!-- Initial Vice City Loading Screen -->
   @if (initialSplashVisible()) {
     <div
@@ -902,6 +915,47 @@
                   [ngClass]="tracking.spiderfyEnabled() ? 'translate-x-4.5' : 'translate-x-0.5'"
                 ></span>
               </button>
+            </div>
+
+            <div class="pt-2 border-t border-white/8 space-y-2">
+              <div class="text-[10px] uppercase tracking-wider text-white/55">Foveated Rendering</div>
+              <div class="flex items-center justify-between gap-2">
+                <span>Effect</span>
+                <select
+                  [ngModel]="tracking.foveatedEffect()"
+                  (ngModelChange)="setFoveatedEffect($event)"
+                  class="bg-[#18121e] border border-white/15 rounded px-2 py-1 text-xs text-white"
+                >
+                  <option value="thin">Thinning</option>
+                  <option value="fade">Fade Periphery</option>
+                  <option value="shrink">Shrink Periphery</option>
+                  <option value="off">Off</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span>Shape</span>
+                <select
+                  [ngModel]="tracking.foveatedShape()"
+                  (ngModelChange)="setFoveatedShape($event)"
+                  class="bg-[#18121e] border border-white/15 rounded px-2 py-1 text-xs text-white"
+                >
+                  <option value="rounded-square">Rounded Square</option>
+                  <option value="circle">Circle</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span>Zone size ({{ (tracking.foveatedSize() * 100).toFixed(0) }}%)</span>
+                <input
+                  type="range"
+                  min="0.2"
+                  max="0.85"
+                  step="0.02"
+                  [ngModel]="tracking.foveatedSize()"
+                  (ngModelChange)="setFoveatedSize($event)"
+                  (pointerdown)="triggerFoveatedPreview()"
+                  class="w-24 accent-[#7dd3fc] cursor-pointer"
+                />
+              </div>
             </div>
 
             <!-- Region Bounds & 3D Map Alignment Debug (local dev only) -->

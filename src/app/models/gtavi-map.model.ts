@@ -161,6 +161,9 @@ export interface TrackingExportBundle {
     timeFormat24h?: boolean;
     autoDayNight?: boolean;
     unitSystem?: 'metric' | 'imperial';
+    foveatedEffect?: 'thin' | 'fade' | 'shrink' | 'off';
+    foveatedShape?: 'rounded-square' | 'circle';
+    foveatedSize?: number;
     tileset: 'game' | 'night';
     always3DMode?: boolean;
     is3DMode?: boolean;
