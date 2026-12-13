@@ -2184,31 +2184,70 @@
 
   <!-- PS5 Save Import Diff Dialog -->
   @if (saveDialogOpen()) {
+    @let isJLTheme = activePauseTab() === 'jason-lucia';
     <div class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-xl bg-[#282033] border border-[#f4a6ce]/40 p-5 space-y-3 shadow-2xl text-xs">
-        <h3 class="text-base font-bold text-white">Save progress preview</h3>
-        <p class="text-[#38bdf8] font-mono">{{ saveFileName() }}</p>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="p-2.5 rounded bg-[#18121e] border border-white/10 text-center">
-            <div class="text-[#c5b1cd]">To mark</div>
-            <div class="text-lg font-bold text-emerald-400">{{ saveAddedCount() }}</div>
+      <div
+        class="w-full max-w-3xl p-6 space-y-4 shadow-2xl text-sm border"
+        [class.rounded-xl]="isJLTheme"
+        [class.bg-[#282033]]="isJLTheme"
+        [class.border-[#f4a6ce]/40]="isJLTheme"
+        [class.rounded-[2px]]="!isJLTheme"
+        [class.bg-[#141820]/96]="!isJLTheme"
+        [class.backdrop-blur-md]="!isJLTheme"
+        [class.border-white/15]="!isJLTheme"
+      >
+        <div class="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-white/15">
+          <h3 class="font-artdeco text-2xl tracking-[0.06em] uppercase text-white">Save progress preview</h3>
+          <p class="text-xs text-[#38bdf8] font-mono">{{ saveFileName() }}</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div
+            class="p-3 rounded-[2px] border border-white/10 text-center"
+            [class.bg-[#18121e]]="isJLTheme"
+            [class.bg-black/35]="!isJLTheme"
+          >
+            <div class="text-xs uppercase tracking-wider" [class.text-[#c5b1cd]]="isJLTheme" [class.text-white/65]="!isJLTheme">To mark</div>
+            <div class="text-2xl font-bold text-emerald-400 tabular-nums">{{ saveAddedCount() }}</div>
           </div>
-          <div class="p-2.5 rounded bg-[#18121e] border border-white/10 text-center">
-            <div class="text-[#c5b1cd]">To unmark</div>
-            <div class="text-lg font-bold text-amber-400">{{ saveRemovedCount() }}</div>
+          <div
+            class="p-3 rounded-[2px] border border-white/10 text-center"
+            [class.bg-[#18121e]]="isJLTheme"
+            [class.bg-black/35]="!isJLTheme"
+          >
+            <div class="text-xs uppercase tracking-wider" [class.text-[#c5b1cd]]="isJLTheme" [class.text-white/65]="!isJLTheme">To unmark</div>
+            <div class="text-2xl font-bold text-amber-400 tabular-nums">{{ saveRemovedCount() }}</div>
           </div>
         </div>
-        <div class="max-h-48 overflow-y-auto space-y-1 bg-[#18121e] p-2.5 rounded border border-white/10">
+
+        <div
+          class="max-h-[52vh] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 p-4 pr-5 rounded-[2px] border border-white/10 text-xs"
+          [class.bg-[#18121e]]="isJLTheme"
+          [class.bg-black/35]="!isJLTheme"
+        >
           @for (row of saveSummaryRows(); track row.label) {
-            <div class="flex justify-between">
-              <span class="text-[#c5b1cd]">{{ row.label }}</span>
-              <strong class="text-white">{{ row.value }}</strong>
+            <div class="flex items-center justify-between gap-3 py-1 border-b border-white/8">
+              <span class="truncate" [class.text-[#c5b1cd]]="isJLTheme" [class.text-white/75]="!isJLTheme">{{ row.label }}</span>
+              <strong class="text-white tabular-nums shrink-0">{{ row.value }}</strong>
             </div>
           }
         </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" (click)="saveDialogOpen.set(false)" class="px-3 py-1.5 rounded bg-white/10 cursor-pointer">Cancel</button>
-          <button type="button" (click)="applyPendingSave()" class="px-4 py-1.5 rounded bg-[#f4a6ce] text-white font-semibold cursor-pointer">Apply progress</button>
+
+        <div class="flex justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            (click)="saveDialogOpen.set(false)"
+            class="px-4 py-2 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs uppercase tracking-wider font-medium text-white cursor-pointer transition"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            (click)="applyPendingSave()"
+            class="px-5 py-2 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] text-xs uppercase tracking-wider font-bold cursor-pointer transition"
+          >
+            Apply progress
+          </button>
         </div>
       </div>
     </div>

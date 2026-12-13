@@ -6631,5 +6631,12 @@
   "base.race_meet_elimination_races.name": "Elimination Races",
   "base.native_race_course_boone_oval": "Oval",
   "base.native_race_course_boone_figure_8": "Figure 8",
-  "base.native_race_course_1773e809": "Shoreline"
+  "base.native_race_course_1773e809": "Shoreline",
+  "base.stunt_challenges.name": "Stunt Challenges",
+  "base.drone_challenges.name": "Drone Challenges",
+  "base.operation_valuables.name": "Operation Valuables",
+  "base.robbery_loot_cashRegisters.name": "Robbery Loot: Cash Registers",
+  "base.robbery_loot_cashDrawers.name": "Robbery Loot: Cash Drawers",
+  "base.robbery_loot_safes.name": "Robbery Loot: Safes",
+  "base.robbery_loot_vaults.name": "Robbery Loot: Vaults"
 }
