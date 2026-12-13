@@ -96,6 +96,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }[] = [];
   private overlayRenderKey = '';
   private overlayMarkersVersion = 0;
+  private readonly markerGridCellDeg = 0.04;
+  private markerSpatialGrid = new Map<number, typeof this.activeRenderMarkers>();
+  private peripheryOccupancy = new Uint8Array(0);
   private last3dHitTargets: {
     marker: MapMarker;
     categoryLabel: string;
@@ -1525,6 +1528,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.activeRenderMarkers = renderItems;
+    const grid = new Map<number, typeof this.activeRenderMarkers>();
+    const invCell = 1 / this.markerGridCellDeg;
+    for (let i = 0; i < renderItems.length; i++) {
+      const item = renderItems[i];
+      if (!Number.isFinite(item.lng) || !Number.isFinite(item.lat)) continue;
+      const gx = Math.floor(item.lng * invCell);
+      const gy = Math.floor(item.lat * invCell);
+      const key = ((gx + 10000) << 15) | (gy + 10000);
+      let cell = grid.get(key);
+      if (!cell) {
+        cell = [];
+        grid.set(key, cell);
+      }
+      cell.push(item);
+    }
+    this.markerSpatialGrid = grid;
     this.overlayMarkersVersion++;
     src.setData({ type: 'FeatureCollection', features });
     if (this.map.getPitch() > 0.01) {
@@ -1548,7 +1567,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const canvas = this.marker3dCanvas?.nativeElement;
     if (!this.map || !canvas) return;
 
-    const pitched = this.map.getPitch() > 0.01;
+    const pitched = this.tracking.is3DMode() || this.map.getPitch() > 0.01;
     if (!pitched) {
       if (this.is3dOverlayVisible) {
         if (this.map.getLayer('markers-symbol')) {
@@ -1561,6 +1580,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         ctx?.clearRect(0, 0, canvas.width, canvas.height);
         this.last3dHitTargets = [];
         this.is3dOverlayVisible = false;
+        this.overlayRenderKey = '';
       }
       return;
     }
@@ -1573,13 +1593,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         this.map.setLayoutProperty('markers-circle-fallback', 'visibility', 'none');
       }
       this.is3dOverlayVisible = true;
+      this.overlayRenderKey = '';
     }
 
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width === 0 || height === 0) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const sizeMult = this.tracking.markerSize();
+    const pitch = this.map.getPitch();
+    const zoom = this.map.getZoom();
+    const bearing = this.map.getBearing();
+    const center = this.map.getCenter();
+    const renderKey = `${center.lng.toFixed(6)},${center.lat.toFixed(6)},${zoom.toFixed(4)},${pitch.toFixed(3)},${bearing.toFixed(3)},${width}x${height},${dpr},${sizeMult},${this.overlayMarkersVersion}`;
+    if (renderKey === this.overlayRenderKey) return;
+    this.overlayRenderKey = renderKey;
+
     const targetW = Math.round(width * dpr);
     const targetH = Math.round(height * dpr);
     if (canvas.width !== targetW || canvas.height !== targetH) {
@@ -1594,17 +1624,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     ctx.clearRect(0, 0, width, height);
 
     const hits: typeof this.last3dHitTargets = [];
-    const sizeMult = this.tracking.markerSize();
     const pad = 32;
-    const pitch = this.map.getPitch();
-    const zoom = this.map.getZoom();
 
     const camPos = (this.map as any).getFreeCameraOptions?.()?.position;
-    const centerMerc = camPos ? maplibregl.MercatorCoordinate.fromLngLat(this.map.getCenter()) : null;
+    const centerMerc = camPos ? maplibregl.MercatorCoordinate.fromLngLat(center) : null;
     const fx = camPos && centerMerc ? centerMerc.x - camPos.x : 0;
     const fy = camPos && centerMerc ? centerMerc.y - camPos.y : 0;
     const fz = camPos ? -camPos.z : 0;
     const fLenSq = fx * fx + fy * fy + fz * fz;
+
+    const drawQueueUncollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
+    const drawQueueCollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
+    const fallbackQueue: { x: number; y: number; r: number; collected: boolean }[] = [];
 
     for (const item of this.activeRenderMarkers) {
       const m = item.marker;
@@ -1614,22 +1645,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         Math.abs(item.lng) > 180 ||
         Math.abs(item.lat) > 90
       ) {
-        this.warnIconAnomaly('3d-invalid-coords', m.key, {
-          key: m.key,
-          title: m.title,
-          category: m.categoryKey,
-          icon: m.icon,
-          lng: item.lng,
-          lat: item.lat,
-          pitch,
-          zoom,
-        });
+        if (this.canWarnIconAnomaly('3d-invalid-coords', m.key)) {
+          this.warnIconAnomaly('3d-invalid-coords', m.key, {
+            key: m.key,
+            title: m.title,
+            category: m.categoryKey,
+            icon: m.icon,
+            lng: item.lng,
+            lat: item.lat,
+            pitch,
+            zoom,
+          });
+        }
         continue;
       }
 
       if (camPos && fLenSq > 0) {
-        const mMerc = maplibregl.MercatorCoordinate.fromLngLat([item.lng, item.lat]);
-        const dot = (mMerc.x - camPos.x) * fx + (mMerc.y - camPos.y) * fy + (-camPos.z) * fz;
+        const dot = (item.mercX - camPos.x) * fx + (item.mercY - camPos.y) * fy + (-camPos.z) * fz;
         if (dot <= fLenSq * 0.02) {
           continue;
         }
@@ -1650,7 +1682,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         const cached = this.iconCanvasCache.get(m.icon);
         if (cached) {
           const rawScale = m.scale || 0.45;
-          const drawSize = cached.width * 0.6 * rawScale * sizeMult;
+          const imgW = cached instanceof HTMLImageElement ? cached.naturalWidth || cached.width : cached.width;
+          const imgH = cached instanceof HTMLImageElement ? cached.naturalHeight || cached.height : cached.height;
+          const drawW = Math.round(imgW * 0.6 * rawScale * sizeMult);
+          const drawH = Math.round(imgH * 0.6 * rawScale * sizeMult);
+          const drawSize = Math.max(drawW, drawH);
           if (
             !Number.isFinite(drawSize) ||
             drawSize <= 0 ||
@@ -1659,24 +1695,31 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             rawScale <= 0 ||
             rawScale > 2
           ) {
-            this.warnIconAnomaly('3d-size-overflow', m.key, {
-              key: m.key,
-              title: m.title,
-              category: m.categoryKey,
-              icon: m.icon,
-              cachedW: cached.width,
-              cachedH: cached.height,
-              scale: m.scale,
-              sizeMult,
-              drawSize,
-              ptX: pt.x,
-              ptY: pt.y,
-              pitch,
-              zoom,
-            });
+            if (this.canWarnIconAnomaly('3d-size-overflow', m.key)) {
+              this.warnIconAnomaly('3d-size-overflow', m.key, {
+                key: m.key,
+                title: m.title,
+                category: m.categoryKey,
+                icon: m.icon,
+                cachedW: imgW,
+                cachedH: imgH,
+                scale: m.scale,
+                sizeMult,
+                drawSize,
+                ptX: pt.x,
+                ptY: pt.y,
+                pitch,
+                zoom,
+              });
+            }
           }
-          ctx.globalAlpha = item.collected ? 0.35 : 1;
-          ctx.drawImage(cached, pt.x - drawSize / 2, pt.y - drawSize / 2, drawSize, drawSize);
+          const dx = Math.round(pt.x - drawW * 0.5);
+          const dy = Math.round(pt.y - drawH * 0.5);
+          if (item.collected) {
+            drawQueueCollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
+          } else {
+            drawQueueUncollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
+          }
           hits.push({
             marker: m,
             categoryLabel: item.categoryLabel,
@@ -1690,14 +1733,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
 
       const r = 6 * sizeMult;
-      ctx.globalAlpha = item.collected ? 0.45 : 0.95;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = item.collected ? '#4ade80' : '#ff4fa3';
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#18121e';
-      ctx.stroke();
+      fallbackQueue.push({ x: pt.x, y: pt.y, r, collected: item.collected });
       hits.push({
         marker: m,
         categoryLabel: item.categoryLabel,
@@ -1706,6 +1742,34 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         y: pt.y,
         r: Math.max(10, r + 3),
       });
+    }
+
+    if (drawQueueUncollected.length > 0) {
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < drawQueueUncollected.length; i++) {
+        const d = drawQueueUncollected[i];
+        ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+      }
+    }
+    if (drawQueueCollected.length > 0) {
+      ctx.globalAlpha = 0.35;
+      for (let i = 0; i < drawQueueCollected.length; i++) {
+        const d = drawQueueCollected[i];
+        ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+      }
+    }
+    if (fallbackQueue.length > 0) {
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#18121e';
+      for (let i = 0; i < fallbackQueue.length; i++) {
+        const f = fallbackQueue[i];
+        ctx.globalAlpha = f.collected ? 0.45 : 0.95;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = f.collected ? '#4ade80' : '#ff4fa3';
+        ctx.fill();
+        ctx.stroke();
+      }
     }
 
     ctx.globalAlpha = 1;
@@ -2179,6 +2243,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (!this.map.getLayer(this.native3dLayer.id)) {
         this.map.addLayer(this.native3dLayer, beforeId);
       }
+      this.render3dMarkerOverlay();
       if (this.map.getLayer('tiles-layer')) {
         this.map.setLayoutProperty('tiles-layer', 'visibility', 'none');
       }
