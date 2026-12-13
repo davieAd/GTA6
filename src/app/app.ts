@@ -3166,10 +3166,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.saveAddedCount.set(added);
       this.saveRemovedCount.set(removed);
       this.saveSummaryRows.set(
-        [...res.counts.entries()].map(([cat, entry]) => ({
-          label: this.i18n.t(`base.${cat}.name`, undefined, cat),
-          value: `${entry.done} / ${entry.total}`,
-        }))
+        [...res.counts.entries()]
+          .map(([cat, entry]) => ({
+            label: this.i18n.t(`base.${cat}.name`, undefined, cat),
+            value: `${entry.done} / ${entry.total}`,
+          }))
+          .sort((a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }))
       );
       this.saveDialogOpen.set(true);
     } catch (err: any) {
