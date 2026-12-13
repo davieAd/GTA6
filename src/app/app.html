@@ -167,7 +167,11 @@
   }
 
   <!-- Top GTA VI Pause Menu Navigation Bar -->
-  <header class="fixed top-0 left-0 right-0 z-30 h-11 bg-[#141820]/84 backdrop-blur-md border-b border-white/10 flex items-center justify-center px-4">
+  <header
+    class="fixed top-0 left-0 right-0 z-30 h-11 backdrop-blur-md border-b border-white/10 flex items-center justify-center px-4 transition-colors"
+    [class.bg-[#1d152b]/92]="activePauseTab() === 'jason-lucia'"
+    [class.bg-[#141820]/84]="activePauseTab() !== 'jason-lucia'"
+  >
     <div class="hidden sm:block absolute left-4 text-[13px] text-white/80 font-medium tabular-nums">
       {{ currentTimeLabel() }}
     </div>
