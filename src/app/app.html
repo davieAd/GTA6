@@ -222,9 +222,10 @@
     <app-jason-lucia
       [saveDetails]="tracking.activeSaveDetails()"
       (exit)="activePauseTab.set('map')"
-      (importSave)="storySaveInput.nativeElement.click()"
+      (importSave)="storySaveInput.click()"
     />
   }
+  <input #storySaveInput type="file" class="hidden" (change)="onSaveFileSelected($event)" />
 
   <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
   <div class="fixed top-14 right-3 z-20 flex items-center gap-2">
