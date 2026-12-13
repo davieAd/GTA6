@@ -195,13 +195,13 @@
         type="button"
         (click)="activePauseTab.set('map')"
         class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
-        [class.text-[#f4a6ce]]="activePauseTab() === 'map'"
+        [class.text-[#7dd3fc]]="activePauseTab() === 'map'"
         [class.text-white/75]="activePauseTab() !== 'map'"
         [class.hover:text-white]="activePauseTab() !== 'map'"
       >
         MAP
         @if (activePauseTab() === 'map') {
-          <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+          <span class="absolute left-0 right-0 bottom-0 h-[2px] bg-[#7dd3fc] shadow-[0_0_8px_#7dd3fc]"></span>
         }
       </button>
       <button
