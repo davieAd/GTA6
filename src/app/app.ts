@@ -37,6 +37,7 @@ import {
 import { DEFAULT_SIDEBAR_STATE } from './config/settings-defaults';
 import { JasonLuciaComponent } from './features/jason-lucia/jason-lucia.component';
 import { ProgressComponent } from './features/progress/progress.component';
+import { PROGRESS_CARDS } from './features/progress/progress-cards.config';
 import { SaveEditComponent } from './features/save-edit/save-edit.component';
 import { TrackingService } from './services/tracking.service';
 import {
@@ -2352,6 +2353,19 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.tracking.saveToStorage();
     if (enabled) {
       this.syncAutoDayNightTileset();
+    }
+  }
+
+  private progressImagesPreloaded = false;
+
+  preloadProgressImages(): void {
+    if (this.progressImagesPreloaded) return;
+    this.progressImagesPreloaded = true;
+    for (const card of PROGRESS_CARDS) {
+      if (card.image) {
+        const img = new Image();
+        img.src = card.image;
+      }
     }
   }
 

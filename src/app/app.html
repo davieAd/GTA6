@@ -206,6 +206,8 @@
       </button>
       <button
         type="button"
+        (mouseenter)="preloadProgressImages()"
+        (focus)="preloadProgressImages()"
         (click)="activePauseTab.set('progress')"
         class="relative font-artdeco text-[18px] tracking-[0.06em] uppercase py-2 transition cursor-pointer"
         [class.text-[#f4a6ce]]="activePauseTab() === 'progress'"
