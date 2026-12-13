@@ -2069,6 +2069,20 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.tracking.saveToStorage();
   }
 
+  onSsaoWheel(event: WheelEvent, kind: 'strength' | 'height'): void {
+    event.preventDefault();
+    const up = event.deltaY < 0;
+    if (kind === 'strength') {
+      const step = event.shiftKey ? 0.01 : 0.005;
+      const next = Math.round((this.tracking.ssaoStrength() + (up ? step : -step)) * 1000) / 1000;
+      this.setSsaoStrength(Math.max(0, Math.min(1, next)));
+    } else {
+      const step = event.shiftKey ? 1 : 5;
+      const next = Math.round(this.tracking.ssaoHeight() + (up ? step : -step));
+      this.setSsaoHeight(Math.max(0, Math.min(1000, next)));
+    }
+  }
+
   // Wildlife Selection
   async selectWildlife(speciesKey: string): Promise<void> {
     if (!this.map) return;

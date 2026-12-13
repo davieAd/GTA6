@@ -703,7 +703,7 @@
                   ></span>
                 </button>
               </div>
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center justify-between gap-2" (wheel)="onSsaoWheel($event, 'strength')">
                 <span class="text-white/75 shrink-0">SSAO Strength</span>
                 <div class="flex items-center gap-2 flex-1 justify-end">
                   <input
@@ -722,11 +722,11 @@
                     step="0.005"
                     [ngModel]="tracking.ssaoStrength()"
                     (ngModelChange)="setSsaoStrength($event)"
-                    class="w-16 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                    class="no-spinner w-16 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
                   />
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2" title="Apply SSAO up to this height (0 = all heights)">
+              <div class="flex items-center justify-between gap-2" title="Apply SSAO up to this height (0 = all heights)" (wheel)="onSsaoWheel($event, 'height')">
                 <span class="text-white/75 shrink-0">SSAO Height</span>
                 <div class="flex items-center gap-2 flex-1 justify-end">
                   <input
@@ -745,7 +745,7 @@
                     step="1"
                     [ngModel]="tracking.ssaoHeight()"
                     (ngModelChange)="setSsaoHeight($event)"
-                    class="w-16 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                    class="no-spinner w-16 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
                   />
                 </div>
               </div>
