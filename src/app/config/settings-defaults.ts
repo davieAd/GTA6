@@ -10,6 +10,7 @@ export interface FoveatedDeviceSettings {
 
 export const DEFAULT_TIME_FORMAT_24H = true;
 export const DEFAULT_AUTO_DAY_NIGHT = true;
+export const DEFAULT_REGION_BOUNDS_TIMEOUT = true;
 export const DEFAULT_UNIT_SYSTEM: 'metric' | 'imperial' = 'metric';
 export const DEFAULT_FOVEATED_EFFECT: FoveatedEffect = 'fade';
 

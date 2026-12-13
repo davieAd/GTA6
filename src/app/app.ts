@@ -1114,7 +1114,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     let hoverRegionTouchTimer: ReturnType<typeof setTimeout> | null = null;
     let hoverRegionFadeRaf: number | null = null;
-    const clearTouchRegionTimer = () => {
+    const clearRegionTimer = () => {
       if (hoverRegionTouchTimer) {
         clearTimeout(hoverRegionTouchTimer);
         hoverRegionTouchTimer = null;
@@ -1133,7 +1133,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     };
 
     const clearHoveredRegion = () => {
-      clearTouchRegionTimer();
+      clearRegionTimer();
       if (!this.map || this.hoveredRegionId === null) return;
       this.map.setFeatureState(
         { source: 'region-boundaries-source', id: this.hoveredRegionId },
@@ -1143,15 +1143,16 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.hoverWall3dLayer?.setGeometry(null);
     };
 
-    const scheduleTouchRegionClear = () => {
-      clearTouchRegionTimer();
-      if (this.hoveredRegionId === null) return;
+    const scheduleRegionClear = () => {
+      clearRegionTimer();
+      if (!this.tracking.regionBoundsTimeout() || this.hoveredRegionId === null) return;
       hoverRegionTouchTimer = setTimeout(() => {
         hoverRegionTouchTimer = null;
+        if (!this.tracking.regionBoundsTimeout()) return;
         const fadeDurationMs = 600;
         const start = performance.now();
         const step = (now: number) => {
-          if (!this.map || this.hoveredRegionId === null) {
+          if (!this.map || this.hoveredRegionId === null || !this.tracking.regionBoundsTimeout()) {
             hoverRegionFadeRaf = null;
             return;
           }
@@ -1214,22 +1215,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     };
 
     this.map.on('mousemove', (e) => {
-      clearTouchRegionTimer();
+      clearRegionTimer();
       updateHoveredRegionAtPoint(e.point);
+      scheduleRegionClear();
     });
     this.map.on('touchstart', (e) => {
       if (!e.points || e.points.length <= 1) {
-        clearTouchRegionTimer();
+        clearRegionTimer();
         updateHoveredRegionAtPoint(e.point);
       }
     });
     this.map.on('touchmove', (e) => {
       if (!e.points || e.points.length <= 1) {
-        clearTouchRegionTimer();
+        clearRegionTimer();
         updateHoveredRegionAtPoint(e.point);
       }
     });
-    this.map.on('touchend', scheduleTouchRegionClear);
+    this.map.on('touchend', scheduleRegionClear);
 
     this.map.on('mouseout', clearHoveredRegion);
     this.map.on('touchcancel', clearHoveredRegion);

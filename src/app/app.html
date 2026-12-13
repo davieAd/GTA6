@@ -901,6 +901,22 @@
               </button>
             </div>
             <div class="flex items-center justify-between">
+              <span>Region bounds timeout (3s)</span>
+              <button
+                type="button"
+                role="switch"
+                [attr.aria-checked]="tracking.regionBoundsTimeout()"
+                (click)="tracking.regionBoundsTimeout.set(!tracking.regionBoundsTimeout()); tracking.saveToStorage()"
+                class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
+                [ngClass]="tracking.regionBoundsTimeout() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
+              >
+                <span
+                  class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                  [ngClass]="tracking.regionBoundsTimeout() ? 'translate-x-4.5' : 'translate-x-0.5'"
+                ></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
               <span>Separate overlapping markers</span>
               <button
                 type="button"

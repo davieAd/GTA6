@@ -12,6 +12,7 @@ import {
 import {
   DEFAULT_AUTO_DAY_NIGHT,
   DEFAULT_FOVEATED_EFFECT,
+  DEFAULT_REGION_BOUNDS_TIMEOUT,
   DEFAULT_SSAO_SETTINGS,
   DEFAULT_TIME_FORMAT_24H,
   DEFAULT_UNIT_SYSTEM,
@@ -85,6 +86,7 @@ export class TrackingService {
   readonly ssaoHeight = signal<number>(DEFAULT_SSAO_SETTINGS.height);
   readonly markerSize = signal<number>(1);
   readonly regionLabelsEnabled = signal<boolean>(true);
+  readonly regionBoundsTimeout = signal<boolean>(DEFAULT_REGION_BOUNDS_TIMEOUT);
   readonly spiderfyEnabled = signal<boolean>(true);
   readonly showCustomization = signal<boolean>(true);
   readonly showImportExport = signal<boolean>(true);
@@ -308,6 +310,7 @@ export class TrackingService {
     }
     this.markerSize.set(s.markerSize || 1);
     this.regionLabelsEnabled.set(s.regionLabelsEnabled ?? true);
+    this.regionBoundsTimeout.set(s.regionBoundsTimeout ?? DEFAULT_REGION_BOUNDS_TIMEOUT);
     this.spiderfyEnabled.set(s.spiderfyEnabled ?? true);
     this.showCustomization.set(s.showCustomization ?? true);
     this.showImportExport.set(s.showImportExport ?? true);
@@ -396,6 +399,7 @@ export class TrackingService {
         ssaoHeight: this.ssaoHeight(),
         markerSize: this.markerSize(),
         regionLabelsEnabled: this.regionLabelsEnabled(),
+        regionBoundsTimeout: this.regionBoundsTimeout(),
         spiderfyEnabled: this.spiderfyEnabled(),
         showCustomization: this.showCustomization(),
         showImportExport: this.showImportExport(),

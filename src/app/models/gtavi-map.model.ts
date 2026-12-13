@@ -183,6 +183,7 @@ export interface TrackingExportBundle {
     ssaoDebug?: boolean;
     markerSize: number;
     regionLabelsEnabled: boolean;
+    regionBoundsTimeout?: boolean;
     spiderfyEnabled: boolean;
     showCustomization?: boolean;
     showImportExport?: boolean;
