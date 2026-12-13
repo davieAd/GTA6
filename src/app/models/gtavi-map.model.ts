@@ -160,6 +160,7 @@ export interface TrackingExportBundle {
     language: string;
     timeFormat24h?: boolean;
     autoDayNight?: boolean;
+    unitSystem?: 'metric' | 'imperial';
     tileset: 'game' | 'night';
     always3DMode?: boolean;
     is3DMode?: boolean;

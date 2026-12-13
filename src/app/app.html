@@ -351,7 +351,7 @@
     @if (tracking.activeTool() === 'distance' || distancePoints().length > 0) {
       <span class="opacity-30">|</span>
       <span class="text-[#f4a6ce] font-semibold tabular-nums">
-        Distance: {{ totalDistanceMeters() }}m ({{ distancePoints().length }} pts)
+        Distance: {{ formatDistance(totalDistanceMeters()) }} ({{ distancePoints().length }} pts)
       </span>
       @if (distancePoints().length > 0) {
         <button type="button" (click)="undoLastDistancePoint()" class="px-1.5 py-0.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-white text-[10px] cursor-pointer">Undo</button>
@@ -368,7 +368,7 @@
       <div class="flex items-center gap-1 flex-wrap">
         @for (rm of radiusMeters(); track rm) {
           <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[2px] bg-[#38bdf8]/15 border border-[#38bdf8]/40 text-white text-[10px] tabular-nums">
-            {{ rm }}m
+            {{ formatDistance(rm) }}
             <button type="button" (click)="removeRadiusRing(rm)" class="text-white/70 hover:text-white cursor-pointer">×</button>
           </span>
         }
@@ -638,6 +638,22 @@
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
                   [ngClass]="tracking.autoDayNight() ? 'translate-x-4.5' : 'translate-x-0.5'"
+                ></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>Units ({{ tracking.unitSystem() === 'imperial' ? 'Imperial' : 'Metric' }})</span>
+              <button
+                type="button"
+                role="switch"
+                [attr.aria-checked]="tracking.unitSystem() === 'imperial'"
+                (click)="setUnitSystem(tracking.unitSystem() === 'imperial' ? 'metric' : 'imperial')"
+                class="relative w-9 h-5 shrink-0 rounded-full transition-colors cursor-pointer border"
+                [ngClass]="tracking.unitSystem() === 'imperial' ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+              >
+                <span
+                  class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                  [ngClass]="tracking.unitSystem() === 'imperial' ? 'translate-x-4.5' : 'translate-x-0.5'"
                 ></span>
               </button>
             </div>

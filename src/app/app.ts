@@ -2355,6 +2355,19 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  setUnitSystem(unit: 'metric' | 'imperial'): void {
+    this.tracking.unitSystem.set(unit);
+    this.tracking.saveToStorage();
+  }
+
+  formatDistance(meters: number): string {
+    if (this.tracking.unitSystem() === 'imperial') {
+      const feet = meters * 3.28084;
+      return feet >= 5280 ? `${(feet / 5280).toFixed(2)} mi` : `${Math.round(feet)} ft`;
+    }
+    return meters >= 1000 ? `${(meters / 1000).toFixed(2)} km` : `${Math.round(meters)} m`;
+  }
+
   effectiveSsaoMode(): 'on' | 'debug' | 'off' {
     if (this.tracking.ssaoMode() === 'off') return 'off';
     return this.tracking.ssaoDebug() ? 'debug' : 'on';
