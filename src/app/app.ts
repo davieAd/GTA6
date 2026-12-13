@@ -37,6 +37,7 @@ import {
 import { DEFAULT_SIDEBAR_STATE } from './config/settings-defaults';
 import { JasonLuciaComponent } from './features/jason-lucia/jason-lucia.component';
 import { ProgressComponent } from './features/progress/progress.component';
+import { SaveEditComponent } from './features/save-edit/save-edit.component';
 import { TrackingService } from './services/tracking.service';
 import {
   GTAVI_MAP_CONFIG,
@@ -50,7 +51,7 @@ let pmtilesProtocolRegistered = false;
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, JasonLuciaComponent, ProgressComponent],
+  imports: [CommonModule, FormsModule, JasonLuciaComponent, ProgressComponent, SaveEditComponent],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -154,7 +155,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly mapScaleLat = signal<number>(1);
 
   // Sidebars & Popovers
-  readonly activePauseTab = signal<'map' | 'jason-lucia' | 'progress'>('map');
+  readonly activePauseTab = signal<'map' | 'jason-lucia' | 'progress' | 'save-edit'>('map');
   readonly leftSidebarOpen = signal<boolean>(true);
   readonly activeLeftTab = signal<
     'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about'

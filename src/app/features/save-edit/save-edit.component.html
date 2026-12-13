@@ -1,0 +1,236 @@
+<app-pause-shell (exit)="exit.emit()">
+  <div class="w-full max-w-6xl flex flex-col gap-4 h-[78vh]">
+    <!-- Top Header & Actions -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#f4a6ce]/70">
+      <div class="flex items-center gap-3">
+        <span class="px-2 py-0.5 rounded-[2px] bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+          Dev Only
+        </span>
+        <div>
+          <h2 class="font-artdeco text-[30px] leading-none tracking-[0.05em] uppercase text-white">
+            SAVE EDITOR
+          </h2>
+          @if (session(); as sess) {
+            <p class="text-xs text-[#f4a6ce]">{{ sess.title }} · {{ sess.fileName }} ({{ sess.isAsav ? 'ASAV' : 'JSAV' }})</p>
+          } @else {
+            <p class="text-xs text-white/65">Load GTA VI save file "0" (ASAV / JSAV) to edit finances, activity, ammo &amp; weapons</p>
+          }
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input #saveEditFileInput type="file" class="hidden" (change)="onFileSelected($event)" />
+        <button
+          type="button"
+          (click)="saveEditFileInput.click()"
+          [disabled]="busy()"
+          class="px-3.5 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[15px] tracking-[0.05em] uppercase cursor-pointer transition"
+        >
+          {{ session() ? 'Load another file' : 'Load Save File ("0")' }}
+        </button>
+
+        @if (session()) {
+          <button
+            type="button"
+            (click)="resetToOriginal()"
+            [disabled]="busy()"
+            class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs uppercase tracking-wider text-white cursor-pointer transition"
+          >
+            Reset
+          </button>
+          @if (session()!.isAsav) {
+            <button
+              type="button"
+              (click)="downloadAsav()"
+              [disabled]="busy()"
+              class="px-3.5 py-1.5 rounded-[2px] bg-emerald-500/85 hover:bg-emerald-400 text-[#141820] text-xs font-bold uppercase tracking-wider cursor-pointer transition"
+            >
+              Download 0 (ASAV)
+            </button>
+          }
+          <button
+            type="button"
+            (click)="downloadJsav()"
+            [disabled]="busy()"
+            class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs uppercase tracking-wider text-white cursor-pointer transition"
+          >
+            JSAV
+          </button>
+          <button
+            type="button"
+            (click)="downloadJson()"
+            [disabled]="busy()"
+            class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-xs uppercase tracking-wider text-white cursor-pointer transition"
+          >
+            JSON
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="px-3.5 py-2 rounded-[2px] bg-red-950/70 border border-red-400/40 text-xs text-red-200">
+        {{ errorMessage() }}
+      </div>
+    }
+    @if (statusMessage()) {
+      <div class="px-3.5 py-2 rounded-[2px] bg-emerald-950/60 border border-emerald-400/35 text-xs text-emerald-200">
+        {{ statusMessage() }}
+      </div>
+    }
+
+    @if (!fields()) {
+      <div class="flex-1 flex flex-col items-center justify-center gap-4 bg-black/20 border border-white/12 rounded-[2px] p-8 text-center">
+        <p class="text-base text-white/80 max-w-md">
+          Select your GTA VI story save file named <strong class="text-white">"0"</strong> to edit money, stats, ammo, favorite weapons, and ownership slots.
+        </p>
+        <button
+          type="button"
+          (click)="saveEditFileInput.click()"
+          class="px-5 py-2.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[18px] tracking-[0.06em] uppercase shadow-lg cursor-pointer transition"
+        >
+          Choose Save File ("0")
+        </button>
+      </div>
+    } @else {
+      <!-- Section Tabs -->
+      <div class="flex items-center gap-2 border-b border-white/15 pb-2">
+        <button
+          type="button"
+          (click)="activeTab.set('general')"
+          class="px-4 py-1.5 rounded-[2px] font-artdeco text-[16px] tracking-[0.05em] uppercase cursor-pointer transition"
+          [class.bg-[#f4a6ce]]="activeTab() === 'general'"
+          [class.text-[#141820]]="activeTab() === 'general'"
+          [class.bg-white/10]="activeTab() !== 'general'"
+          [class.text-white/80]="activeTab() !== 'general'"
+        >
+          Finances &amp; Activity
+        </button>
+        <button
+          type="button"
+          (click)="activeTab.set('jason')"
+          class="px-4 py-1.5 rounded-[2px] font-artdeco text-[16px] tracking-[0.05em] uppercase cursor-pointer transition"
+          [class.bg-[#f4a6ce]]="activeTab() === 'jason'"
+          [class.text-[#141820]]="activeTab() === 'jason'"
+          [class.bg-white/10]="activeTab() !== 'jason'"
+          [class.text-white/80]="activeTab() !== 'jason'"
+        >
+          Jason Weapons &amp; Ammo
+        </button>
+        <button
+          type="button"
+          (click)="activeTab.set('lucia')"
+          class="px-4 py-1.5 rounded-[2px] font-artdeco text-[16px] tracking-[0.05em] uppercase cursor-pointer transition"
+          [class.bg-[#f4a6ce]]="activeTab() === 'lucia'"
+          [class.text-[#141820]]="activeTab() === 'lucia'"
+          [class.bg-white/10]="activeTab() !== 'lucia'"
+          [class.text-white/80]="activeTab() !== 'lucia'"
+        >
+          Lucia Weapons &amp; Ammo
+        </button>
+      </div>
+
+      <!-- Scrollable Editor Body -->
+      <div class="flex-1 min-h-0 overflow-y-auto pr-6 space-y-5">
+        @if (activeTab() === 'general') {
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            @for (def of numericFieldDefs; track def.key) {
+              <label class="block p-3.5 rounded-[2px] bg-black/30 border border-white/15 space-y-1.5">
+                <span class="block text-[10px] uppercase tracking-wider text-[#f4a6ce]">{{ def.group }}</span>
+                <span class="block font-comprime text-[17px] tracking-[0.04em] uppercase text-white">{{ def.label }}</span>
+                <input
+                  type="number"
+                  min="0"
+                  [ngModel]="getNumericValue(def.key)"
+                  (ngModelChange)="setNumericValue(def.key, $event)"
+                  class="w-full px-2.5 py-1.5 rounded-[2px] bg-black/45 border border-white/20 focus:border-[#f4a6ce] focus:outline-none text-sm text-white tabular-nums"
+                />
+              </label>
+            }
+          </div>
+        } @else if (activeCharEdit(); as charEdit) {
+          <!-- Add Discovered Guns -->
+          @if (charEdit.discoveredGuns.length > 0) {
+            <section class="p-4 rounded-[2px] bg-black/25 border border-white/15 space-y-3">
+              <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#f4a6ce]">
+                {{ charEdit.owner }} · Add Discovered Guns ({{ charEdit.discoveredGuns.length }})
+              </h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                @for (g of charEdit.discoveredGuns; track g.index) {
+                  <label class="flex items-center justify-between gap-3 p-2.5 rounded-[2px] bg-black/35 border border-white/10 text-xs">
+                    <span class="font-medium text-white truncate">{{ g.label }}</span>
+                    <select
+                      [(ngModel)]="g.addWithStandardKit"
+                      class="px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 text-white text-xs"
+                    >
+                      <option [ngValue]="false">Leave as is</option>
+                      <option [ngValue]="true">Add with standard kit</option>
+                    </select>
+                  </label>
+                }
+              </div>
+            </section>
+          }
+
+          <!-- Ammo -->
+          <section class="p-4 rounded-[2px] bg-black/25 border border-white/15 space-y-3">
+            <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#f4a6ce]">
+              {{ charEdit.owner }} · Ammo ({{ charEdit.ammo.length }})
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              @for (a of charEdit.ammo; track a.index) {
+                <label class="flex items-center justify-between gap-3 p-2.5 rounded-[2px] bg-black/35 border border-white/10 text-xs">
+                  <span class="font-medium text-white truncate">{{ a.label }}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    [(ngModel)]="a.count"
+                    class="w-24 px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 focus:border-[#f4a6ce] focus:outline-none text-white text-right tabular-nums"
+                  />
+                </label>
+              }
+            </div>
+          </section>
+
+          <!-- Favorites & Ownership Slots -->
+          <section class="p-4 rounded-[2px] bg-black/25 border border-white/15 space-y-3">
+            <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#f4a6ce]">
+              {{ charEdit.owner }} · Favorites &amp; Ownership Slots ({{ charEdit.weapons.length }})
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              @for (w of charEdit.weapons; track w.index) {
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-[2px] bg-black/35 border border-white/10 text-xs">
+                  <span class="font-medium text-white truncate">{{ w.label }}</span>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <select
+                      [(ngModel)]="w.favorite"
+                      aria-label="Favorite"
+                      class="px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 text-white text-xs"
+                    >
+                      <option [ngValue]="false">Fav: Off</option>
+                      <option [ngValue]="true">Fav: On</option>
+                    </select>
+                    @if (w.hasOwnershipSlot) {
+                      <select
+                        [(ngModel)]="w.owned"
+                        aria-label="Ownership slot"
+                        class="px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 text-white text-xs"
+                      >
+                        <option [ngValue]="false">Unowned slot</option>
+                        <option [ngValue]="true">Owned slot</option>
+                      </select>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+  </div>
+
+  <span pauseFooterLeft class="text-xs text-white/60">
+    Development build only · Not included in public release
+  </span>
+</app-pause-shell>
