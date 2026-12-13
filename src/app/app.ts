@@ -34,7 +34,7 @@ import {
   Native3DService,
   RegionHoverWallHandle,
 } from './services/native-3d.service';
-import { DEFAULT_SIDEBAR_STATE } from './config/settings-defaults';
+import { DEFAULT_SIDEBAR_STATE, getDeviceClass } from './config/settings-defaults';
 import { JasonLuciaComponent } from './features/jason-lucia/jason-lucia.component';
 import { ProgressComponent } from './features/progress/progress.component';
 import { PROGRESS_CARDS } from './features/progress/progress-cards.config';
@@ -164,7 +164,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   // Sidebars & Popovers
   readonly activePauseTab = signal<'map' | 'jason-lucia' | 'progress' | 'save-edit'>('map');
-  readonly leftSidebarOpen = signal<boolean>(true);
+  readonly leftSidebarOpen = signal<boolean>(getDeviceClass() !== 'mobile');
   readonly activeLeftTab = signal<
     'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about'
   >('all');
