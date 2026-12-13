@@ -1117,15 +1117,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.hoverWall3dLayer?.setGeometry(null);
     };
 
-    this.map.on('mousemove', (e) => {
+    const updateHoveredRegionAtPoint = (point: maplibregl.PointLike) => {
       if (!this.map) return;
       const activeLayers = regionFillLayers.filter((id) => this.map!.getLayer(id));
       if (activeLayers.length === 0) {
         clearHoveredRegion();
         return;
       }
-      const hits = this.map.queryRenderedFeatures(e.point, { layers: activeLayers });
-      // Pick the most specific visible region under the cursor (Level 3 > Level 2 > Level 1)
+      const hits = this.map.queryRenderedFeatures(point, { layers: activeLayers });
+      // Pick the most specific visible region under the pointer (Level 3 > Level 2 > Level 1)
       let bestHit: maplibregl.MapGeoJSONFeature | undefined;
       for (const layerId of regionFillLayers) {
         bestHit = hits.find((f) => f.layer?.id === layerId && f.id !== undefined);
@@ -1155,11 +1155,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           }
         }
       }
+    };
+
+    this.map.on('mousemove', (e) => updateHoveredRegionAtPoint(e.point));
+    this.map.on('touchstart', (e) => {
+      if (!e.points || e.points.length <= 1) updateHoveredRegionAtPoint(e.point);
+    });
+    this.map.on('touchmove', (e) => {
+      if (!e.points || e.points.length <= 1) updateHoveredRegionAtPoint(e.point);
     });
 
-    this.map.on('mouseout', () => {
-      clearHoveredRegion();
-    });
+    this.map.on('mouseout', clearHoveredRegion);
+    this.map.on('touchcancel', clearHoveredRegion);
 
     // 1. Regions labels (canvas-rendered Art Deco labels so no external glyphs PBF needed)
     this.map.addSource('regions-source', {
