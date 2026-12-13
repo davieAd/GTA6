@@ -619,6 +619,22 @@
                 ></span>
               </button>
             </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>Auto Day/Night (07:00 / 19:00)</span>
+              <button
+                type="button"
+                role="switch"
+                [attr.aria-checked]="tracking.autoDayNight()"
+                (click)="setAutoDayNight(!tracking.autoDayNight())"
+                class="relative w-9 h-5 shrink-0 rounded-full transition-colors cursor-pointer border"
+                [ngClass]="tracking.autoDayNight() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+              >
+                <span
+                  class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                  [ngClass]="tracking.autoDayNight() ? 'translate-x-4.5' : 'translate-x-0.5'"
+                ></span>
+              </button>
+            </div>
             <div class="flex items-center justify-between">
               <span>Always open in 3D mode</span>
               <button

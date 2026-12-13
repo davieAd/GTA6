@@ -618,6 +618,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.restoreSidebarExpandedState();
     this.clockTimer = setInterval(() => {
       this.currentTimeLabel.set(this.formatPauseTime());
+      this.syncAutoDayNightTileset();
     }, 30000);
     this.initDataPromise = this.loadInitialData();
   }
@@ -626,6 +627,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     await Promise.all([this.i18n.init('en'), this.blipIcons.init()]);
     await this.mapData.loadAll();
     this.tracking.initialize(this.mapData.categories());
+    this.syncAutoDayNightTileset();
     this.currentTimeLabel.set(this.formatPauseTime());
 
     const savedLang = this.tracking.language();
@@ -785,7 +787,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       pmtilesProtocolRegistered = true;
     }
 
-    const tileset = this.tracking.selectedTileset();
+    const tileset = this.tracking.autoDayNight()
+      ? this.getAutoTilesetForTime()
+      : this.tracking.selectedTileset();
+    if (this.tracking.selectedTileset() !== tileset) {
+      this.tracking.selectedTileset.set(tileset);
+    }
     const bg =
       tileset === 'night' ? GTAVI_MAP_CONFIG.nightBackground : GTAVI_MAP_CONFIG.dayBackground;
     const pmtilesUrl =
@@ -2099,6 +2106,27 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.tracking.timeFormat24h.set(enabled);
     this.currentTimeLabel.set(this.formatPauseTime());
     this.tracking.saveToStorage();
+  }
+
+  private getAutoTilesetForTime(now = new Date()): 'game' | 'night' {
+    const hour = now.getHours();
+    return hour >= 19 || hour < 7 ? 'night' : 'game';
+  }
+
+  private syncAutoDayNightTileset(): void {
+    if (!this.tracking.autoDayNight()) return;
+    const desired = this.getAutoTilesetForTime();
+    if (this.tracking.selectedTileset() !== desired) {
+      this.switchTileset(desired);
+    }
+  }
+
+  setAutoDayNight(enabled: boolean): void {
+    this.tracking.autoDayNight.set(enabled);
+    this.tracking.saveToStorage();
+    if (enabled) {
+      this.syncAutoDayNightTileset();
+    }
   }
 
   effectiveSsaoMode(): 'on' | 'debug' | 'off' {

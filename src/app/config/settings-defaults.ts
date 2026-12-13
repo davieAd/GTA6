@@ -1,4 +1,5 @@
 export const DEFAULT_TIME_FORMAT_24H = true;
+export const DEFAULT_AUTO_DAY_NIGHT = true;
 
 export const DEFAULT_MAP_VIEW = {
   center: [-0.5392021481544589, 0.7157276660026213] as [number, number],
