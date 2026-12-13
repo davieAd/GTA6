@@ -2329,7 +2329,7 @@
   <!-- Quick Jump Modal (Ctrl + K) -->
   @if (quickJumpOpen()) {
     <div class="fixed inset-0 z-50 bg-black/70 flex items-start justify-center pt-20 p-4" (click)="quickJumpOpen.set(false)">
-      <div class="w-full max-w-lg rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 p-4 space-y-3 shadow-2xl" (click)="$event.stopPropagation()">
+      <div class="w-full max-w-lg rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 p-4 space-y-3 shadow-2xl animate-modal-in" (click)="$event.stopPropagation()">
         <input
           type="text"
           [(ngModel)]="quickJumpQuery"
