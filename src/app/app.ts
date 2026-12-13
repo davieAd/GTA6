@@ -156,14 +156,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly activePauseTab = signal<'map' | 'jason-lucia'>('map');
   readonly leftSidebarOpen = signal<boolean>(true);
   readonly activeLeftTab = signal<
-    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about'
+    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about'
   >('all');
   readonly rightSidebarOpen = signal<boolean>(false);
   readonly rightTab = signal<'progress' | 'markers' | 'presets' | 'tools'>('progress');
   readonly layersMenuOpen = signal<boolean>(false);
 
   readonly leftNavTabs: {
-    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about';
+    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about';
     label: string;
   }[] = [
     { id: 'all', label: 'All Categories' },
@@ -173,6 +173,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     { id: 'robberies', label: 'Robberies' },
     { id: 'style', label: 'Shops & Style' },
     { id: 'food', label: 'Food & Drink' },
+    { id: 'wildlife', label: 'Wildlife' },
     { id: 'settings', label: 'Settings' },
     { id: 'about', label: 'About' },
   ];
@@ -186,6 +187,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       robberies: 'ROBBERIES',
       style: 'SHOPS & STYLE',
       food: 'FOOD & DRINK',
+      wildlife: 'WILDLIFE',
       settings: 'SETTINGS',
       about: 'ABOUT',
     };
@@ -193,7 +195,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   });
 
   selectLeftTab(
-    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'settings' | 'about'
+    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about'
   ): void {
     if (this.leftSidebarOpen() && this.activeLeftTab() === tab) {
       this.leftSidebarOpen.set(false);
@@ -211,6 +213,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     if (tab === 'vehicles') return secKey === 'locations';
     if (tab === 'robberies') return secKey === 'robberies';
     if (tab === 'style' || tab === 'food') return secKey === 'locations';
+    if (tab === 'wildlife') return false;
     return true;
   }
 
@@ -230,7 +233,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   showWildlifeSection(): boolean {
     const tab = this.activeLeftTab();
-    return tab === 'all' || tab === 'activities';
+    return tab === 'all' || tab === 'wildlife';
   }
 
   // Accordion states
@@ -3186,6 +3189,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.saveDialogOpen.set(false);
       this.showToast('GTA VI save progress applied!', false);
     }
+  }
+
+  clearLoadedSave(): void {
+    this.pendingSaveResult = null;
+    this.tracking.setSaveDetails(null);
+    this.showToast('Save data removed.', false);
   }
 
   onSaveFileSelected(event: Event): void {

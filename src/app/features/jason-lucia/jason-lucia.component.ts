@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, effect, input, output, signal } from '@angular/core';
 import { CharacterSaveProfile, SaveStoryDetails } from '../../models/gtavi-map.model';
 
 export interface CharacterStatRow {
@@ -21,6 +21,14 @@ export class JasonLuciaComponent {
   readonly importSave = output<void>();
 
   readonly viewMode = signal<'duo' | 'jason' | 'lucia'>('duo');
+
+  constructor() {
+    effect(() => {
+      if (!this.saveDetails() && this.viewMode() !== 'duo') {
+        this.viewMode.set('duo');
+      }
+    });
+  }
 
   private readonly numFmt = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
 
