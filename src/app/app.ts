@@ -927,15 +927,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (now - this.lastMouseUpdate < 50) return;
       this.lastMouseUpdate = now;
 
-      const isPitched = (this.map?.getPitch() ?? 0) > 0.01;
-      const hit3d = isPitched ? this.hitTest3dMarker(e.point.x, e.point.y) : null;
-      if (isPitched && this.map) {
+      const useOverlay = this.shouldUseMarkerOverlay();
+      const hit3d = useOverlay ? this.hitTest3dMarker(e.point.x, e.point.y) : null;
+      if (useOverlay && this.map) {
         this.map.getCanvas().style.cursor = hit3d ? 'pointer' : '';
       }
 
       const prevHover = this.hoveredMarker();
-      const hoverChanged = isPitched && (!!hit3d !== !!prevHover || (hit3d && prevHover && hit3d.marker.title !== prevHover.title));
-      const hasHover = isPitched ? !!hit3d : !!prevHover;
+      const hoverChanged = useOverlay && (!!hit3d !== !!prevHover || (hit3d && prevHover && hit3d.marker.title !== prevHover.title));
+      const hasHover = useOverlay ? !!hit3d : !!prevHover;
       const lngChanged = Math.abs(e.lngLat.lng - this.cursorLng()) > 1e-5;
       const latChanged = Math.abs(e.lngLat.lat - this.cursorLat()) > 1e-5;
       if (!hasHover && !hoverChanged && !lngChanged && !latChanged) return;
@@ -943,7 +943,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.ngZone.run(() => {
         if (lngChanged) this.cursorLng.set(e.lngLat.lng);
         if (latChanged) this.cursorLat.set(e.lngLat.lat);
-        if (isPitched) {
+        if (useOverlay) {
           if (hit3d) {
             this.hoveredMarker.set({
               title: hit3d.marker.title,
@@ -963,9 +963,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.map.on('click', (e) => {
       const tool = this.tracking.activeTool();
       const hasOpenOverlay = this.contextMenuPos() !== null || this.layersMenuOpen();
-      const isPitched = (this.map?.getPitch() ?? 0) > 0.01;
+      const useOverlay = this.shouldUseMarkerOverlay();
       const hit3d =
-        isPitched && tool !== 'distance' && tool !== 'radius'
+        useOverlay && tool !== 'distance' && tool !== 'radius'
           ? this.hitTest3dMarker(e.point.x, e.point.y)
           : null;
       if (!hasOpenOverlay && tool !== 'distance' && tool !== 'radius' && !hit3d) return;
@@ -1270,8 +1270,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       data: { type: 'FeatureCollection', features: [] },
     });
 
-    const initialMarkerVis =
-      this.tracking.is3DMode() || this.map.getPitch() > 0.01 ? 'none' : 'visible';
+    const initialMarkerVis = this.shouldUseMarkerOverlay() ? 'none' : 'visible';
 
     this.map.addLayer({
       id: 'markers-circle-fallback',
@@ -1482,7 +1481,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         this.loadedIconSet.add(name);
         this.loadingIcons.delete(name);
         this.overlayMarkersVersion++;
-        if (this.map && this.map.getPitch() > 0.01) {
+        if (this.map && this.shouldUseMarkerOverlay()) {
           this.render3dMarkerOverlay();
         }
       })
@@ -1659,9 +1658,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.markerSpatialGrid = grid;
     this.overlayMarkersVersion++;
     src.setData({ type: 'FeatureCollection', features });
-    if (this.map.getPitch() > 0.01) {
+    if (this.shouldUseMarkerOverlay()) {
       this.render3dMarkerOverlay();
     }
+  }
+
+  private shouldUseMarkerOverlay(): boolean {
+    return (
+      this.tracking.is3DMode() ||
+      (this.map?.getPitch() ?? 0) > 0.01 ||
+      this.tracking.foveatedEffect() !== 'off'
+    );
   }
 
   private hitTest3dMarker(x: number, y: number) {
@@ -1680,8 +1687,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const canvas = this.marker3dCanvas?.nativeElement;
     if (!this.map || !canvas) return;
 
-    const pitched = this.tracking.is3DMode() || this.map.getPitch() > 0.01;
-    if (!pitched) {
+    const useOverlay = this.shouldUseMarkerOverlay();
+    if (!useOverlay) {
       if (this.is3dOverlayVisible) {
         if (this.map.getLayer('markers-symbol')) {
           this.map.setLayoutProperty('markers-symbol', 'visibility', 'visible');
