@@ -124,13 +124,13 @@
                   <span class="flex items-center gap-2 font-medium text-white tabular-nums">
                     <span>{{ row.value }}</span>
                     @if (row.badge === 'cash') {
-                      <span class="w-5 h-5 rounded-full bg-emerald-500/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">$</span>
+                      <img src="assets/images/hud/pocket-cash.png" alt="Pocket Cash" class="w-5 h-5 object-contain" />
                     } @else if (row.badge === 'strength') {
-                      <span class="w-5 h-5 rounded-full bg-rose-400/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">♥</span>
+                      <img src="assets/images/hud/health.png" alt="Strength" class="w-5 h-5 object-contain" />
                     } @else if (row.badge === 'cardio') {
-                      <span class="w-5 h-5 rounded-full bg-emerald-400/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">⚡</span>
+                      <img src="assets/images/hud/stamina.png" alt="Cardio" class="w-5 h-5 object-contain" />
                     } @else if (row.badge === 'focus') {
-                      <span class="w-5 h-5 rounded-full bg-sky-400/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">◉</span>
+                      <img src="assets/images/hud/focus.png" alt="Focus" class="w-5 h-5 object-contain" />
                     }
                   </span>
                 </div>
@@ -165,13 +165,13 @@
                   <span class="flex items-center gap-2 font-medium text-white tabular-nums">
                     <span>{{ row.value }}</span>
                     @if (row.badge === 'cash') {
-                      <span class="w-5 h-5 rounded-full bg-emerald-500/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">$</span>
+                      <img src="assets/images/hud/pocket-cash.png" alt="Pocket Cash" class="w-5 h-5 object-contain" />
                     } @else if (row.badge === 'strength') {
-                      <span class="w-5 h-5 rounded-full bg-rose-400/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">♥</span>
+                      <img src="assets/images/hud/health.png" alt="Strength" class="w-5 h-5 object-contain" />
                     } @else if (row.badge === 'cardio') {
-                      <span class="w-5 h-5 rounded-full bg-emerald-400/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">⚡</span>
+                      <img src="assets/images/hud/stamina.png" alt="Cardio" class="w-5 h-5 object-contain" />
                     } @else if (row.badge === 'focus') {
-                      <span class="w-5 h-5 rounded-full bg-sky-400/85 text-[#141820] text-[11px] font-bold flex items-center justify-center">◉</span>
+                      <img src="assets/images/hud/focus.png" alt="Focus" class="w-5 h-5 object-contain" />
                     }
                   </span>
                 </div>
@@ -203,24 +203,29 @@
 
   <!-- Bottom Bar: Shared Finances & Exit -->
   <div class="relative px-6 pb-4 flex items-center justify-center">
-    @if (saveDetails(); as sd) {
-      <div class="flex flex-wrap items-center gap-4 px-5 py-2 rounded-[2px] bg-[#141820]/88 border border-white/15 shadow-xl text-sm">
-        <span class="flex items-center gap-1.5 font-comprime text-[16px] tracking-[0.05em] uppercase text-white">
-          <span class="text-[#f4a6ce]">♥</span>
-          TOGETHER ({{ sd.gangOpsTogether ?? 0 }}/4)
-        </span>
-        <span class="text-white/25">|</span>
-        <span class="flex items-center gap-1.5 tabular-nums">
-          <span class="w-5 h-5 rounded-full bg-indigo-500 text-white text-[11px] font-bold flex items-center justify-center">B</span>
-          <span>{{ formatMoney(sd.money.checking) }}</span>
-        </span>
-        <span class="text-white/25">|</span>
-        <span class="flex items-center gap-1.5 tabular-nums">
-          <span class="w-5 h-5 rounded-full bg-[#f4a6ce] text-[#141820] text-[11px] font-bold flex items-center justify-center">$</span>
-          <span>{{ formatMoney(sd.money.savings) }}</span>
-        </span>
-      </div>
-    }
+    @let rel = relationshipInfo(saveDetails()?.gangOpsTogether);
+    <div class="flex flex-wrap items-center gap-4 px-5 py-2 rounded-[2px] bg-[#141820]/90 border border-white/15 shadow-xl text-base">
+      <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.05em] uppercase text-white">
+        <img [src]="rel.icon" [alt]="rel.label" class="w-5 h-5 object-contain" />
+        {{ rel.label }} ({{ rel.count }}/4)
+      </span>
+      <span class="text-white/25">|</span>
+      <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
+        <img src="assets/images/hud/app-buckme.png" alt="BuckMe Checking" class="w-5 h-5 object-contain" />
+        <span>{{ formatMoney(saveDetails()?.money?.checking) }}</span>
+      </span>
+      <span class="text-white/25">|</span>
+      <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-label="Savings">
+          <path d="M8.5 3.5a2 2 0 0 1 2 2v5.1A6.2 6.2 0 1 1 6.5 16V5.5a2 2 0 0 1 2-2Z" fill="#a86ef7" />
+          <path d="M10.8 14.5c.6.6 1.5.6 2.1 0M14.2 14.5c.6.6 1.5.6 2.1 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
+          <path d="M11.6 17.1c1 .9 2.9.9 3.9 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
+          <ellipse cx="14.2" cy="20.4" rx="2.1" ry="1.1" fill="#facc15" stroke="#b45309" stroke-width="0.6" />
+          <ellipse cx="17.2" cy="19.8" rx="1.9" ry="1" fill="#fde047" stroke="#b45309" stroke-width="0.6" />
+        </svg>
+        <span>{{ formatMoney(saveDetails()?.money?.savings) }}</span>
+      </span>
+    </div>
 
     <button
       type="button"

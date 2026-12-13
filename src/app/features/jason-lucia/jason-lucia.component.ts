@@ -43,6 +43,24 @@ export class JasonLuciaComponent {
     return `${Math.floor(mins / 60)}h ${mins % 60}m`;
   }
 
+  relationshipInfo(together?: number): { icon: string; label: string; count: number } {
+    const count = together ?? 0;
+    if (count >= 4) {
+      return { icon: 'assets/images/hud/rel-hot-together.png', label: 'HOT TOGETHER', count };
+    }
+    if (count === 3) {
+      return { icon: 'assets/images/hud/rel-crazy-in-love.png', label: 'CRAZY IN LOVE', count };
+    }
+    if (count === 2) {
+      return { icon: 'assets/images/hud/rel-not-so-hot.png', label: 'NOT SO HOT', count };
+    }
+    return {
+      icon: count === 0 ? 'assets/images/hud/rel-hot-together.png' : 'assets/images/hud/rel-running-on-empty.png',
+      label: count === 0 ? 'HOT TOGETHER' : 'RUNNING ON EMPTY',
+      count,
+    };
+  }
+
   private buildCharacterRows(char?: CharacterSaveProfile): CharacterStatRow[] {
     if (!char) return [];
     const lvl = (n?: number) => (n !== undefined ? `LVL ${Math.min(4, Math.max(1, n))}/4` : '—');
