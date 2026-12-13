@@ -470,7 +470,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       .filter((c) => c.collectible && c.markers.length > 0)
       .map((c) => {
         const total = c.collectionSize || c.markers.length;
-        const done = c.markers.filter((m) => !!col[m.key]).length;
+        const done = Math.min(c.markers.filter((m) => !!col[m.key]).length, total);
         const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
         return { key: c.key, label: c.label, icon: c.icon, done, total, pct };
       })

@@ -66,11 +66,11 @@ function buildCategoryRows(
 
   const rows: ProgressDetailRow[] = matched
     .map((cat) => {
-      const done = cat.markers.filter((m) => !!collected[m.key]).length;
-      const total = cat.markers.length;
+      const total = cat.collectionSize || cat.markers.length;
+      const done = Math.min(cat.markers.filter((m) => !!collected[m.key]).length, total);
       totalDone += done;
       totalAll += total;
-      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
       return {
         label: cat.label,
         value: `${done} / ${total}`,
