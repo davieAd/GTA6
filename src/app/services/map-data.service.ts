@@ -293,9 +293,13 @@ export class MapDataService {
       const catLabel = this.i18n.t(`base.${i18nKey}.name`);
       const isNormalVehicle =
         groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
+      const isHelicopter = groupKey === 'native_vehicle_helicopters';
+      const resolveVehicleIcon = (icon: string): string => {
+        if (!isNormalVehicle || icon !== 'standout_vehicles_blip') return icon;
+        return isHelicopter ? 'blip_helicopter' : 'blip_car';
+      };
       const rawCatIcon = rawCat.icon ?? i18nKey;
-      const catIconRaw =
-        isNormalVehicle && rawCatIcon === 'standout_vehicles_blip' ? 'blip_car' : rawCatIcon;
+      const catIconRaw = resolveVehicleIcon(rawCatIcon);
       const catIcon = this.blipIcons.buildIconId(catIconRaw, rawCat.color);
       const defaultVisible = !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !isNormalVehicle;
 
@@ -323,9 +327,7 @@ export class MapDataService {
           desc = this.i18n.t(`base.${i18nKey}.description`);
         }
 
-        const rawIconBase = (m.icon ?? catIconRaw) as string;
-        const rawIcon =
-          isNormalVehicle && rawIconBase === 'standout_vehicles_blip' ? 'blip_car' : rawIconBase;
+        const rawIcon = resolveVehicleIcon((m.icon ?? catIconRaw) as string);
         const markerColor = (m['color'] ?? rawCat.color) as string | number | undefined;
         const composedIcon = this.blipIcons.buildIconId(rawIcon, markerColor);
 
