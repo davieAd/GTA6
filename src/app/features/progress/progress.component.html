@@ -1,7 +1,7 @@
 <app-pause-shell (exit)="exit.emit()">
   @if (!selectedCard()) {
     <!-- 12-CARD HORIZONTAL CAROUSEL -->
-    <div class="w-full max-w-6xl min-[1800px]:max-w-[1680px] flex items-center gap-3">
+    <div class="w-full max-w-6xl min-[1800px]:max-w-[1840px] flex items-center gap-3">
       <button
         type="button"
         (click)="movePage(-1)"
@@ -11,7 +11,7 @@
         ‹
       </button>
 
-      <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 min-[1800px]:grid-cols-6 gap-3.5">
+      <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 min-[1800px]:grid-cols-8 gap-3.5">
         @for (card of visibleCards(); track card.id; let i = $index) {
           @let deckIdx = windowStart() + i;
           @let isFocused = deckIdx === activeIndex();

@@ -45,7 +45,7 @@ export class ProgressComponent {
 
   private computeVisibleCount(): number {
     if (typeof window === 'undefined') return 4;
-    if (window.innerWidth >= 1800) return 6;
+    if (window.innerWidth >= 1800) return 8;
     if (window.innerWidth >= 1024) return 4;
     if (window.innerWidth >= 640) return 2;
     return 1;
