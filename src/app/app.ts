@@ -363,6 +363,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   // Coordinates & Tools
   readonly cursorLng = signal<number>(GTAVI_MAP_CONFIG.center[0]);
   readonly cursorLat = signal<number>(GTAVI_MAP_CONFIG.center[1]);
+  readonly cameraPitch = signal<number>(0);
+  readonly cameraBearing = signal<number>(0);
   readonly cursorWorldX = computed<number>(() =>
     Math.round(lngLatToGameWorld(this.cursorLng(), this.cursorLat())[0])
   );
@@ -985,6 +987,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           lat: e.lngLat.lat,
         });
       });
+    });
+
+    this.map.on('move', () => {
+      if (!this.map) return;
+      const p = Math.round(this.map.getPitch());
+      const b = Math.round(((this.map.getBearing() % 360) + 360) % 360);
+      if (p !== this.cameraPitch()) this.ngZone.run(() => this.cameraPitch.set(p));
+      if (b !== this.cameraBearing()) this.ngZone.run(() => this.cameraBearing.set(b));
     });
 
     let saveViewTimer: ReturnType<typeof setTimeout> | null = null;

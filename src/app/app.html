@@ -344,6 +344,10 @@
     <span><span class="font-artdeco uppercase tracking-[0.06em] text-[12px] mr-1">World</span><strong class="text-white tabular-nums">{{ cursorWorldX() }}, {{ cursorWorldY() }}</strong></span>
     <span class="opacity-30">|</span>
     <span><span class="font-artdeco uppercase tracking-[0.06em] text-[12px] mr-1">Lng/Lat</span><strong class="text-white tabular-nums">{{ cursorLng().toFixed(4) }}, {{ cursorLat().toFixed(4) }}</strong></span>
+    @if (tracking.is3DMode() || cameraPitch() > 0) {
+      <span class="opacity-30">|</span>
+      <span><span class="font-artdeco uppercase tracking-[0.06em] text-[12px] mr-1">Angle</span><strong class="text-white tabular-nums">{{ cameraPitch() }}° / {{ cameraBearing() }}°</strong></span>
+    }
     @if (tracking.activeTool() === 'distance' || distancePoints().length > 0) {
       <span class="opacity-30">|</span>
       <span class="text-[#f4a6ce] font-semibold tabular-nums">
