@@ -261,7 +261,7 @@
       <button
         type="button"
         (click)="layersMenuOpen.set(!layersMenuOpen())"
-        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce]/70 shadow-lg text-xs font-medium text-[#f3f5f8] transition cursor-pointer"
+        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-xs font-medium text-[#f3f5f8] transition cursor-pointer"
         [title]="i18n.t('ui.map.layers', undefined, 'Map layers')"
       >
         <img src="assets/images/layer-icon.png" alt="Layers" class="w-4 h-4 object-contain" />
@@ -276,7 +276,7 @@
             type="button"
             (click)="switchTileset('game')"
             class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-[2px] text-xs hover:bg-white/10 transition cursor-pointer"
-            [class.text-[#f4a6ce]]="tracking.selectedTileset() === 'game'"
+            [class.text-[#7dd3fc]]="tracking.selectedTileset() === 'game'"
           >
             <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">Day</span>
             @if (tracking.selectedTileset() === 'game') { <span>●</span> }
@@ -297,7 +297,7 @@
     <button
       type="button"
       (click)="quickJumpOpen.set(true)"
-      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5"
+      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5"
       title="Quick Jump (Ctrl + K)"
     >
       <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">Quick Jump</span>
@@ -307,7 +307,7 @@
     <button
       type="button"
       (click)="rightSidebarOpen.set(!rightSidebarOpen())"
-      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer"
+      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer"
     >
       <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">
         {{ rightSidebarOpen() ? 'Hide Tracker' : 'Tracker & Tools' }}
@@ -321,10 +321,10 @@
       type="button"
       (click)="toggle3DMode()"
       [disabled]="loading3D()"
-      class="w-[30px] h-[30px] rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#f4a6ce] font-artdeco tracking-wider text-[13px] flex items-center justify-center shadow-lg transition cursor-pointer"
-      [class.bg-[#f4a6ce]]="tracking.is3DMode()"
+      class="w-[30px] h-[30px] rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc] font-artdeco tracking-wider text-[13px] flex items-center justify-center shadow-lg transition cursor-pointer"
+      [class.bg-[#7dd3fc]]="tracking.is3DMode()"
       [class.text-[#141820]]="tracking.is3DMode()"
-      [class.border-[#f4a6ce]]="tracking.is3DMode()"
+      [class.border-[#7dd3fc]]="tracking.is3DMode()"
       title="Toggle 3D Map"
     >
       3D
@@ -352,7 +352,7 @@
     }
     @if (tracking.activeTool() === 'distance' || distancePoints().length > 0) {
       <span class="opacity-30">|</span>
-      <span class="text-[#f4a6ce] font-semibold tabular-nums">
+      <span class="text-[#7dd3fc] font-semibold tabular-nums">
         Distance: {{ formatDistance(totalDistanceMeters()) }} ({{ distancePoints().length }} pts)
       </span>
       @if (distancePoints().length > 0) {
@@ -361,7 +361,7 @@
       }
       @if (tracking.activeTool() === 'distance') {
         <span class="text-[10px] text-white/55 hidden md:inline">Click map to add · Drag pins</span>
-        <button type="button" (click)="tracking.activeTool.set('none')" class="px-1.5 py-0.5 rounded-[2px] bg-[#f4a6ce] text-[#141820] font-semibold text-[10px] cursor-pointer">Done</button>
+        <button type="button" (click)="tracking.activeTool.set('none')" class="px-1.5 py-0.5 rounded-[2px] bg-[#7dd3fc] text-[#141820] font-semibold text-[10px] cursor-pointer">Done</button>
       }
     }
     @if (tracking.activeTool() === 'radius' || radiusCenter()) {
@@ -547,7 +547,7 @@
                 type="button"
                 (click)="tracking.setHideCollected(!tracking.hideCollected())"
                 class="px-2 py-1.5 rounded-[2px] text-[11px] font-medium transition cursor-pointer"
-                [class.bg-[#f4a6ce]]="tracking.hideCollected()"
+                [class.bg-[#7dd3fc]]="tracking.hideCollected()"
                 [class.text-white]="tracking.hideCollected()"
                 [class.bg-white/8]="!tracking.hideCollected()"
               >
@@ -560,7 +560,7 @@
               [ngModel]="tracking.searchQuery()"
               (ngModelChange)="tracking.searchQuery.set($event)"
               [placeholder]="i18n.t('ui.search.placeholder', undefined, 'Search markers')"
-              class="w-full px-2.5 py-1.5 rounded-[2px] bg-black/35 border border-white/15 focus:border-[#f4a6ce] focus:outline-none text-xs text-white placeholder-white/45"
+              class="w-full px-2.5 py-1.5 rounded-[2px] bg-black/35 border border-white/15 focus:border-[#7dd3fc] focus:outline-none text-xs text-white placeholder-white/45"
             />
           </div>
           }
@@ -576,17 +576,17 @@
             <button
               type="button"
               (click)="storySaveInput.click()"
-              class="w-full py-2 px-3 rounded-[2px] bg-[#f4a6ce]/15 hover:bg-[#f4a6ce]/25 border border-[#f4a6ce]/45 text-xs font-semibold text-white cursor-pointer flex items-center justify-between transition"
+              class="w-full py-2 px-3 rounded-[2px] bg-[#7dd3fc]/15 hover:bg-[#7dd3fc]/25 border border-[#7dd3fc]/45 text-xs font-semibold text-white cursor-pointer flex items-center justify-between transition"
             >
               <span>{{ i18n.t('ui.save_import.file', undefined, 'Import GTA VI save') }}</span>
-              <span class="text-[10px] uppercase tracking-wider text-[#f4a6ce]">Select "0"</span>
+              <span class="text-[10px] uppercase tracking-wider text-[#7dd3fc]">Select "0"</span>
             </button>
             <p class="text-[10px] text-white/55 leading-relaxed">
               Select the file named <strong class="text-white/85">"0"</strong> inside your GTA VI save folder (e.g. <span class="font-mono text-white/70">SARC0015.../v2059/0</span>).
             </p>
             @if (tracking.activeSaveDetails(); as sd) {
               <div class="pt-1 flex items-center justify-between gap-2">
-                <span class="text-[10px] text-[#f4a6ce] truncate" [title]="sd.title">
+                <span class="text-[10px] text-[#7dd3fc] truncate" [title]="sd.title">
                   Loaded: {{ sd.title }}
                 </span>
                 <button
@@ -629,7 +629,7 @@
                 [attr.aria-checked]="tracking.timeFormat24h()"
                 (click)="setTimeFormat24h(!tracking.timeFormat24h())"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.timeFormat24h() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.timeFormat24h() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -645,7 +645,7 @@
                 [attr.aria-checked]="tracking.autoDayNight()"
                 (click)="setAutoDayNight(!tracking.autoDayNight())"
                 class="relative w-9 h-5 shrink-0 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.autoDayNight() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.autoDayNight() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -661,7 +661,7 @@
                 [attr.aria-checked]="tracking.unitSystem() === 'imperial'"
                 (click)="setUnitSystem(tracking.unitSystem() === 'imperial' ? 'metric' : 'imperial')"
                 class="relative w-9 h-5 shrink-0 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.unitSystem() === 'imperial' ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.unitSystem() === 'imperial' ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -677,7 +677,7 @@
                 [attr.aria-checked]="tracking.always3DMode()"
                 (click)="tracking.always3DMode.set(!tracking.always3DMode()); tracking.saveToStorage()"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.always3DMode() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.always3DMode() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -693,7 +693,7 @@
                 [attr.aria-checked]="tracking.showCustomization()"
                 (click)="tracking.showCustomization.set(!tracking.showCustomization()); tracking.saveToStorage()"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.showCustomization() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.showCustomization() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -709,7 +709,7 @@
                 [attr.aria-checked]="tracking.showImportExport()"
                 (click)="tracking.showImportExport.set(!tracking.showImportExport()); tracking.saveToStorage()"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.showImportExport() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.showImportExport() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -797,7 +797,7 @@
                 [attr.aria-checked]="tracking.ssaoMode() !== 'off'"
                 (click)="setSsaoEnabled(tracking.ssaoMode() === 'off')"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.ssaoMode() !== 'off' ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.ssaoMode() !== 'off' ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -814,7 +814,7 @@
                   [attr.aria-checked]="tracking.ssaoDebug()"
                   (click)="setSsaoDebug(!tracking.ssaoDebug())"
                   class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                  [ngClass]="tracking.ssaoDebug() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                  [ngClass]="tracking.ssaoDebug() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
                 >
                   <span
                     class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -832,7 +832,7 @@
                     step="0.005"
                     [ngModel]="tracking.ssaoStrength()"
                     (ngModelChange)="setSsaoStrength($event)"
-                    class="w-24 accent-[#f4a6ce] cursor-pointer"
+                    class="w-24 accent-[#7dd3fc] cursor-pointer"
                   />
                   <input
                     type="number"
@@ -855,7 +855,7 @@
                     step="1"
                     [ngModel]="tracking.ssaoHeight()"
                     (ngModelChange)="setSsaoHeight($event)"
-                    class="w-24 accent-[#f4a6ce] cursor-pointer"
+                    class="w-24 accent-[#7dd3fc] cursor-pointer"
                   />
                   <input
                     type="number"
@@ -877,7 +877,7 @@
                 [attr.aria-checked]="tracking.regionLabelsEnabled()"
                 (click)="tracking.regionLabelsEnabled.set(!tracking.regionLabelsEnabled()); tracking.saveToStorage()"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.regionLabelsEnabled() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.regionLabelsEnabled() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -893,7 +893,7 @@
                 [attr.aria-checked]="tracking.spiderfyEnabled()"
                 (click)="tracking.spiderfyEnabled.set(!tracking.spiderfyEnabled()); tracking.saveToStorage()"
                 class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                [ngClass]="tracking.spiderfyEnabled() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                [ngClass]="tracking.spiderfyEnabled() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
               >
                 <span
                   class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -941,7 +941,7 @@
                 [ngModel]="boundsDebugSearch()"
                 (ngModelChange)="boundsDebugSearch.set($event)"
                 placeholder="Search region..."
-                class="w-full bg-[#18121e] border border-white/15 rounded px-2 py-1 text-[11px] text-white placeholder-white/45 focus:border-[#f4a6ce] focus:outline-none"
+                class="w-full bg-[#18121e] border border-white/15 rounded px-2 py-1 text-[11px] text-white placeholder-white/45 focus:border-[#7dd3fc] focus:outline-none"
               />
               <select
                 [ngModel]="boundsDebugTargetId() ?? 'all'"
@@ -967,7 +967,7 @@
                   [attr.aria-checked]="boundsDebugShowAll()"
                   (click)="toggleBoundsDebugShowAll()"
                   class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                  [ngClass]="boundsDebugShowAll() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+                  [ngClass]="boundsDebugShowAll() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
                 >
                   <span
                     class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
@@ -1167,15 +1167,15 @@
                   href="https://github.com/devyat009"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="flex items-center justify-between px-2.5 py-2 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/12 hover:border-[#f4a6ce]/70 text-white transition"
+                  class="flex items-center justify-between px-2.5 py-2 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/12 hover:border-[#7dd3fc]/70 text-white transition"
                 >
                   <span class="flex items-center gap-2 font-medium">
-                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current text-[#f4a6ce]">
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current text-[#7dd3fc]">
                       <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 007.86 10.92c.58.11.79-.25.79-.56v-2.17c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.97 10.97 0 015.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0023.5 12C23.5 5.65 18.35.5 12 .5z" />
                     </svg>
                     <span>devyat009</span>
                   </span>
-                  <span class="text-[10px] text-[#f4a6ce]">github.com/devyat009 ↗</span>
+                  <span class="text-[10px] text-[#7dd3fc]">github.com/devyat009 ↗</span>
                 </a>
               </div>
             </div>
@@ -1216,9 +1216,9 @@
               class="relative w-7 h-4 rounded-full transition-colors cursor-pointer border shrink-0"
               [ngClass]="
                 isGroupAllVisible(cats)
-                  ? 'bg-[#f4a6ce] border-[#f4a6ce]'
+                  ? 'bg-[#7dd3fc] border-[#7dd3fc]'
                   : isGroupAnyVisible(cats)
-                    ? 'bg-[#f4a6ce]/45 border-[#f4a6ce]/70'
+                    ? 'bg-[#7dd3fc]/45 border-[#7dd3fc]/70'
                     : 'bg-white/10 border-white/20'
               "
             >
@@ -1262,7 +1262,7 @@
                             tabindex="0"
                             (click)="poiExpanded.set(!poiExpanded())"
                             (keydown.enter)="poiExpanded.set(!poiExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Points of Interest</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1292,7 +1292,7 @@
                             tabindex="0"
                             (click)="transportExpanded.set(!transportExpanded())"
                             (keydown.enter)="transportExpanded.set(!transportExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Transport and services</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1322,7 +1322,7 @@
                             tabindex="0"
                             (click)="shopsExpanded.set(!shopsExpanded())"
                             (keydown.enter)="shopsExpanded.set(!shopsExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Shops</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1352,7 +1352,7 @@
                             tabindex="0"
                             (click)="styleExpanded.set(!styleExpanded())"
                             (keydown.enter)="styleExpanded.set(!styleExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Style</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1382,7 +1382,7 @@
                             tabindex="0"
                             (click)="foodDrinkExpanded.set(!foodDrinkExpanded())"
                             (keydown.enter)="foodDrinkExpanded.set(!foodDrinkExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Food &amp; Drink</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1415,7 +1415,7 @@
                             tabindex="0"
                             (click)="robberyTargetsExpanded.set(!robberyTargetsExpanded())"
                             (keydown.enter)="robberyTargetsExpanded.set(!robberyTargetsExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Targets</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1445,7 +1445,7 @@
                             tabindex="0"
                             (click)="gangsExpanded.set(!gangsExpanded())"
                             (keydown.enter)="gangsExpanded.set(!gangsExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Gangs &amp; Illegal Operations</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1475,7 +1475,7 @@
                             tabindex="0"
                             (click)="dropoffsExpanded.set(!dropoffsExpanded())"
                             (keydown.enter)="dropoffsExpanded.set(!dropoffsExpanded())"
-                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                            class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                           >
                             <span>Drop-Offs</span>
                             <span class="flex items-center gap-2 shrink-0">
@@ -1503,7 +1503,7 @@
                     @if (sec.key === 'collections') {
                       @if (wainkCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <div role="button" tabindex="0" (click)="wainkExpanded.set(!wainkExpanded())" (keydown.enter)="wainkExpanded.set(!wainkExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                          <div role="button" tabindex="0" (click)="wainkExpanded.set(!wainkExpanded())" (keydown.enter)="wainkExpanded.set(!wainkExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer">
                             <span>WAiNK Locations</span>
                             <span class="flex items-center gap-2 shrink-0">
                               <ng-container *ngTemplateOutlet="groupToggle; context: { cats: wainkCategories() }"></ng-container>
@@ -1527,7 +1527,7 @@
                       }
                       @if (explorationCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <div role="button" tabindex="0" (click)="explorationExpanded.set(!explorationExpanded())" (keydown.enter)="explorationExpanded.set(!explorationExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                          <div role="button" tabindex="0" (click)="explorationExpanded.set(!explorationExpanded())" (keydown.enter)="explorationExpanded.set(!explorationExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer">
                             <span>Exploration</span>
                             <span class="flex items-center gap-2 shrink-0">
                               <ng-container *ngTemplateOutlet="groupToggle; context: { cats: explorationCategories() }"></ng-container>
@@ -1551,7 +1551,7 @@
                       }
                       @if (cardCategories().length > 0) {
                         <div class="rounded bg-white/4 px-1.5 py-1">
-                          <div role="button" tabindex="0" (click)="cardsExpanded.set(!cardsExpanded())" (keydown.enter)="cardsExpanded.set(!cardsExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                          <div role="button" tabindex="0" (click)="cardsExpanded.set(!cardsExpanded())" (keydown.enter)="cardsExpanded.set(!cardsExpanded())" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer">
                             <span>Collectible Cards</span>
                             <span class="flex items-center gap-2 shrink-0">
                               <ng-container *ngTemplateOutlet="groupToggle; context: { cats: cardCategories() }"></ng-container>
@@ -1586,7 +1586,7 @@
                       ]; track actGroup.key) {
                         @if (categoriesByGroup('activities', actGroup.key).length > 0) {
                           <div class="rounded bg-white/4 px-1.5 py-1">
-                            <div role="button" tabindex="0" (click)="actGroup.toggle.set(!actGroup.expanded)" (keydown.enter)="actGroup.toggle.set(!actGroup.expanded)" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer">
+                            <div role="button" tabindex="0" (click)="actGroup.toggle.set(!actGroup.expanded)" (keydown.enter)="actGroup.toggle.set(!actGroup.expanded)" class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer">
                               <span>{{ actGroup.label }}</span>
                               <span class="flex items-center gap-2 shrink-0">
                                 <ng-container *ngTemplateOutlet="groupToggle; context: { cats: categoriesByGroup('activities', actGroup.key) }"></ng-container>
@@ -1631,7 +1631,7 @@
                           <button
                             type="button"
                             (click)="tracking.soloCategory(cat.key)"
-                            class="opacity-0 group-hover:opacity-100 text-[10px] px-1 rounded bg-white/10 hover:bg-[#f4a6ce] text-white transition cursor-pointer"
+                            class="opacity-0 group-hover:opacity-100 text-[10px] px-1 rounded bg-white/10 hover:bg-[#7dd3fc] text-white transition cursor-pointer"
                             title="Solo category"
                           >
                             Solo
@@ -1689,7 +1689,7 @@
                             class="flex items-center gap-1.5 flex-1 text-left min-w-0 cursor-pointer"
                             [class.opacity-50]="!isGroupAnyVisible(vt.categories)"
                           >
-                            <span class="text-[#f4a6ce]">{{ isGroupAllVisible(vt.categories) ? '☑' : isGroupAnyVisible(vt.categories) ? '▣' : '☐' }}</span>
+                            <span class="text-[#7dd3fc]">{{ isGroupAllVisible(vt.categories) ? '☑' : isGroupAnyVisible(vt.categories) ? '▣' : '☐' }}</span>
                             <span class="truncate text-white font-medium">{{ vt.label }}</span>
                           </button>
                           <div class="flex items-center gap-1.5 shrink-0">
@@ -1754,7 +1754,7 @@
                       tabindex="0"
                       (click)="toggleWildlifeGroup(wg.key)"
                       (keydown.enter)="toggleWildlifeGroup(wg.key)"
-                      class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#f4a6ce] cursor-pointer"
+                      class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
                     >
                       <span>{{ wg.label }}</span>
                       <span class="flex items-center gap-2 shrink-0">
@@ -1798,52 +1798,52 @@
           type="button"
           (click)="rightTab.set('progress')"
           class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
-          [class.text-[#f4a6ce]]="rightTab() === 'progress'"
+          [class.text-[#7dd3fc]]="rightTab() === 'progress'"
           [class.text-white/60]="rightTab() !== 'progress'"
           [class.hover:text-white]="rightTab() !== 'progress'"
         >
           Progress
           @if (rightTab() === 'progress') {
-            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#7dd3fc] shadow-[0_0_8px_#7dd3fc]"></span>
           }
         </button>
         <button
           type="button"
           (click)="rightTab.set('markers')"
           class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
-          [class.text-[#f4a6ce]]="rightTab() === 'markers'"
+          [class.text-[#7dd3fc]]="rightTab() === 'markers'"
           [class.text-white/60]="rightTab() !== 'markers'"
           [class.hover:text-white]="rightTab() !== 'markers'"
         >
           My Pins
           @if (rightTab() === 'markers') {
-            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#7dd3fc] shadow-[0_0_8px_#7dd3fc]"></span>
           }
         </button>
         <button
           type="button"
           (click)="rightTab.set('presets')"
           class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
-          [class.text-[#f4a6ce]]="rightTab() === 'presets'"
+          [class.text-[#7dd3fc]]="rightTab() === 'presets'"
           [class.text-white/60]="rightTab() !== 'presets'"
           [class.hover:text-white]="rightTab() !== 'presets'"
         >
           Presets
           @if (rightTab() === 'presets') {
-            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#7dd3fc] shadow-[0_0_8px_#7dd3fc]"></span>
           }
         </button>
         <button
           type="button"
           (click)="rightTab.set('tools')"
           class="relative flex-1 py-2.5 font-artdeco uppercase tracking-[0.06em] text-[14px] transition cursor-pointer"
-          [class.text-[#f4a6ce]]="rightTab() === 'tools'"
+          [class.text-[#7dd3fc]]="rightTab() === 'tools'"
           [class.text-white/60]="rightTab() !== 'tools'"
           [class.hover:text-white]="rightTab() !== 'tools'"
         >
           Tools
           @if (rightTab() === 'tools') {
-            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#f4a6ce] shadow-[0_0_8px_#f4a6ce]"></span>
+            <span class="absolute left-2 right-2 bottom-0 h-[2px] bg-[#7dd3fc] shadow-[0_0_8px_#7dd3fc]"></span>
           }
         </button>
       </div>
@@ -1857,7 +1857,7 @@
               <select
                 [ngModel]="tracking.activeProfileId()"
                 (ngModelChange)="tracking.switchProfile($event)"
-                class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#f4a6ce] focus:outline-none"
+                class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#7dd3fc] focus:outline-none"
               >
                 @for (prof of tracking.profiles(); track prof.id) {
                   <option [value]="prof.id">{{ prof.name }}</option>
@@ -1873,12 +1873,12 @@
                 [ngModel]="newProfileName()"
                 (ngModelChange)="newProfileName.set($event)"
                 placeholder="New profile name..."
-                class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/40 focus:border-[#f4a6ce] focus:outline-none"
+                class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/40 focus:border-[#7dd3fc] focus:outline-none"
               />
               <button
                 type="button"
                 (click)="tracking.createProfile(newProfileName(), mapData.categories()); newProfileName.set('')"
-                class="px-3 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-bold cursor-pointer"
+                class="px-3 py-1.5 rounded-[2px] bg-[#7dd3fc] hover:bg-[#7dd3fc]/90 text-[#141820] font-bold cursor-pointer"
               >
                 +
               </button>
@@ -1897,7 +1897,7 @@
                 <div class="text-base font-bold text-white tabular-nums">
                   {{ tracking.collectedCount() }} / {{ totalCollectibles() }}
                 </div>
-                <div class="text-xs text-[#f4a6ce] font-semibold tabular-nums">{{ completionPercent() }}%</div>
+                <div class="text-xs text-[#7dd3fc] font-semibold tabular-nums">{{ completionPercent() }}%</div>
               </div>
             </div>
             <button
@@ -1926,7 +1926,7 @@
                   <span class="text-[10px] text-white/65 tabular-nums shrink-0">{{ cp.done }} / {{ cp.total }}</span>
                 </div>
                 <div class="w-full h-1 rounded-[1px] bg-white/10 overflow-hidden">
-                  <div class="h-full bg-gradient-to-r from-[#f4a6ce] to-[#38bdf8]" [style.width.%]="cp.pct"></div>
+                  <div class="h-full bg-gradient-to-r from-[#7dd3fc] to-[#38bdf8]" [style.width.%]="cp.pct"></div>
                 </div>
               </button>
             }
@@ -1941,7 +1941,7 @@
                 <button
                   type="button"
                   (click)="map?.flyTo({ center: [cm.lng, cm.lat], zoom: 16 })"
-                  class="flex items-center gap-2 text-left flex-1 min-w-0 hover:text-[#f4a6ce] transition cursor-pointer"
+                  class="flex items-center gap-2 text-left flex-1 min-w-0 hover:text-[#7dd3fc] transition cursor-pointer"
                 >
                   <img [src]="'assets/images/icons/' + cm.icon + '.png'" alt="" class="w-4 h-4 object-contain" />
                   <span class="truncate text-white">{{ cm.title }}</span>
@@ -1959,12 +1959,12 @@
               [ngModel]="newPresetTitle()"
               (ngModelChange)="newPresetTitle.set($event)"
               placeholder="Save current filters as..."
-              class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/40 focus:border-[#f4a6ce] focus:outline-none"
+              class="flex-1 bg-black/40 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/40 focus:border-[#7dd3fc] focus:outline-none"
             />
             <button
               type="button"
               (click)="tracking.saveCurrentAsPreset(newPresetTitle()); newPresetTitle.set('')"
-              class="px-3 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] text-[11px] uppercase tracking-wider font-bold cursor-pointer"
+              class="px-3 py-1.5 rounded-[2px] bg-[#7dd3fc] hover:bg-[#7dd3fc]/90 text-[#141820] text-[11px] uppercase tracking-wider font-bold cursor-pointer"
             >
               Save
             </button>
@@ -1972,7 +1972,7 @@
           <div class="divide-y divide-white/10">
             @for (pr of tracking.presets(); track pr.id) {
               <div class="flex items-center justify-between py-2">
-                <button type="button" (click)="tracking.applyPreset(pr)" class="text-left flex-1 hover:text-[#f4a6ce] transition cursor-pointer">
+                <button type="button" (click)="tracking.applyPreset(pr)" class="text-left flex-1 hover:text-[#7dd3fc] transition cursor-pointer">
                   <span class="font-medium text-white">{{ pr.title }}</span>
                   @if (pr.hotkey) { <span class="ml-1.5 text-[10px] text-white/55">({{ pr.hotkey }})</span> }
                 </button>
@@ -1990,13 +1990,13 @@
               type="button"
               (click)="tracking.activeTool.set(tracking.activeTool() === 'distance' ? 'none' : 'distance')"
               class="w-full py-2.5 px-3 rounded-[2px] border text-left transition cursor-pointer flex items-center justify-between"
-              [class.border-[#f4a6ce]]="tracking.activeTool() === 'distance'"
-              [class.bg-[#f4a6ce]/15]="tracking.activeTool() === 'distance'"
+              [class.border-[#7dd3fc]]="tracking.activeTool() === 'distance'"
+              [class.bg-[#7dd3fc]/15]="tracking.activeTool() === 'distance'"
               [class.border-white/15]="tracking.activeTool() !== 'distance'"
               [class.bg-black/30]="tracking.activeTool() !== 'distance'"
             >
               <span>Measure Distance (Click points on map)</span>
-              <span class="text-[#f4a6ce] text-xs">↗</span>
+              <span class="text-[#7dd3fc] text-xs">↗</span>
             </button>
             <button
               type="button"
@@ -2169,7 +2169,7 @@
     >
       <button type="button" (click)="openAddMarkerFromContext()" class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer">
         <span>Add marker here</span>
-        <span class="text-[#f4a6ce] text-[10px] font-bold">+</span>
+        <span class="text-[#7dd3fc] text-[10px] font-bold">+</span>
       </button>
       <button
         type="button"
@@ -2177,7 +2177,7 @@
         class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
       >
         <span>Measure distance from here</span>
-        <span class="text-[#f4a6ce] text-[10px]">↗</span>
+        <span class="text-[#7dd3fc] text-[10px]">↗</span>
       </button>
       <button
         type="button"
@@ -2202,11 +2202,11 @@
         </div>
         <label class="block space-y-1">
           <span class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75">Title</span>
-          <input type="text" [(ngModel)]="markerFormTitle" name="title" required maxlength="80" class="w-full px-3 py-1.5 rounded-[2px] bg-black/40 border border-white/15 focus:border-[#f4a6ce] focus:outline-none text-white" />
+          <input type="text" [(ngModel)]="markerFormTitle" name="title" required maxlength="80" class="w-full px-3 py-1.5 rounded-[2px] bg-black/40 border border-white/15 focus:border-[#7dd3fc] focus:outline-none text-white" />
         </label>
         <label class="block space-y-1">
           <span class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75">Description</span>
-          <textarea [(ngModel)]="markerFormDesc" name="desc" rows="3" maxlength="500" class="w-full px-3 py-1.5 rounded-[2px] bg-black/40 border border-white/15 focus:border-[#f4a6ce] focus:outline-none text-white"></textarea>
+          <textarea [(ngModel)]="markerFormDesc" name="desc" rows="3" maxlength="500" class="w-full px-3 py-1.5 rounded-[2px] bg-black/40 border border-white/15 focus:border-[#7dd3fc] focus:outline-none text-white"></textarea>
         </label>
         <div class="flex items-center gap-3 pt-1">
           <div
@@ -2240,14 +2240,14 @@
         </div>
         <label class="block space-y-1">
           <span class="font-comprime text-[13px] tracking-[0.05em] uppercase text-white/75">Icon Size: {{ (markerFormScale() * 100).toFixed(0) }}%</span>
-          <input type="range" min="0.25" max="1.5" step="0.05" [(ngModel)]="markerFormScale" name="scale" class="w-full accent-[#f4a6ce]" />
+          <input type="range" min="0.25" max="1.5" step="0.05" [(ngModel)]="markerFormScale" name="scale" class="w-full accent-[#7dd3fc]" />
         </label>
         <div class="flex justify-end gap-2 pt-3 border-t border-white/15">
           @if (editingMarkerKey()) {
             <button type="button" (click)="deleteEditingCustomMarker()" class="px-3 py-1.5 rounded-[2px] bg-red-600/85 hover:bg-red-500 text-white text-[11px] uppercase tracking-wider font-semibold cursor-pointer">Delete</button>
           }
           <button type="button" (click)="markerEditorOpen.set(false)" class="px-3 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-[11px] uppercase tracking-wider font-medium cursor-pointer">Cancel</button>
-          <button type="submit" class="px-4 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] text-[11px] uppercase tracking-wider font-bold cursor-pointer">Save marker</button>
+          <button type="submit" class="px-4 py-1.5 rounded-[2px] bg-[#7dd3fc] hover:bg-[#7dd3fc]/90 text-[#141820] text-[11px] uppercase tracking-wider font-bold cursor-pointer">Save marker</button>
         </div>
       </form>
     </div>
@@ -2315,7 +2315,7 @@
           <button
             type="button"
             (click)="applyPendingSave()"
-            class="px-5 py-2 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] text-xs uppercase tracking-wider font-bold cursor-pointer transition"
+            class="px-5 py-2 rounded-[2px] bg-[#7dd3fc] hover:bg-[#7dd3fc]/90 text-[#141820] text-xs uppercase tracking-wider font-bold cursor-pointer transition"
           >
             Apply progress
           </button>
@@ -2333,7 +2333,7 @@
           [(ngModel)]="quickJumpQuery"
           placeholder="Quick Jump to any GTA VI location..."
           autofocus
-          class="w-full px-3 py-2 rounded-[2px] bg-black/40 border border-white/20 focus:border-[#f4a6ce] text-sm text-white focus:outline-none"
+          class="w-full px-3 py-2 rounded-[2px] bg-black/40 border border-white/20 focus:border-[#7dd3fc] text-sm text-white focus:outline-none"
         />
         <div class="max-h-72 overflow-y-auto space-y-1">
           @for (m of quickJumpResults(); track m.key) {
@@ -2366,13 +2366,13 @@
           </button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <select [(ngModel)]="checklistCategory" class="bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#f4a6ce] focus:outline-none">
+          <select [(ngModel)]="checklistCategory" class="bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#7dd3fc] focus:outline-none">
             <option value="all" class="bg-[#141820]">All Categories</option>
             @for (cat of mapData.categories(); track cat.key) {
               <option [value]="cat.key" class="bg-[#141820]">{{ cat.label }} ({{ cat.markers.length }})</option>
             }
           </select>
-          <select [(ngModel)]="checklistStatus" class="bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#f4a6ce] focus:outline-none">
+          <select [(ngModel)]="checklistStatus" class="bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white focus:border-[#7dd3fc] focus:outline-none">
             <option value="all" class="bg-[#141820]">All</option>
             <option value="uncollected" class="bg-[#141820]">Uncollected</option>
             <option value="collected" class="bg-[#141820]">Collected</option>
@@ -2381,7 +2381,7 @@
             type="text"
             [(ngModel)]="checklistSearch"
             placeholder="Filter..."
-            class="flex-1 bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/45 focus:border-[#f4a6ce] focus:outline-none"
+            class="flex-1 bg-black/35 border border-white/15 rounded-[2px] px-2.5 py-1.5 text-white placeholder-white/45 focus:border-[#7dd3fc] focus:outline-none"
           />
         </div>
         <div class="max-h-96 overflow-y-auto space-y-1 pr-1">
@@ -2392,7 +2392,7 @@
                   type="checkbox"
                   [checked]="tracking.isMarkerCollected(m.key)"
                   (change)="tracking.toggleMarkerCollected(m.key)"
-                  class="accent-[#f4a6ce]"
+                  class="accent-[#7dd3fc]"
                 />
                 <span class="truncate text-white" [class.line-through]="tracking.isMarkerCollected(m.key)" [class.opacity-50]="tracking.isMarkerCollected(m.key)">{{ m.title }}</span>
               </label>
@@ -2456,7 +2456,7 @@
 
   <!-- Drag-and-Drop Overlay for PS5 Save -->
   @if (saveDragOver()) {
-    <div class="fixed inset-0 z-50 bg-[#f4a6ce]/20 backdrop-blur-sm border-4 border-dashed border-[#f4a6ce] flex items-center justify-center pointer-events-none">
+    <div class="fixed inset-0 z-50 bg-[#7dd3fc]/20 backdrop-blur-sm border-4 border-dashed border-[#7dd3fc] flex items-center justify-center pointer-events-none">
       <div class="px-6 py-4 rounded-xl bg-[#282033] text-white font-bold text-lg shadow-2xl">
         Drop your GTA VI save or backup JSON here
       </div>
