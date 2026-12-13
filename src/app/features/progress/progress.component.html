@@ -1,7 +1,7 @@
 <app-pause-shell (exit)="exit.emit()">
   @if (!selectedCard()) {
     <!-- 12-CARD HORIZONTAL CAROUSEL -->
-    <div class="w-full max-w-6xl min-[1800px]:max-w-[1840px] flex items-center gap-3">
+    <div class="w-full max-w-6xl min-[1800px]:max-w-[1840px] flex items-center gap-3 animate-pause-enter">
       <button
         type="button"
         (click)="movePage(-1)"
@@ -11,7 +11,8 @@
         ‹
       </button>
 
-      <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 min-[1800px]:grid-cols-8 gap-3.5">
+      @for (ws of [windowStart()]; track ws) {
+      <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 min-[1800px]:grid-cols-8 gap-3.5 animate-left-tab">
         @for (card of visibleCards(); track card.id; let i = $index) {
           @let deckIdx = windowStart() + i;
           @let isFocused = deckIdx === activeIndex();
@@ -66,6 +67,7 @@
           </button>
         }
       </div>
+      }
 
       <button
         type="button"
@@ -79,7 +81,7 @@
   } @else if (selectedCard()!.id === 'stats') {
     <!-- GTA VI STATS VIEW (SUB-ITEMS + GENERAL / JASON / LUCIA TABS) -->
     @let d = detail()!;
-    <div class="w-full max-w-6xl min-[1800px]:max-w-[1440px] flex flex-col gap-4 h-[78vh] pt-3 sm:pt-5">
+    <div class="w-full max-w-6xl min-[1800px]:max-w-[1440px] flex flex-col gap-4 h-[78vh] pt-3 sm:pt-5 animate-view-fade">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="w-full sm:w-auto space-y-2">
           <div class="flex items-center gap-2.5">
@@ -218,7 +220,7 @@
     <!-- UNIFIED DATA-DRIVEN DETAIL VIEW -->
     @let card = selectedCard()!;
     @let d = detail()!;
-    <div class="w-full max-w-5xl flex flex-col gap-4 max-h-[78vh] pt-3 sm:pt-5">
+    <div class="w-full max-w-5xl flex flex-col gap-4 max-h-[78vh] pt-3 sm:pt-5 animate-view-fade">
       <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#f4a6ce]/70">
         <div class="flex items-center gap-3">
           <button
