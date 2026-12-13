@@ -1,13 +1,29 @@
-<app-pause-shell (exit)="exit.emit()">
+<app-pause-shell theme="green" (exit)="exit.emit()">
+  <!-- Alligator Swamp Background Artwork -->
+  <div pauseBackdrop class="pointer-events-none absolute inset-0 overflow-hidden">
+    <img
+      src="assets/images/animals/marshland-animal-park-alligator.svg"
+      alt=""
+      aria-hidden="true"
+      class="absolute -left-12 bottom-6 w-[44vw] max-w-[540px] opacity-[0.18] select-none drop-shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+    />
+    <img
+      src="assets/images/animals/entrance-alligator-side.svg"
+      alt=""
+      aria-hidden="true"
+      class="absolute -right-12 bottom-6 w-[44vw] max-w-[540px] -scale-x-100 opacity-[0.18] select-none drop-shadow-[0_12px_32px_rgba(0,0,0,0.65)]"
+    />
+  </div>
+
   <div class="w-full max-w-6xl flex flex-col gap-4 h-[78vh]">
     <!-- Top Header & Actions -->
-    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#f4a6ce]/70">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#4ade80]/60">
       <div class="flex items-center gap-3">
         <div class="flex flex-col gap-1">
           <span class="px-2 py-0.5 rounded-[2px] bg-amber-500/20 border border-amber-400/40 text-[10px] font-bold uppercase tracking-wider text-amber-300 text-center">
             Dev Only
           </span>
-          <span class="px-2 py-0.5 rounded-[2px] bg-[#f4a6ce]/15 border border-[#f4a6ce]/40 text-[10px] font-bold uppercase tracking-wider text-[#f4a6ce] text-center">
+          <span class="px-2 py-0.5 rounded-[2px] bg-[#4ade80]/15 border border-[#4ade80]/45 text-[10px] font-bold uppercase tracking-wider text-[#4ade80] text-center">
             In progress
           </span>
         </div>
@@ -16,9 +32,9 @@
             SAVE EDITOR
           </h2>
           @if (session(); as sess) {
-            <p class="text-xs text-[#f4a6ce]">{{ sess.title }} · {{ sess.fileName }} ({{ sess.isAsav ? 'ASAV' : 'JSAV' }})</p>
+            <p class="text-xs text-[#86efac]">{{ sess.title }} · {{ sess.fileName }} ({{ sess.isAsav ? 'ASAV' : 'JSAV' }})</p>
           } @else {
-            <p class="text-xs text-white/65">Load GTA VI save file "0" (ASAV / JSAV) to edit finances, activity, ammo &amp; weapons</p>
+            <p class="text-xs text-white/70">Load GTA VI save file "0" (ASAV / JSAV) to edit finances, activity, ammo &amp; weapons</p>
           }
         </div>
       </div>
@@ -29,7 +45,7 @@
           type="button"
           (click)="saveEditFileInput.click()"
           [disabled]="busy()"
-          class="px-3.5 py-1.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[15px] tracking-[0.05em] uppercase cursor-pointer transition"
+          class="px-3.5 py-1.5 rounded-[2px] bg-[#4ade80] hover:bg-[#86efac] text-[#0b1c12] font-artdeco text-[15px] tracking-[0.05em] uppercase cursor-pointer transition"
         >
           {{ session() ? 'Load another file' : 'Load Save File ("0")' }}
         </button>
@@ -98,7 +114,7 @@
         <button
           type="button"
           (click)="saveEditFileInput.click()"
-          class="px-5 py-2.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[18px] tracking-[0.06em] uppercase shadow-lg cursor-pointer transition"
+          class="px-5 py-2.5 rounded-[2px] bg-[#4ade80] hover:bg-[#86efac] text-[#0b1c12] font-artdeco text-[18px] tracking-[0.06em] uppercase shadow-lg cursor-pointer transition"
         >
           Choose Save File ("0")
         </button>
@@ -110,8 +126,8 @@
           type="button"
           (click)="activeTab.set('general')"
           class="px-4 py-1.5 rounded-[2px] font-artdeco text-[16px] tracking-[0.05em] uppercase cursor-pointer transition"
-          [class.bg-[#f4a6ce]]="activeTab() === 'general'"
-          [class.text-[#141820]]="activeTab() === 'general'"
+          [class.bg-[#4ade80]]="activeTab() === 'general'"
+          [class.text-[#0b1c12]]="activeTab() === 'general'"
           [class.bg-white/10]="activeTab() !== 'general'"
           [class.text-white/80]="activeTab() !== 'general'"
         >
@@ -121,8 +137,8 @@
           type="button"
           (click)="activeTab.set('jason')"
           class="px-4 py-1.5 rounded-[2px] font-artdeco text-[16px] tracking-[0.05em] uppercase cursor-pointer transition"
-          [class.bg-[#f4a6ce]]="activeTab() === 'jason'"
-          [class.text-[#141820]]="activeTab() === 'jason'"
+          [class.bg-[#4ade80]]="activeTab() === 'jason'"
+          [class.text-[#0b1c12]]="activeTab() === 'jason'"
           [class.bg-white/10]="activeTab() !== 'jason'"
           [class.text-white/80]="activeTab() !== 'jason'"
         >
@@ -132,8 +148,8 @@
           type="button"
           (click)="activeTab.set('lucia')"
           class="px-4 py-1.5 rounded-[2px] font-artdeco text-[16px] tracking-[0.05em] uppercase cursor-pointer transition"
-          [class.bg-[#f4a6ce]]="activeTab() === 'lucia'"
-          [class.text-[#141820]]="activeTab() === 'lucia'"
+          [class.bg-[#4ade80]]="activeTab() === 'lucia'"
+          [class.text-[#0b1c12]]="activeTab() === 'lucia'"
           [class.bg-white/10]="activeTab() !== 'lucia'"
           [class.text-white/80]="activeTab() !== 'lucia'"
         >
@@ -146,15 +162,15 @@
         @if (activeTab() === 'general') {
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             @for (def of numericFieldDefs; track def.key) {
-              <label class="block p-3.5 rounded-[2px] bg-black/30 border border-white/15 space-y-1.5">
-                <span class="block text-[10px] uppercase tracking-wider text-[#f4a6ce]">{{ def.group }}</span>
+              <label class="block p-3.5 rounded-[2px] bg-[#0b1c12]/70 border border-emerald-400/20 space-y-1.5">
+                <span class="block text-[10px] uppercase tracking-wider text-[#4ade80]">{{ def.group }}</span>
                 <span class="block font-comprime text-[17px] tracking-[0.04em] uppercase text-white">{{ def.label }}</span>
                 <input
                   type="number"
                   min="0"
                   [ngModel]="getNumericValue(def.key)"
                   (ngModelChange)="setNumericValue(def.key, $event)"
-                  class="w-full px-2.5 py-1.5 rounded-[2px] bg-black/45 border border-white/20 focus:border-[#f4a6ce] focus:outline-none text-sm text-white tabular-nums"
+                  class="w-full px-2.5 py-1.5 rounded-[2px] bg-black/45 border border-white/20 focus:border-[#4ade80] focus:outline-none text-sm text-white tabular-nums"
                 />
               </label>
             }
@@ -162,8 +178,8 @@
         } @else if (activeCharEdit(); as charEdit) {
           <!-- Add Discovered Guns -->
           @if (charEdit.discoveredGuns.length > 0) {
-            <section class="p-4 rounded-[2px] bg-black/25 border border-white/15 space-y-3">
-              <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#f4a6ce]">
+            <section class="p-4 rounded-[2px] bg-[#0b1c12]/65 border border-emerald-400/20 space-y-3">
+              <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#4ade80]">
                 {{ charEdit.owner }} · Add Discovered Guns ({{ charEdit.discoveredGuns.length }})
               </h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -172,7 +188,7 @@
                     <span class="font-medium text-white truncate">{{ g.label }}</span>
                     <select
                       [(ngModel)]="g.addWithStandardKit"
-                      class="px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 text-white text-xs"
+                      class="px-2 py-1 rounded-[2px] bg-[#0b1c12] border border-white/20 text-white text-xs"
                     >
                       <option [ngValue]="false">Leave as is</option>
                       <option [ngValue]="true">Add with standard kit</option>
@@ -184,8 +200,8 @@
           }
 
           <!-- Ammo -->
-          <section class="p-4 rounded-[2px] bg-black/25 border border-white/15 space-y-3">
-            <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#f4a6ce]">
+          <section class="p-4 rounded-[2px] bg-[#0b1c12]/65 border border-emerald-400/20 space-y-3">
+            <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#4ade80]">
               {{ charEdit.owner }} · Ammo ({{ charEdit.ammo.length }})
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -196,7 +212,7 @@
                     type="number"
                     min="0"
                     [(ngModel)]="a.count"
-                    class="w-24 px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 focus:border-[#f4a6ce] focus:outline-none text-white text-right tabular-nums"
+                    class="w-24 px-2 py-1 rounded-[2px] bg-[#0b1c12] border border-white/20 focus:border-[#4ade80] focus:outline-none text-white text-right tabular-nums"
                   />
                 </label>
               }
@@ -204,8 +220,8 @@
           </section>
 
           <!-- Favorites & Ownership Slots -->
-          <section class="p-4 rounded-[2px] bg-black/25 border border-white/15 space-y-3">
-            <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#f4a6ce]">
+          <section class="p-4 rounded-[2px] bg-[#0b1c12]/65 border border-emerald-400/20 space-y-3">
+            <h3 class="font-artdeco text-xl tracking-[0.05em] uppercase text-[#4ade80]">
               {{ charEdit.owner }} · Favorites &amp; Ownership Slots ({{ charEdit.weapons.length }})
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -216,7 +232,7 @@
                     <select
                       [(ngModel)]="w.favorite"
                       aria-label="Favorite"
-                      class="px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 text-white text-xs"
+                      class="px-2 py-1 rounded-[2px] bg-[#0b1c12] border border-white/20 text-white text-xs"
                     >
                       <option [ngValue]="false">Fav: Off</option>
                       <option [ngValue]="true">Fav: On</option>
@@ -225,7 +241,7 @@
                       <select
                         [(ngModel)]="w.owned"
                         aria-label="Ownership slot"
-                        class="px-2 py-1 rounded-[2px] bg-[#141820] border border-white/20 text-white text-xs"
+                        class="px-2 py-1 rounded-[2px] bg-[#0b1c12] border border-white/20 text-white text-xs"
                       >
                         <option [ngValue]="false">Unowned slot</option>
                         <option [ngValue]="true">Owned slot</option>

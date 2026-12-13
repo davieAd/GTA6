@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 520" width="1800" height="520">
+          <title>Marshland Entrance Alligator — Side Profile</title>
+          <defs>
+            <!-- Olive-Sage Upper Body Gradient -->
+            <linearGradient id="oliveBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#9EB27C"/>
+              <stop offset="45%" stop-color="#8B9E6B"/>
+              <stop offset="88%" stop-color="#768858"/>
+              <stop offset="100%" stop-color="#647549"/>
+            </linearGradient>
+
+            <!-- Snout & Brow Highlight Gradient -->
+            <linearGradient id="snoutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#A6BA84"/>
+              <stop offset="55%" stop-color="#8B9E6B"/>
+              <stop offset="100%" stop-color="#738556"/>
+            </linearGradient>
+
+            <!-- Lighter Cream-Olive Underbelly Gradient -->
+            <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#D4DFB6"/>
+              <stop offset="60%" stop-color="#C8D3A8"/>
+              <stop offset="100%" stop-color="#B0BC8F"/>
+            </linearGradient>
+
+            <!-- Curved Dorsal Spike Gradient -->
+            <linearGradient id="spikeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#A7BA85"/>
+              <stop offset="70%" stop-color="#8A9D6A"/>
+              <stop offset="100%" stop-color="#6B7C4E"/>
+            </linearGradient>
+
+            <!-- Crimson Red Gums Gradient -->
+            <linearGradient id="gumRedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9E2F2F"/>
+              <stop offset="45%" stop-color="#B53B3B"/>
+              <stop offset="100%" stop-color="#C94646"/>
+            </linearGradient>
+
+            <!-- Purple Eyeshadow / Heavy Eyelid Gradient -->
+            <linearGradient id="purpleLidGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#866994"/>
+              <stop offset="55%" stop-color="#6E547A"/>
+              <stop offset="100%" stop-color="#523C5C"/>
+            </linearGradient>
+
+            <!-- Conical Cream-White Tooth Gradient -->
+            <linearGradient id="toothGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F7F5ED"/>
+              <stop offset="65%" stop-color="#EFECE1"/>
+              <stop offset="100%" stop-color="#CBC6B6"/>
+            </linearGradient>
+
+            <!-- Maroon-Red Wooden Slats Interior Gradient -->
+            <linearGradient id="woodInteriorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#522528"/>
+              <stop offset="50%" stop-color="#6E3538"/>
+              <stop offset="100%" stop-color="#824044"/>
+            </linearGradient>
+
+            <!-- Grey-Brown Base Stones Gradient -->
+            <linearGradient id="stoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#A39A93"/>
+              <stop offset="60%" stop-color="#847B74"/>
+              <stop offset="100%" stop-color="#665E58"/>
+            </linearGradient>
+
+            <!-- Clip Path for Main Horizontal Body & Tail -->
+            <clipPath id="bodySilhouetteClip">
+              <path d="M 38 412&#xA;                       C 32 394, 85 362, 215 328&#xA;                       C 405 278, 665 224, 920 198&#xA;                       C 1110 178, 1295 182, 1425 215&#xA;                       L 1412 385&#xA;                       C 1265 394, 1020 390, 745 390&#xA;                       C 455 390, 225 408, 95 422&#xA;                       C 58 426, 42 422, 38 412 Z"/>
+            </clipPath>
+
+            <!-- Clip Path for Triangular Open Mouth Interior -->
+            <clipPath id="mouthGapClip">
+              <path d="M 1405 276&#xA;                       L 1758 242&#xA;                       L 1742 365&#xA;                       L 1405 376 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- Master Root Group (supports horizontal flip toggle) -->
+          <g id="gatorRoot">
+
+            <!-- ================================================================= -->
+            <!-- LAYER 1: GROUND CONTACT SHADOW                                    -->
+            <!-- ================================================================= -->
+            <g id="layer-ground-shadow">
+              <ellipse cx="905" cy="432" rx="845" ry="18" fill="#2A3026" opacity="0.45"/>
+              <ellipse cx="1555" cy="435" rx="215" ry="15" fill="#1E241B" opacity="0.55"/>
+            </g>
+
+            <!-- ================================================================= -->
+            <!-- LAYER 2: CURVED / HOOKED DORSAL RIDGE SPIKES ALONG BACK & TAIL    -->
+            <!-- ================================================================= -->
+            <g id="layer-dorsal-spikes" fill="url(#spikeGrad)" stroke="#3A4232" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+              <!-- Tail tip hooked spikes (left) -->
+              <path d="M 118 354 C 122 336, 138 326, 152 325 C 149 334, 152 340, 162 343 Z"/>
+              <path d="M 185 336 C 190 315, 208 304, 225 303 C 221 313, 225 320, 236 323 Z"/>
+              <path d="M 260 317 C 266 293, 286 281, 305 280 C 300 291, 305 299, 317 303 Z"/>
+              <path d="M 342 298 C 349 271, 371 258, 392 257 C 386 269, 392 278, 405 283 Z"/>
+              <path d="M 430 278 C 438 249, 462 235, 485 234 C 479 247, 485 257, 499 262 Z"/>
+              <path d="M 524 259 C 533 228, 559 213, 584 212 C 577 226, 584 237, 599 243 Z"/>
+              <!-- Mid-body larger curved dorsal scutes -->
+              <path d="M 624 241 C 634 208, 662 192, 689 191 C 681 206, 689 218, 705 225 Z"/>
+              <path d="M 730 224 C 741 190, 771 173, 799 172 C 791 188, 799 201, 816 209 Z"/>
+              <path d="M 840 209 C 852 174, 883 157, 912 156 C 903 172, 912 186, 930 195 Z"/>
+              <path d="M 954 197 C 966 162, 998 145, 1028 145 C 1019 161, 1028 175, 1046 185 Z"/>
+              <path d="M 1070 190 C 1082 155, 1114 139, 1144 140 C 1135 156, 1144 170, 1162 181 Z"/>
+              <path d="M 1186 188 C 1198 154, 1229 140, 1258 142 C 1249 158, 1258 172, 1275 184 Z"/>
+              <!-- Neck spike right behind head -->
+              <path d="M 1298 193 C 1310 162, 1338 150, 1365 153 C 1356 168, 1364 181, 1380 194 Z"/>
+            </g>
+
+            <!-- ================================================================= -->
+            <!-- LAYER 3: MAIN TAPERED BODY, UNDERBELLY & CAMO MOTTLING            -->
+            <!-- ================================================================= -->
+            <g id="layer-body">
+              <g clip-path="url(#bodySilhouetteClip)">
+                <!-- Base Olive-Sage Green Torso & Tail -->
+                <rect x="20" y="165" width="1420" height="270" fill="url(#oliveBodyGrad)"/>
+
+                <!-- Subtle Top Rim Highlight Along Spine -->
+                <path d="M 45 395 C 235 328, 665 226, 980 196 C 1165 178, 1310 185, 1412 215 L 1412 232 C 1308 202, 1162 194, 980 212 C 665 242, 238 342, 52 405 Z" fill="#B2C490" opacity="0.55"/>
+
+                <!-- Toggleable Organic Darker Olive Camo / Mottling Patches -->
+                <g id="layer-skin-mottling" fill="#63754A" opacity="0.72">
+                  <!-- Large organic camo islands along tail & torso -->
+                  <path d="M 245 342 C 275 325, 325 322, 355 338 C 375 348, 352 365, 315 366 C 278 367, 232 355, 245 342 Z"/>
+                  <path d="M 435 302 C 475 282, 535 282, 572 302 C 595 315, 568 338, 522 338 C 475 338, 418 316, 435 302 Z"/>
+                  <path d="M 655 262 C 705 242, 775 244, 815 266 C 842 282, 808 308, 755 308 C 702 308, 635 278, 655 262 Z"/>
+                  <path d="M 895 232 C 955 212, 1035 214, 1082 238 C 1112 254, 1075 284, 1015 284 C 955 284, 872 248, 895 232 Z"/>
+                  <path d="M 1145 226 C 1198 210, 1268 214, 1308 236 C 1335 252, 1302 280, 1248 280 C 1195 280, 1125 242, 1145 226 Z"/>
+                  <!-- Secondary smaller camo blotches -->
+                  <ellipse cx="178" cy="368" rx="26" ry="9" transform="rotate(-12 178 368)"/>
+                  <ellipse cx="395" cy="336" rx="28" ry="11" transform="rotate(-8 395 336)"/>
+                  <ellipse cx="608" cy="306" rx="34" ry="12" transform="rotate(-6 608 306)"/>
+                  <ellipse cx="852" cy="285" rx="38" ry="13" transform="rotate(-4 852 285)"/>
+                  <ellipse cx="1105" cy="288" rx="42" ry="14"/>
+                  <ellipse cx="1335" cy="295" rx="36" ry="15"/>
+                  <!-- Scattered olive speckles -->
+                  <circle cx="515" cy="272" r="7"/>
+                  <circle cx="725" cy="235" r="8"/>
+                  <circle cx="965" cy="208" r="9"/>
+                  <circle cx="1215" cy="204" r="8"/>
+                  <circle cx="1045" cy="312" r="10"/>
+                  <circle cx="1275" cy="318" r="11"/>
+                </g>
+
+                <!-- Lighter Cream-Olive Scalloped Underbelly -->
+                <path d="M 35 414&#xA;                         C 125 402, 265 390, 395 382&#xA;                         C 438 362, 498 364, 542 378&#xA;                         C 588 356, 658 356, 705 376&#xA;                         C 755 352, 830 352, 882 374&#xA;                         C 935 350, 1010 350, 1062 374&#xA;                         C 1115 348, 1195 348, 1248 374&#xA;                         C 1298 346, 1365 346, 1418 372&#xA;                         L 1425 430 L 35 430 Z" fill="url(#bellyGrad)" stroke="#3A4232" stroke-width="3"/>
+
+                <!-- Subtle Segmented Belly Shading Marks -->
+                <g fill="#9DA97E" opacity="0.5">
+                  <ellipse cx="622" cy="380" rx="28" ry="7"/>
+                  <ellipse cx="795" cy="378" rx="34" ry="8"/>
+                  <ellipse cx="972" cy="376" rx="32" ry="8"/>
+                  <ellipse cx="1155" cy="376" rx="34" ry="8"/>
+                  <ellipse cx="1332" cy="374" rx="28" ry="8"/>
+                </g>
+              </g>
+
+              <!-- Crisp Outer Silhouette Stroke for Torso & Tail -->
+              <path d="M 38 412&#xA;                       C 32 394, 85 362, 215 328&#xA;                       C 405 278, 665 224, 920 198&#xA;                       C 1110 178, 1295 182, 1425 215&#xA;                       L 1412 385&#xA;                       C 1265 394, 1020 390, 745 390&#xA;                       C 455 390, 225 408, 95 422&#xA;                       C 58 426, 42 422, 38 412 Z" fill="none" stroke="#3A4232" stroke-width="3.5" stroke-linejoin="round"/>
+            </g>
+
+            <!-- ================================================================= -->
+            <!-- LAYER 4: WALK-IN ENTRANCE INTERIOR INSIDE WIDE-OPEN MOUTH         -->
+            <!-- ================================================================= -->
+            <g id="layer-entrance-interior">
+              <g clip-path="url(#mouthGapClip)">
+                <!-- Deep Shadow Throat Cavity Behind Wooden Wall -->
+                <rect x="1395" y="235" width="375" height="150" fill="#2A1517"/>
+
+                <!-- Maroon-Red Horizontal Wooden Slat Wall -->
+                <rect x="1425" y="242" width="235" height="136" fill="url(#woodInteriorGrad)" stroke="#3A4232" stroke-width="3"/>
+
+                <!-- Horizontal Wooden Plank Seam Lines -->
+                <g stroke="#361719" stroke-width="2.5" opacity="0.85">
+                  <line x1="1425" y1="260" x2="1660" y2="260"/>
+                  <line x1="1425" y1="278" x2="1660" y2="278"/>
+                  <line x1="1425" y1="296" x2="1660" y2="296"/>
+                  <line x1="1425" y1="314" x2="1660" y2="314"/>
+                  <line x1="1425" y1="332" x2="1660" y2="332"/>
+                  <line x1="1425" y1="350" x2="1660" y2="350"/>
+                </g>
+
+                <!-- Recessed Rectangular Walk-In Entrance Doorway Opening -->
+                <rect x="1475" y="294" width="68" height="82" rx="2" fill="#2B1416" stroke="#3A4232" stroke-width="3"/>
+                <!-- Inner Door Frame Highlight -->
+                <rect x="1481" y="300" width="56" height="74" fill="#1C0C0E"/>
+
+                <!-- Tiny Green Exit / Entrance Sign Above Doorway -->
+                <rect x="1494" y="271" width="30" height="14" rx="2" fill="#4E7A48" stroke="#261214" stroke-width="2"/>
+                <rect x="1498" y="275" width="22" height="6" rx="1" fill="#77B06F"/>
+              </g>
+            </g>
+
+            <!-- ================================================================= -->
+            <!-- LAYER 5: WIDE-OPEN JAWS, GUMS, TEETH, PURPLE EYELID & SNOUT       -->
+            <!-- ================================================================= -->
+            <g id="layer-head-and-jaws">
+
+              <!-- 5A. Lower Jaw Base (Resting Horizontally on Ground Facing Right) -->
+              <path d="M 1392 342&#xA;                       C 1435 352, 1515 362, 1615 362&#xA;                       C 1685 362, 1732 355, 1756 356&#xA;                       C 1768 358, 1772 372, 1762 384&#xA;                       C 1742 404, 1665 415, 1555 416&#xA;                       C 1465 417, 1405 408, 1378 386&#xA;                       C 1368 375, 1375 352, 1392 342 Z" fill="url(#oliveBodyGrad)" stroke="#3A4232" stroke-width="3.5" stroke-linejoin="round"/>
+
+              <!-- Lighter Cream-Olive Jaw Rim & Chin Highlight -->
+              <path d="M 1405 385&#xA;                       C 1475 402, 1615 405, 1748 384&#xA;                       C 1725 402, 1645 412, 1545 412&#xA;                       C 1465 412, 1418 402, 1405 385 Z" fill="url(#bellyGrad)" opacity="0.85"/>
+
+              <!-- Lower Jaw Crimson-Red Gum Strip -->
+              <path d="M 1412 346&#xA;                       C 1475 358, 1585 364, 1695 360&#xA;                       C 1728 358, 1752 354, 1762 358&#xA;                       C 1768 362, 1765 372, 1752 375&#xA;                       C 1685 384, 1545 382, 1425 364&#xA;                       C 1412 362, 1405 352, 1412 346 Z" fill="url(#gumRedGrad)" stroke="#3A4232" stroke-width="3" stroke-linejoin="round"/>
+
+              <!-- 5B. Lower Jaw Upward-Pointing Conical Teeth -->
+              <g id="lower-teeth" fill="url(#toothGrad)" stroke="#3A4232" stroke-width="3" stroke-linejoin="round">
+                <!-- Rear lower tooth -->
+                <path d="M 1465 358 L 1474 328 L 1486 360 Z"/>
+                <!-- Mid-rear lower tooth -->
+                <path d="M 1522 362 L 1532 326 L 1546 364 Z"/>
+                <!-- Center lower canine -->
+                <path d="M 1585 364 L 1597 322 L 1612 365 Z"/>
+                <!-- Mid-front lower tooth -->
+                <path d="M 1648 364 L 1660 326 L 1674 364 Z"/>
+                <!-- Prominent front lower fang -->
+                <path d="M 1706 362 L 1722 314 L 1736 360 Z"/>
+                <!-- Tip lower incisor -->
+                <path d="M 1744 358 L 1756 328 L 1764 358 Z"/>
+              </g>
+
+              <!-- 5C. Upper Jaw Crimson-Red Gum Strip -->
+              <path d="M 1425 278&#xA;                       C 1505 278, 1615 268, 1712 248&#xA;                       C 1742 242, 1768 236, 1784 242&#xA;                       C 1790 246, 1786 256, 1772 260&#xA;                       C 1685 280, 1555 292, 1435 292&#xA;                       C 1422 292, 1418 282, 1425 278 Z" fill="url(#gumRedGrad)" stroke="#3A4232" stroke-width="3" stroke-linejoin="round"/>
+
+              <!-- 5D. Upper Jaw Downward-Pointing Conical Teeth -->
+              <g id="upper-teeth" fill="url(#toothGrad)" stroke="#3A4232" stroke-width="3" stroke-linejoin="round">
+                <!-- Rear upper tooth -->
+                <path d="M 1478 286 L 1488 316 L 1500 285 Z"/>
+                <!-- Mid-rear upper canine -->
+                <path d="M 1538 282 L 1550 320 L 1564 280 Z"/>
+                <!-- Center upper tooth -->
+                <path d="M 1602 275 L 1614 312 L 1628 272 Z"/>
+                <!-- Mid-front upper canine -->
+                <path d="M 1664 266 L 1678 308 L 1694 262 Z"/>
+                <!-- Prominent front upper fang -->
+                <path d="M 1724 256 L 1742 306 L 1756 250 Z"/>
+                <!-- Tip upper fang -->
+                <path d="M 1764 248 L 1778 286 L 1788 244 Z"/>
+              </g>
+
+              <!-- 5E. Upper Head, Raised Brow Ridge, Cheek Bulge & Long Upturned Snout -->
+              <path d="M 1378 228&#xA;                       C 1402 178, 1455 154, 1512 162&#xA;                       C 1546 167, 1568 188, 1592 212&#xA;                       C 1645 218, 1705 210, 1746 184&#xA;                       C 1758 176, 1766 158, 1776 156&#xA;                       C 1786 154, 1796 176, 1796 198&#xA;                       C 1796 224, 1776 242, 1742 250&#xA;                       C 1675 266, 1565 278, 1465 282&#xA;                       C 1425 284, 1392 274, 1378 252&#xA;                       C 1372 242, 1374 234, 1378 228 Z" fill="url(#snoutGrad)" stroke="#3A4232" stroke-width="3.5" stroke-linejoin="round"/>
+
+              <!-- Cheek Muscle Fold & Jaw Hinge -->
+              <path d="M 1388 258&#xA;                       C 1405 242, 1445 242, 1478 258&#xA;                       C 1495 266, 1505 276, 1510 286&#xA;                       C 1465 294, 1412 292, 1388 268 Z" fill="#788B5B" stroke="#3A4232" stroke-width="2.8"/>
+              <!-- Cheek highlight arc -->
+              <path d="M 1402 254 C 1425 244, 1458 246, 1482 258" fill="none" stroke="#B4C692" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+              <!-- Nostril Mound & Dark Nostril Cavity on Upturned Snout Tip -->
+              <path d="M 1772 174 C 1780 180, 1782 194, 1774 202 C 1766 198, 1765 182, 1772 174 Z" fill="#3A4232"/>
+              <path d="M 1598 218 C 1658 225, 1718 215, 1764 176" fill="none" stroke="#B6C894" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+
+              <!-- 5F. Sultry Half-Lidded Eye with Heavy Purple Eyeshadow & Winged Eyelashes -->
+              <g id="gator-eye">
+                <!-- Brow Arch Outline -->
+                <path d="M 1498 182 C 1512 158, 1554 158, 1572 184" fill="none" stroke="#3A4232" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- White Sclera (Almond Eye Shape) -->
+                <path d="M 1504 196&#xA;                         C 1512 172, 1552 170, 1568 194&#xA;                         C 1562 210, 1518 212, 1504 196 Z" fill="#F5F3EB" stroke="#3A4232" stroke-width="2.8"/>
+
+                <!-- Dark Iris & Forward-Looking Pupil -->
+                <ellipse cx="1544" cy="197" rx="9" ry="8" fill="#3B3136"/>
+                <circle cx="1546" cy="197" r="4.5" fill="#1C1619"/>
+                <circle cx="1542" cy="194" r="2.2" fill="#FFFFFF"/>
+
+                <!-- Heavy Purple Eyeshadow / Droopy Upper Eyelid -->
+                <path d="M 1502 192&#xA;                         C 1510 166, 1554 164, 1570 192&#xA;                         C 1548 188, 1522 188, 1502 192 Z" fill="url(#purpleLidGrad)" stroke="#3A4232" stroke-width="2.8" stroke-linejoin="round"/>
+
+                <!-- Eyelid Crease Line -->
+                <path d="M 1512 178 C 1528 172, 1548 173, 1562 181" fill="none" stroke="#3E2B47" stroke-width="2" stroke-linecap="round"/>
+
+                <!-- Thick Dark Winged Eyeliner & Lashes -->
+                <path d="M 1498 193&#xA;                         C 1522 187, 1550 188, 1572 194&#xA;                         L 1588 186&#xA;                         L 1576 196&#xA;                         L 1590 200&#xA;                         L 1572 202&#xA;                         C 1552 212, 1516 212, 1502 198&#xA;                         C 1520 206, 1548 206, 1564 197&#xA;                         C 1546 192, 1522 191, 1498 193 Z" fill="#262129"/>
+              </g>
+            </g>
+
+            <!-- ================================================================= -->
+            <!-- LAYER 6: LOW-PROFILE GREY-BROWN STONES NEAR NECK & JAW BASE       -->
+            <!-- ================================================================= -->
+            <g id="layer-ground-stones" fill="url(#stoneGrad)" stroke="#3A4232" stroke-width="3" stroke-linejoin="round">
+              <!-- Stone 1 (under neck/belly transition) -->
+              <path d="M 1345 418 C 1345 402, 1362 396, 1392 398 C 1418 400, 1426 408, 1424 420 C 1402 424, 1362 424, 1345 418 Z"/>
+              <!-- Stone 2 (under rear jaw hinge) -->
+              <path d="M 1422 422 C 1422 404, 1442 398, 1478 400 C 1508 402, 1516 410, 1512 422 C 1485 426, 1445 426, 1422 422 Z"/>
+              <!-- Stone 3 (small center-right pebble under chin) -->
+              <path d="M 1514 422 C 1514 408, 1530 404, 1554 406 C 1574 408, 1580 415, 1576 423 C 1558 426, 1530 426, 1514 422 Z"/>
+              <!-- Stone 4 (front-right smooth stone) -->
+              <path d="M 1578 422 C 1580 406, 1598 400, 1626 402 C 1648 404, 1656 412, 1652 422 C 1630 426, 1596 426, 1578 422 Z"/>
+            </g>
+
+          </g>
+        </svg>

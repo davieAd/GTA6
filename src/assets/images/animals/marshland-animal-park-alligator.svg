@@ -1,0 +1,272 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2200 620" width="2200" height="620">
+          <title>Marshland Animal Park Alligator Statue</title>
+          <defs>
+            <!-- Upper Sage Blue-Green Body Gradient -->
+            <linearGradient id="upperBodyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#7c9897"/>
+              <stop offset="35%" stop-color="#627e7d"/>
+              <stop offset="82%" stop-color="#4e6867"/>
+              <stop offset="100%" stop-color="#3c5251"/>
+            </linearGradient>
+
+            <!-- Head Top Highlight Gradient -->
+            <linearGradient id="headHighlightGrad" x1="20%" y1="0%" x2="80%" y2="100%">
+              <stop offset="0%" stop-color="#8aa6a5"/>
+              <stop offset="45%" stop-color="#658180"/>
+              <stop offset="100%" stop-color="#475f5e"/>
+            </linearGradient>
+
+            <!-- Cream / Yellowish-Tan Underbelly & Jaw Gradient -->
+            <linearGradient id="bellyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#dcd7b2"/>
+              <stop offset="45%" stop-color="#cfc99f"/>
+              <stop offset="85%" stop-color="#b7b084"/>
+              <stop offset="100%" stop-color="#969068"/>
+            </linearGradient>
+
+            <!-- Dorsal Ridge Plates / Spikes Gradient -->
+            <linearGradient id="spikeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#e3dec0"/>
+              <stop offset="65%" stop-color="#cbc49c"/>
+              <stop offset="100%" stop-color="#9f9873"/>
+            </linearGradient>
+
+            <!-- Pinkish-Mauve Cartoon Tongue Gradient -->
+            <linearGradient id="tongueGrad" x1="25%" y1="0%" x2="75%" y2="100%">
+              <stop offset="0%" stop-color="#cd8e95"/>
+              <stop offset="55%" stop-color="#b6757c"/>
+              <stop offset="100%" stop-color="#8d535a"/>
+            </linearGradient>
+
+            <!-- Concrete Boulder Gradient -->
+            <linearGradient id="rockGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#cbd1cf"/>
+              <stop offset="50%" stop-color="#a5adab"/>
+              <stop offset="100%" stop-color="#7c8482"/>
+            </linearGradient>
+
+            <!-- Conical Off-White Tooth Gradient -->
+            <linearGradient id="toothGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f3f1ea"/>
+              <stop offset="65%" stop-color="#dedbd0"/>
+              <stop offset="100%" stop-color="#b2afa4"/>
+            </linearGradient>
+
+            <!-- Subtle Weathered Stucco / Concrete Surface Texture Filter -->
+            <filter id="concreteTexture" x="-2%" y="-2%" width="104%" height="104%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="14" result="noise"/>
+              <feColorMatrix type="matrix" values="&#xA;                1 0 0 0 0&#xA;                0 1 0 0 0&#xA;                0 0 1 0 0&#xA;                0 0 0 0.055 0" in="noise" result="softNoise"/>
+              <feComposite operator="in" in="softNoise" in2="SourceGraphic" result="textured"/>
+              <feBlend mode="multiply" in="SourceGraphic" in2="textured"/>
+            </filter>
+
+            <!-- Ground Contact Drop Shadow -->
+            <filter id="groundShadow" x="-5%" y="-10%" width="110%" height="130%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
+              <feOffset dx="0" dy="6" result="offsetblur"/>
+              <feComponentTransfer>
+                <feFuncA type="linear" slope="0.45"/>
+              </feComponentTransfer>
+              <feMerge>
+                <feMergeNode/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+
+            <!-- Clip Path for Main Torso & Tail Body -->
+            <clipPath id="bodyClip">
+              <path d="M 48 486&#xA;                       C 42 465, 95 432, 230 398&#xA;                       C 420 350, 690 295, 965 262&#xA;                       C 1190 235, 1445 232, 1655 245&#xA;                       C 1725 250, 1775 268, 1805 298&#xA;                       L 1785 452&#xA;                       C 1640 468, 1380 462, 1085 456&#xA;                       C 760 450, 410 475, 165 495&#xA;                       C 100 500, 56 498, 48 486 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- LAYER 1: Ground Contact Shadow -->
+          <g id="layer-ground-shadow">
+            <ellipse cx="1115" cy="512" rx="1035" ry="26" fill="#182022" opacity="0.55"/>
+            <ellipse cx="1875" cy="516" rx="220" ry="22" fill="#111718" opacity="0.65"/>
+          </g>
+
+          <!-- LAYER 2: Dorsal Spine Ridge Plates / Spikes (Tail to Neck) -->
+          <g id="layer-dorsal-spikes" stroke="#535c56" stroke-width="2" stroke-linejoin="round">
+            <!-- Tail tip small bumps -->
+            <path d="M 155 416 L 172 396 L 208 388 L 222 401 Z" fill="url(#spikeGrad)"/>
+            <path d="M 236 396 L 254 373 L 296 364 L 312 379 Z" fill="url(#spikeGrad)"/>
+            <path d="M 326 375 L 345 350 L 392 340 L 408 357 Z" fill="url(#spikeGrad)"/>
+            <path d="M 424 353 L 444 326 L 494 316 L 510 335 Z" fill="url(#spikeGrad)"/>
+            <path d="M 526 331 L 546 303 L 598 293 L 614 314 Z" fill="url(#spikeGrad)"/>
+            <path d="M 632 310 L 652 281 L 706 271 L 722 293 Z" fill="url(#spikeGrad)"/>
+            <path d="M 740 291 L 760 261 L 816 252 L 832 275 Z" fill="url(#spikeGrad)"/>
+            <path d="M 852 273 L 872 242 L 930 234 L 946 258 Z" fill="url(#spikeGrad)"/>
+            <!-- Mid-back larger trapezoidal concrete scutes -->
+            <path d="M 968 257 L 988 224 L 1048 217 L 1064 244 Z" fill="url(#spikeGrad)"/>
+            <path d="M 1086 243 L 1106 208 L 1168 203 L 1184 232 Z" fill="url(#spikeGrad)"/>
+            <path d="M 1208 232 L 1228 197 L 1290 194 L 1306 225 Z" fill="url(#spikeGrad)"/>
+            <path d="M 1332 225 L 1350 191 L 1412 190 L 1428 222 Z" fill="url(#spikeGrad)"/>
+            <path d="M 1454 223 L 1472 191 L 1532 193 L 1546 225 Z" fill="url(#spikeGrad)"/>
+            <path d="M 1572 227 L 1588 197 L 1644 202 L 1656 233 Z" fill="url(#spikeGrad)"/>
+            <!-- Neck ridge plate right behind head -->
+            <path d="M 1678 236 L 1694 209 L 1744 216 L 1752 245 Z" fill="url(#spikeGrad)"/>
+          </g>
+
+          <!-- LAYER 3: Main Torso & Tail (Sage Blue-Green Top + Cream Underbelly Scallops) -->
+          <g id="layer-body" filter="url(#concreteTexture)">
+            <g clip-path="url(#bodyClip)">
+              <!-- Upper Sage Blue-Green Main Body -->
+              <rect x="30" y="210" width="1800" height="310" fill="url(#upperBodyGrad)"/>
+
+              <!-- Subtle top dorsal rim light along spine -->
+              <path d="M 55 462 C 250 395, 760 285, 1180 245 C 1440 222, 1650 232, 1775 268 L 1775 288 C 1645 252, 1435 242, 1180 264 C 765 302, 255 410, 62 472 Z" fill="#89a6a5" opacity="0.45"/>
+
+              <!-- Weathered vertical rib/concrete panel shading bands -->
+              <g opacity="0.14" fill="#233030">
+                <path d="M 380 355 L 402 350 L 392 480 L 370 482 Z"/>
+                <path d="M 540 322 L 564 318 L 552 475 L 528 477 Z"/>
+                <path d="M 710 292 L 736 288 L 722 468 L 696 470 Z"/>
+                <path d="M 890 268 L 918 265 L 904 462 L 876 464 Z"/>
+                <path d="M 1075 248 L 1105 246 L 1090 458 L 1060 460 Z"/>
+                <path d="M 1265 238 L 1295 237 L 1280 458 L 1250 459 Z"/>
+                <path d="M 1455 238 L 1485 239 L 1470 460 L 1440 460 Z"/>
+              </g>
+
+              <!-- Cream / Pale Yellowish-Tan Underbelly Arches & Belly Band -->
+              <path d="M 45 488&#xA;                       C 140 475, 290 462, 430 454&#xA;                       C 475 432, 540 434, 585 450&#xA;                       C 635 426, 710 426, 760 448&#xA;                       C 815 422, 895 422, 950 446&#xA;                       C 1005 420, 1085 420, 1140 446&#xA;                       C 1195 418, 1280 418, 1335 446&#xA;                       C 1390 415, 1475 415, 1530 445&#xA;                       C 1580 402, 1665 398, 1715 442&#xA;                       L 1795 448 L 1795 510 L 45 510 Z" fill="url(#bellyGrad)" stroke="#485654" stroke-width="2.5"/>
+
+              <!-- Subtle mottled weathering spots on underbelly -->
+              <g fill="#8c8864" opacity="0.22">
+                <ellipse cx="660" cy="452" rx="34" ry="10"/>
+                <ellipse cx="865" cy="448" rx="42" ry="11"/>
+                <ellipse cx="1065" cy="446" rx="38" ry="10"/>
+                <ellipse cx="1265" cy="446" rx="44" ry="11"/>
+                <ellipse cx="1465" cy="445" rx="36" ry="10"/>
+                <ellipse cx="1635" cy="436" rx="32" ry="12"/>
+              </g>
+            </g>
+
+            <!-- Crisp Outer Silhouette Stroke for Torso & Tail -->
+            <path d="M 48 486&#xA;                     C 42 465, 95 432, 230 398&#xA;                     C 420 350, 690 295, 965 262&#xA;                     C 1190 235, 1445 232, 1655 245&#xA;                     C 1725 250, 1775 268, 1805 298&#xA;                     L 1785 452&#xA;                     C 1640 468, 1380 462, 1085 456&#xA;                     C 760 450, 410 475, 165 495&#xA;                     C 100 500, 56 498, 48 486 Z" fill="none" stroke="#364443" stroke-width="3"/>
+          </g>
+
+          <!-- LAYER 4: Front Foot / Claws Peeking Out Near Belly (Seen in Screenshot 1) -->
+          <g id="layer-front-claws" stroke="#4d5350" stroke-width="2.2" stroke-linejoin="round">
+            <path d="M 1648 468 C 1652 440, 1672 426, 1684 445 C 1692 458, 1690 472, 1680 474 Z" fill="#d9ddd9"/>
+            <path d="M 1678 472 C 1684 446, 1704 434, 1715 452 C 1722 464, 1718 476, 1706 478 Z" fill="#cfd4d0"/>
+            <path d="M 1705 475 C 1712 454, 1728 446, 1736 461 C 1741 471, 1736 480, 1724 481 Z" fill="#c3c8c4"/>
+          </g>
+
+          <!-- LAYER 5: Giant Cartoon Alligator Head, Cheek Scale Pattern, Snout, Eye, Teeth & Tongue -->
+          <g id="layer-head" filter="url(#concreteTexture)">
+            
+            <!-- 5A. Massive Rounded Cream Lower Jaw & Throat Pouch -->
+            <path d="M 1712 292&#xA;                     C 1692 335, 1694 415, 1736 458&#xA;                     C 1775 495, 1875 496, 1955 478&#xA;                     C 2025 462, 2068 415, 2088 345&#xA;                     C 2096 318, 2090 304, 2068 302&#xA;                     C 1995 298, 1870 302, 1775 288&#xA;                     Z" fill="url(#bellyGrad)" stroke="#394746" stroke-width="3"/>
+
+            <!-- Shadow under upper lip & cheek fold on lower jaw -->
+            <path d="M 1765 304&#xA;                     C 1805 338, 1885 344, 1962 332&#xA;                     C 2012 324, 2055 316, 2086 312&#xA;                     L 2082 328&#xA;                     C 2045 334, 2002 342, 1955 348&#xA;                     C 1875 358, 1795 348, 1758 314 Z" fill="#43524f" opacity="0.45"/>
+
+            <!-- 5B. Hand-Painted Dark Organic Scale / Grid Pattern on Cheek/Neck Transition -->
+            <g id="cheek-scale-pattern" fill="none" stroke="#42514e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.82">
+              <!-- Outer framing arc along neck/cheek -->
+              <path d="M 1758 274 C 1712 315, 1708 408, 1762 466" stroke-width="4"/>
+              <path d="M 1780 318 C 1742 355, 1744 422, 1798 474" stroke-width="3.2"/>
+              <!-- Organic irregular stone/scale cells -->
+              <path d="M 1736 306 L 1762 314 L 1752 336 L 1726 328 Z"/>
+              <path d="M 1724 338 L 1752 344 L 1746 368 L 1719 362 Z"/>
+              <path d="M 1719 372 L 1747 376 L 1748 402 L 1722 398 Z"/>
+              <path d="M 1726 408 L 1754 410 L 1762 434 L 1738 432 Z"/>
+              <path d="M 1744 440 L 1770 438 L 1784 458 L 1760 462 Z"/>
+              <!-- Secondary inner scale cells -->
+              <path d="M 1762 348 L 1782 356 L 1776 378 L 1758 370 Z"/>
+              <path d="M 1758 386 L 1778 392 L 1782 414 L 1762 410 Z"/>
+              <path d="M 1772 422 L 1794 426 L 1806 446 L 1784 444 Z"/>
+              <path d="M 1796 454 L 1818 456 L 1830 472 L 1808 472 Z"/>
+              <!-- Small scattered paint flecks -->
+              <rect x="1792" y="366" width="9" height="11" rx="3"/>
+              <circle cx="1822" cy="442" r="4.5"/>
+            </g>
+
+            <!-- 5C. Oversized Pinkish-Mauve Cartoon Tongue Lolling Out of Mouth -->
+            <g id="cartoon-tongue">
+              <!-- Tongue shadow cast onto cream chin -->
+              <path d="M 1966 322&#xA;                       C 1954 352, 1968 416, 2006 436&#xA;                       C 2032 448, 2052 424, 2056 382&#xA;                       C 2058 352, 2052 326, 2042 316 Z" fill="#3a332d" opacity="0.45"/>
+              <!-- Main tongue body -->
+              <path d="M 1972 316&#xA;                       C 1960 346, 1974 410, 2012 430&#xA;                       C 2036 442, 2055 418, 2058 376&#xA;                       C 2060 348, 2054 322, 2044 312 Z" fill="url(#tongueGrad)" stroke="#5b3439" stroke-width="2.8"/>
+              <!-- Subtle tongue highlight -->
+              <path d="M 1984 332 C 1978 356, 1988 396, 2010 412" fill="none" stroke="#e2a8ae" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+              <!-- Center tongue groove / crease -->
+              <path d="M 2014 322 C 2012 348, 2016 378, 2024 402" fill="none" stroke="#7d474e" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+            </g>
+
+            <!-- 5D. Off-White Conical Teeth Jutting Along Upper Jawline -->
+            <g id="gator-teeth" stroke="#3c4341" stroke-width="2.2" stroke-linejoin="round">
+              <!-- Leftmost corner fang -->
+              <path d="M 1892 325 L 1901 350 L 1913 326 Z" fill="url(#toothGrad)"/>
+              <!-- Small mid-left tooth -->
+              <path d="M 1933 321 L 1938 334 L 1945 320 Z" fill="url(#toothGrad)"/>
+              <!-- Prominent upper canine before tongue -->
+              <path d="M 1953 317 L 1961 297 L 1971 317 Z" fill="url(#toothGrad)"/>
+              <!-- Teeth overlapping top of tongue -->
+              <path d="M 2024 314 L 2031 334 L 2040 314 Z" fill="url(#toothGrad)"/>
+              <path d="M 2045 314 L 2052 340 L 2063 314 Z" fill="url(#toothGrad)"/>
+              <!-- Right side teeth toward snout -->
+              <path d="M 2068 313 L 2073 331 L 2081 312 Z" fill="url(#toothGrad)"/>
+              <path d="M 2092 310 L 2097 325 L 2104 309 Z" fill="url(#toothGrad)"/>
+            </g>
+
+            <!-- 5E. Upper Skull, Prominent Cheek Ridge & Long Upturned Snout -->
+            <path d="M 1732 288&#xA;                     C 1762 232, 1835 208, 1905 218&#xA;                     C 1945 224, 1972 246, 2002 268&#xA;                     C 2052 276, 2115 268, 2158 242&#xA;                     C 2172 232, 2178 214, 2186 212&#xA;                     C 2194 210, 2204 232, 2204 252&#xA;                     C 2204 278, 2184 298, 2148 306&#xA;                     C 2095 316, 2015 316, 1955 318&#xA;                     C 1885 328, 1812 334, 1775 304&#xA;                     C 1764 296, 1752 292, 1732 288 Z" fill="url(#headHighlightGrad)" stroke="#344342" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- Sculpted Cheekbone / Upper Jaw Muscle Bulge -->
+            <path d="M 1775 282&#xA;                     C 1795 256, 1852 254, 1898 274&#xA;                     C 1924 285, 1945 298, 1956 314&#xA;                     C 1890 326, 1815 330, 1776 300 Z" fill="#567170" stroke="#3b4d4c" stroke-width="2.2"/>
+            <!-- Soft top highlight on cheekbone bulge -->
+            <path d="M 1794 276 C 1820 262, 1862 264, 1895 278" fill="none" stroke="#8aa8a7" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+
+            <!-- Sculpted Snout Bridge Highlight & Nostril Tip -->
+            <path d="M 2006 274 C 2068 282, 2132 272, 2178 232" fill="none" stroke="#96b4b3" stroke-width="4" stroke-linecap="round" opacity="0.5"/>
+            <!-- Nostril indentation on upturned snout tip -->
+            <path d="M 2184 232 C 2190 238, 2192 250, 2185 258 C 2179 254, 2178 240, 2184 232 Z" fill="#2f3d3c"/>
+            <path d="M 2183 232 C 2188 238, 2189 249, 2184 256" fill="none" stroke="#8aa8a7" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+
+            <!-- 5F. Goofy Cartoon Bulging Eye & Decorative Swirl Markings -->
+            <g id="gator-eye">
+              <!-- Dark brow ridge & decorative painted swirls behind/around eye -->
+              <path d="M 1896 232&#xA;                       C 1906 216, 1938 216, 1954 234&#xA;                       C 1966 248, 1966 262, 1954 265&#xA;                       C 1935 268, 1906 262, 1896 250 Z" fill="#3e4f4e"/>
+              <!-- Painted dark swirl loops behind eye (left side of eye socket) -->
+              <path d="M 1898 234 C 1882 232, 1878 248, 1894 250" fill="none" stroke="#3c4c4b" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M 1896 250 C 1880 252, 1882 266, 1902 263" fill="none" stroke="#3c4c4b" stroke-width="3.2" stroke-linecap="round"/>
+
+              <!-- White Sclera (Bulging cartoon eyeball) -->
+              <path d="M 1904 246&#xA;                       C 1906 226, 1936 224, 1952 242&#xA;                       C 1958 249, 1958 258, 1950 260&#xA;                       C 1932 262, 1910 258, 1904 246 Z" fill="#ebeae4" stroke="#2f3c3b" stroke-width="2.2"/>
+
+              <!-- Heavy Sleepy / Derpy Upper Eyelid -->
+              <path d="M 1904 241&#xA;                       C 1916 238, 1936 240, 1953 246&#xA;                       C 1946 227, 1914 225, 1904 241 Z" fill="#536d6c" stroke="#2f3c3b" stroke-width="2"/>
+
+              <!-- Goofy Slightly Cross-Eyed Dark Pupil & Catchlight -->
+              <ellipse cx="1928" cy="249" rx="5.2" ry="6.2" fill="#1d2424"/>
+              <circle cx="1926" cy="246.5" r="1.8" fill="#ffffff"/>
+            </g>
+          </g>
+
+          <!-- LAYER 6: Toggleable 'MARSHLAND ANIMAL PARK' Rustic Side Sign -->
+          
+
+          <!-- LAYER 7: Smooth Gray Concrete / Stone Boulders Base Under Chin & Belly -->
+          <g id="layer-concrete-rocks" filter="url(#groundShadow)" stroke="#4f5755" stroke-width="2.4" stroke-linejoin="round">
+            <!-- Base concrete slab pad -->
+            <path d="M 1645 496&#xA;                     C 1685 480, 1790 478, 1920 482&#xA;                     C 2035 485, 2115 488, 2135 502&#xA;                     C 2142 510, 2115 518, 2040 518&#xA;                     C 1910 518, 1745 518, 1655 512&#xA;                     C 1638 510, 1635 502, 1645 496 Z" fill="#9ca4a2"/>
+
+            <!-- Rounded concrete boulder 1 (leftmost under chest) -->
+            <path d="M 1695 495&#xA;                     C 1692 470, 1712 456, 1748 458&#xA;                     C 1782 460, 1794 475, 1790 496&#xA;                     C 1765 502, 1718 502, 1695 495 Z" fill="url(#rockGrad)"/>
+            <path d="M 1710 468 C 1730 462, 1760 463, 1776 470" fill="none" stroke="#e0e5e3" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+
+            <!-- Rounded concrete boulder 2 (center-left under throat) -->
+            <path d="M 1786 498&#xA;                     C 1784 472, 1806 462, 1844 466&#xA;                     C 1876 470, 1888 484, 1882 500&#xA;                     C 1852 505, 1810 504, 1786 498 Z" fill="url(#rockGrad)"/>
+            <path d="M 1804 474 C 1825 470, 1852 472, 1868 478" fill="none" stroke="#e0e5e3" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+
+            <!-- Rounded concrete boulder 3 (large main boulder under jaw) -->
+            <path d="M 1878 502&#xA;                     C 1874 472, 1898 458, 1956 460&#xA;                     C 2012 462, 2032 478, 2026 504&#xA;                     C 1985 510, 1915 510, 1878 502 Z" fill="url(#rockGrad)"/>
+            <path d="M 1898 470 C 1932 464, 1982 465, 2008 473" fill="none" stroke="#e0e5e3" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+            <!-- Rounded concrete boulder 4 (right boulder under chin) -->
+            <path d="M 2024 504&#xA;                     C 2022 478, 2042 466, 2076 468&#xA;                     C 2106 470, 2116 485, 2108 504&#xA;                     C 2082 509, 2046 508, 2024 504 Z" fill="url(#rockGrad)"/>
+            <path d="M 2040 476 C 2060 472, 2084 473, 2096 479" fill="none" stroke="#e0e5e3" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+          </g>
+        </svg>
