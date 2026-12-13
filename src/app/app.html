@@ -321,10 +321,12 @@
       type="button"
       (click)="toggle3DMode()"
       [disabled]="loading3D()"
-      class="w-[30px] h-[30px] rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc] font-artdeco tracking-wider text-[13px] flex items-center justify-center shadow-lg transition cursor-pointer"
-      [class.bg-[#7dd3fc]]="tracking.is3DMode()"
-      [class.text-[#141820]]="tracking.is3DMode()"
-      [class.border-[#7dd3fc]]="tracking.is3DMode()"
+      class="w-[30px] h-[30px] rounded-[2px] backdrop-blur-md border hover:border-[#7dd3fc] font-artdeco tracking-wider text-[13px] flex items-center justify-center shadow-lg transition cursor-pointer"
+      [ngClass]="
+        tracking.is3DMode()
+          ? 'bg-[#38bdf8] text-white border-[#7dd3fc]'
+          : 'bg-[#141820]/90 text-white/85 border-white/15'
+      "
       title="Toggle 3D Map"
     >
       3D
