@@ -1107,7 +1107,16 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       'region-boundaries-fill-1',
     ];
 
+    let hoverRegionTouchTimer: ReturnType<typeof setTimeout> | null = null;
+    const clearTouchRegionTimer = () => {
+      if (hoverRegionTouchTimer) {
+        clearTimeout(hoverRegionTouchTimer);
+        hoverRegionTouchTimer = null;
+      }
+    };
+
     const clearHoveredRegion = () => {
+      clearTouchRegionTimer();
       if (!this.map || this.hoveredRegionId === null) return;
       this.map.setFeatureState(
         { source: 'region-boundaries-source', id: this.hoveredRegionId },
@@ -1115,6 +1124,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       );
       this.hoveredRegionId = null;
       this.hoverWall3dLayer?.setGeometry(null);
+    };
+
+    const scheduleTouchRegionClear = () => {
+      clearTouchRegionTimer();
+      if (this.hoveredRegionId === null) return;
+      hoverRegionTouchTimer = setTimeout(clearHoveredRegion, 4000);
     };
 
     const updateHoveredRegionAtPoint = (point: maplibregl.PointLike) => {
@@ -1157,13 +1172,23 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
     };
 
-    this.map.on('mousemove', (e) => updateHoveredRegionAtPoint(e.point));
+    this.map.on('mousemove', (e) => {
+      clearTouchRegionTimer();
+      updateHoveredRegionAtPoint(e.point);
+    });
     this.map.on('touchstart', (e) => {
-      if (!e.points || e.points.length <= 1) updateHoveredRegionAtPoint(e.point);
+      if (!e.points || e.points.length <= 1) {
+        clearTouchRegionTimer();
+        updateHoveredRegionAtPoint(e.point);
+      }
     });
     this.map.on('touchmove', (e) => {
-      if (!e.points || e.points.length <= 1) updateHoveredRegionAtPoint(e.point);
+      if (!e.points || e.points.length <= 1) {
+        clearTouchRegionTimer();
+        updateHoveredRegionAtPoint(e.point);
+      }
     });
+    this.map.on('touchend', scheduleTouchRegionClear);
 
     this.map.on('mouseout', clearHoveredRegion);
     this.map.on('touchcancel', clearHoveredRegion);
