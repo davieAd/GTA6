@@ -1793,8 +1793,14 @@
     </aside>
 
   <!-- RIGHT TRACKER & TOOLS DRAWER -->
-  @if (rightSidebarOpen()) {
-    <aside class="fixed top-[100px] right-3 bottom-12 w-80 z-25 bg-gradient-to-l from-[#12161e]/96 via-[#151a24]/92 to-[#181e29]/85 border border-white/15 rounded-[2px] flex flex-col shadow-2xl backdrop-blur-md overflow-hidden text-[#f3f5f8]">
+  <aside
+    class="fixed top-[100px] right-3 bottom-12 w-80 max-w-[calc(100vw-24px)] z-25 bg-gradient-to-l from-[#12161e]/96 via-[#151a24]/92 to-[#181e29]/85 border border-white/15 rounded-[2px] flex flex-col shadow-2xl backdrop-blur-md overflow-hidden text-[#f3f5f8] transition-all duration-300 ease-out"
+    [class.translate-x-0]="rightSidebarOpen()"
+    [class.opacity-100]="rightSidebarOpen()"
+    [class.translate-x-[calc(100%+16px)]]="!rightSidebarOpen()"
+    [class.opacity-0]="!rightSidebarOpen()"
+    [class.pointer-events-none]="!rightSidebarOpen()"
+  >
       <div class="flex border-b border-white/15 text-xs font-medium bg-black/25">
         <button
           type="button"
@@ -1850,7 +1856,8 @@
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs">
+      @for (rt of [rightTab()]; track rt) {
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs animate-left-tab">
         @if (rightTab() === 'progress') {
           <!-- Profile Selector -->
           <div class="space-y-2 pb-3 border-b border-white/15">
@@ -2015,8 +2022,8 @@
           </div>
         }
       </div>
+      }
     </aside>
-  }
 
   <!-- Hovered Marker Tooltip -->
   @if (hoveredMarker() && !selectedMarker()) {
