@@ -2335,14 +2335,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.tracking.saveToStorage();
   }
 
+  private lastAutoTileset: 'game' | 'night' = this.getAutoTilesetForTime();
+
   private getAutoTilesetForTime(now = new Date()): 'game' | 'night' {
     const hour = now.getHours();
     return hour >= 19 || hour < 7 ? 'night' : 'game';
   }
 
-  private syncAutoDayNightTileset(): void {
+  private syncAutoDayNightTileset(force = false): void {
     if (!this.tracking.autoDayNight()) return;
     const desired = this.getAutoTilesetForTime();
+    if (!force && desired === this.lastAutoTileset) return;
+    this.lastAutoTileset = desired;
     if (this.tracking.selectedTileset() !== desired) {
       this.switchTileset(desired);
     }
@@ -2352,7 +2356,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.tracking.autoDayNight.set(enabled);
     this.tracking.saveToStorage();
     if (enabled) {
-      this.syncAutoDayNightTileset();
+      this.syncAutoDayNightTileset(true);
     }
   }
 
