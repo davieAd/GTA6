@@ -1084,7 +1084,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         paint: {
           'line-color': '#FFFFFF',
           'line-width': 2,
-          'line-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.9, 0],
+          'line-opacity': [
+            'case',
+            ['boolean', ['feature-state', 'hover'], false],
+            ['coalesce', ['feature-state', 'hoverOpacity'], 0.9],
+            0,
+          ],
         },
       };
       this.map.addLayer(fillSpec);
@@ -1108,10 +1113,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     ];
 
     let hoverRegionTouchTimer: ReturnType<typeof setTimeout> | null = null;
+    let hoverRegionFadeRaf: number | null = null;
     const clearTouchRegionTimer = () => {
       if (hoverRegionTouchTimer) {
         clearTimeout(hoverRegionTouchTimer);
         hoverRegionTouchTimer = null;
+      }
+      if (hoverRegionFadeRaf !== null) {
+        cancelAnimationFrame(hoverRegionFadeRaf);
+        hoverRegionFadeRaf = null;
+      }
+      this.hoverWall3dLayer?.setOpacity(1);
+      if (this.map && this.hoveredRegionId !== null) {
+        this.map.setFeatureState(
+          { source: 'region-boundaries-source', id: this.hoveredRegionId },
+          { hoverOpacity: 0.9 }
+        );
       }
     };
 
@@ -1120,7 +1137,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (!this.map || this.hoveredRegionId === null) return;
       this.map.setFeatureState(
         { source: 'region-boundaries-source', id: this.hoveredRegionId },
-        { hover: false }
+        { hover: false, hoverOpacity: 0.9 }
       );
       this.hoveredRegionId = null;
       this.hoverWall3dLayer?.setGeometry(null);
@@ -1129,7 +1146,31 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const scheduleTouchRegionClear = () => {
       clearTouchRegionTimer();
       if (this.hoveredRegionId === null) return;
-      hoverRegionTouchTimer = setTimeout(clearHoveredRegion, 4000);
+      hoverRegionTouchTimer = setTimeout(() => {
+        hoverRegionTouchTimer = null;
+        const fadeDurationMs = 600;
+        const start = performance.now();
+        const step = (now: number) => {
+          if (!this.map || this.hoveredRegionId === null) {
+            hoverRegionFadeRaf = null;
+            return;
+          }
+          const t = Math.min(1, (now - start) / fadeDurationMs);
+          const alpha = 1 - t;
+          this.hoverWall3dLayer?.setOpacity(alpha);
+          this.map.setFeatureState(
+            { source: 'region-boundaries-source', id: this.hoveredRegionId },
+            { hoverOpacity: 0.9 * alpha }
+          );
+          if (t < 1) {
+            hoverRegionFadeRaf = requestAnimationFrame(step);
+          } else {
+            hoverRegionFadeRaf = null;
+            clearHoveredRegion();
+          }
+        };
+        hoverRegionFadeRaf = requestAnimationFrame(step);
+      }, 2400);
     };
 
     const updateHoveredRegionAtPoint = (point: maplibregl.PointLike) => {

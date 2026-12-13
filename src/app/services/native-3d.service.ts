@@ -23,6 +23,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
 
 export interface RegionHoverWallHandle extends maplibregl.CustomLayerInterface {
   setGeometry(geometry: GeoJSON.Polygon | GeoJSON.MultiPolygon | null): void;
+  setOpacity(opacity: number): void;
   setEnabled(enabled: boolean): void;
   dispose(): void;
 }
@@ -670,6 +671,7 @@ export class Native3DService {
     const uniforms = {
       uTime: { value: 0 },
       uHeight: { value: 0.0005 },
+      uOpacity: { value: 1 },
     };
 
     const material = new THREE.ShaderMaterial({
@@ -685,6 +687,7 @@ export class Native3DService {
       `,
       fragmentShader: `
         uniform float uTime;
+        uniform float uOpacity;
         varying vec2 vUv;
         void main() {
           float fade = pow(clamp(1.0 - vUv.y, 0.0, 1.0), 3.0) * smoothstep(1.0, 0.15, vUv.y);
@@ -692,7 +695,7 @@ export class Native3DService {
           float wave = 0.85 + 0.15 * sin(vUv.y * 12.0 - uTime * 3.0);
           float shimmer = 0.90 + 0.10 * sin(vUv.x * 24.0 + uTime * 1.8);
           vec3 color = mix(vec3(0.08, 0.55, 1.0), vec3(0.45, 0.85, 1.0), 1.0 - vUv.y);
-          float alpha = clamp((fade * 0.65 + baseGlow) * wave * shimmer, 0.0, 0.85);
+          float alpha = clamp((fade * 0.65 + baseGlow) * wave * shimmer, 0.0, 0.85) * clamp(uOpacity, 0.0, 1.0);
           gl_FragColor = vec4(color, alpha);
         }
       `,
@@ -783,9 +786,14 @@ export class Native3DService {
         }
         mapRef?.triggerRepaint();
       },
+      setOpacity(opacity: number) {
+        uniforms.uOpacity.value = Math.max(0, Math.min(1, opacity));
+        mapRef?.triggerRepaint();
+      },
       setGeometry(geom) {
         clearHoverRepaintTimer();
         clearMesh();
+        uniforms.uOpacity.value = 1;
         if (geom && enabled) {
           const geo = buildWallGeometry(geom);
           if (geo) {
