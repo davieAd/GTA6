@@ -562,6 +562,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (!this.sidebarStateHydrated) return;
       this.tracking.saveExpandedState(sections, subsections, wildlife, vehicles);
     });
+
+    effect(() => {
+      this.tracking.foveatedEffect();
+      this.tracking.foveatedShape();
+      this.tracking.foveatedSize();
+      if (!this.mapLoaded()) return;
+      this.overlayRenderKey = '';
+      this.render3dMarkerOverlay();
+    });
   }
 
   private syncAnchoredPopup(m: MapMarker | null): void {
@@ -2428,27 +2437,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setFoveatedEffect(effect: 'thin' | 'fade' | 'shrink' | 'off'): void {
-    this.tracking.foveatedEffect.set(effect);
-    this.tracking.saveToStorage();
-    this.overlayRenderKey = '';
-    this.render3dMarkerOverlay();
+    this.tracking.updateFoveatedSetting({ effect });
     this.triggerFoveatedPreview();
   }
 
   setFoveatedShape(shape: 'rounded-square' | 'circle'): void {
-    this.tracking.foveatedShape.set(shape);
-    this.tracking.saveToStorage();
-    this.overlayRenderKey = '';
-    this.render3dMarkerOverlay();
+    this.tracking.updateFoveatedSetting({ shape });
     this.triggerFoveatedPreview();
   }
 
   setFoveatedSize(size: number): void {
-    const clamped = Math.min(0.85, Math.max(0.2, Number(size) || 0.44));
-    this.tracking.foveatedSize.set(clamped);
-    this.tracking.saveToStorage();
-    this.overlayRenderKey = '';
-    this.render3dMarkerOverlay();
+    const clamped = Math.min(0.85, Math.max(0.2, Number(size) || 0.5));
+    this.tracking.updateFoveatedSetting({ size: clamped });
     this.triggerFoveatedPreview();
   }
 

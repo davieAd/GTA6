@@ -164,6 +164,18 @@ export interface TrackingExportBundle {
     foveatedEffect?: 'thin' | 'fade' | 'shrink' | 'off';
     foveatedShape?: 'rounded-square' | 'circle';
     foveatedSize?: number;
+    foveatedByDevice?: {
+      desktop?: {
+        effect?: 'thin' | 'fade' | 'shrink' | 'off';
+        shape?: 'rounded-square' | 'circle';
+        size?: number;
+      };
+      mobile?: {
+        effect?: 'thin' | 'fade' | 'shrink' | 'off';
+        shape?: 'rounded-square' | 'circle';
+        size?: number;
+      };
+    };
     tileset: 'game' | 'night';
     always3DMode?: boolean;
     is3DMode?: boolean;

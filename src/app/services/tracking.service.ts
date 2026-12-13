@@ -16,8 +16,12 @@ import {
   DEFAULT_TIME_FORMAT_24H,
   DEFAULT_UNIT_SYSTEM,
   DEFAULT_VISIBLE_CATEGORY_KEYS,
+  DeviceClass,
+  FoveatedDeviceSettings,
+  getDefaultFoveatedSettings,
   getDefaultFoveatedShape,
   getDefaultFoveatedSize,
+  getDeviceClass,
 } from '../config/settings-defaults';
 
 const STORAGE_KEY = 'gtavi_offline_map_state_v1';
@@ -137,9 +141,23 @@ export class TrackingService {
 
   private defaultVisibleKeys: string[] = [];
   private initialized = false;
+  private foveatedByDevice: Record<DeviceClass, FoveatedDeviceSettings> = {
+    desktop: getDefaultFoveatedSettings('desktop'),
+    mobile: getDefaultFoveatedSettings('mobile'),
+  };
 
   constructor() {
     this.loadFromLocalStorageSync();
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(max-width: 639px)');
+      const onDeviceChange = () => {
+        const next = this.foveatedByDevice[getDeviceClass()];
+        this.foveatedEffect.set(next.effect);
+        this.foveatedShape.set(next.shape);
+        this.foveatedSize.set(next.size);
+      };
+      mq.addEventListener('change', onDeviceChange);
+    }
   }
 
   private loadFromLocalStorageSync(): boolean {
@@ -258,9 +276,20 @@ export class TrackingService {
     this.timeFormat24h.set(s.timeFormat24h ?? DEFAULT_TIME_FORMAT_24H);
     this.autoDayNight.set(s.autoDayNight ?? DEFAULT_AUTO_DAY_NIGHT);
     this.unitSystem.set(s.unitSystem ?? DEFAULT_UNIT_SYSTEM);
-    this.foveatedEffect.set(s.foveatedEffect ?? DEFAULT_FOVEATED_EFFECT);
-    this.foveatedShape.set(s.foveatedShape ?? getDefaultFoveatedShape());
-    this.foveatedSize.set(s.foveatedSize ?? getDefaultFoveatedSize());
+    this.foveatedByDevice = {
+      desktop: {
+        ...getDefaultFoveatedSettings('desktop'),
+        ...(s.foveatedByDevice?.desktop ?? {}),
+      },
+      mobile: {
+        ...getDefaultFoveatedSettings('mobile'),
+        ...(s.foveatedByDevice?.mobile ?? {}),
+      },
+    };
+    const activeFoveated = this.foveatedByDevice[getDeviceClass()];
+    this.foveatedEffect.set(activeFoveated.effect);
+    this.foveatedShape.set(activeFoveated.shape);
+    this.foveatedSize.set(activeFoveated.size);
     this.selectedTileset.set(s.tileset || 'game');
     const always3D = s.always3DMode ?? true;
     this.always3DMode.set(always3D);
@@ -308,6 +337,16 @@ export class TrackingService {
     }
   }
 
+  updateFoveatedSetting(patch: Partial<FoveatedDeviceSettings>): void {
+    const dev = getDeviceClass();
+    const next = { ...this.foveatedByDevice[dev], ...patch };
+    this.foveatedByDevice[dev] = next;
+    this.foveatedEffect.set(next.effect);
+    this.foveatedShape.set(next.shape);
+    this.foveatedSize.set(next.size);
+    this.saveToStorage();
+  }
+
   saveMapView(center: [number, number], zoom: number, pitch: number, bearing: number): void {
     this.mapCenter.set(center);
     this.mapZoom.set(zoom);
@@ -344,6 +383,10 @@ export class TrackingService {
         foveatedEffect: this.foveatedEffect(),
         foveatedShape: this.foveatedShape(),
         foveatedSize: this.foveatedSize(),
+        foveatedByDevice: {
+          desktop: { ...this.foveatedByDevice.desktop },
+          mobile: { ...this.foveatedByDevice.mobile },
+        },
         tileset: this.selectedTileset(),
         always3DMode: this.always3DMode(),
         is3DMode: this.is3DMode(),

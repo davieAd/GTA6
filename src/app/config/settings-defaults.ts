@@ -1,12 +1,36 @@
+export type DeviceClass = 'mobile' | 'desktop';
+export type FoveatedEffect = 'thin' | 'fade' | 'shrink' | 'off';
+export type FoveatedShape = 'rounded-square' | 'circle';
+
+export interface FoveatedDeviceSettings {
+  effect: FoveatedEffect;
+  shape: FoveatedShape;
+  size: number;
+}
+
 export const DEFAULT_TIME_FORMAT_24H = true;
 export const DEFAULT_AUTO_DAY_NIGHT = true;
 export const DEFAULT_UNIT_SYSTEM: 'metric' | 'imperial' = 'metric';
-export const DEFAULT_FOVEATED_EFFECT: 'thin' | 'fade' | 'shrink' | 'off' = 'fade';
-export function getDefaultFoveatedShape(): 'rounded-square' | 'circle' {
-  return typeof window !== 'undefined' && window.innerWidth < 640 ? 'rounded-square' : 'circle';
+export const DEFAULT_FOVEATED_EFFECT: FoveatedEffect = 'fade';
+
+export function getDeviceClass(): DeviceClass {
+  return typeof window !== 'undefined' && window.innerWidth < 640 ? 'mobile' : 'desktop';
 }
-export function getDefaultFoveatedSize(): number {
-  return typeof window !== 'undefined' && window.innerWidth < 640 ? 0.84 : 0.5;
+
+export function getDefaultFoveatedSettings(
+  device: DeviceClass = getDeviceClass()
+): FoveatedDeviceSettings {
+  return device === 'mobile'
+    ? { effect: 'fade', shape: 'rounded-square', size: 0.84 }
+    : { effect: 'fade', shape: 'circle', size: 0.5 };
+}
+
+export function getDefaultFoveatedShape(device: DeviceClass = getDeviceClass()): FoveatedShape {
+  return getDefaultFoveatedSettings(device).shape;
+}
+
+export function getDefaultFoveatedSize(device: DeviceClass = getDeviceClass()): number {
+  return getDefaultFoveatedSettings(device).size;
 }
 
 export const DEFAULT_MAP_VIEW = {
