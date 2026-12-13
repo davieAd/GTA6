@@ -1,6 +1,9 @@
 <app-pause-shell theme="green" (exit)="exit.emit()">
   <!-- Alligator Swamp Background Artwork -->
   <div pauseBackdrop class="pointer-events-none absolute inset-0 overflow-hidden">
+    <span class="absolute left-3 sm:left-6 bottom-3 sm:bottom-4 text-xs text-white/60">
+      In progress · Experimental save editor
+    </span>
     <img
       src="assets/images/animals/marshland-animal-park-alligator.svg"
       alt=""
@@ -251,8 +254,4 @@
       </div>
     }
   </div>
-
-  <span pauseFooterLeft class="text-xs text-white/60">
-    In progress · Experimental save editor
-  </span>
 </app-pause-shell>
