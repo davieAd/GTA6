@@ -1,35 +1,35 @@
 <app-pause-shell (exit)="exit.emit()">
   <!-- Main Content -->
-  <div class="w-full flex items-center justify-center px-6 sm:px-14 min-h-0">
+  <div class="w-full flex items-center justify-center px-2 sm:px-14 min-h-0">
     @if (viewMode() === 'duo') {
       <!-- DUO LANDING VIEW -->
-      <div class="w-full max-w-6xl flex items-center justify-between gap-6">
+      <div class="w-full max-w-6xl flex flex-wrap md:flex-nowrap items-center justify-center md:justify-between gap-4 sm:gap-6">
         <button
           type="button"
           [disabled]="!saveDetails()"
           (click)="saveDetails() && viewMode.set('jason')"
-          class="group flex items-center gap-4 py-4 px-2 transition"
+          class="group flex items-center gap-2.5 sm:gap-4 py-2 sm:py-4 px-2 transition"
           [class.cursor-pointer]="!!saveDetails()"
           [class.cursor-not-allowed]="!saveDetails()"
           [class.opacity-35]="!saveDetails()"
           [title]="saveDetails() ? 'View Jason Duval stats' : 'Import a save file first'"
         >
           <span
-            class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-base leading-none transition"
+            class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-sm sm:text-base leading-none transition"
             [class.group-hover:bg-white/30]="!!saveDetails()"
           >
             ‹
           </span>
           <span
-            class="font-artdeco text-6xl sm:text-8xl leading-none tracking-[0.06em] uppercase text-white transition"
+            class="font-artdeco text-4xl sm:text-6xl md:text-8xl leading-none tracking-[0.06em] uppercase text-white transition"
             [class.group-hover:text-[#f4a6ce]]="!!saveDetails()"
           >
             JASON
           </span>
         </button>
 
-        <div class="flex flex-col items-center text-center gap-3 max-w-md">
-          <span class="font-artdeco text-2xl sm:text-3xl tracking-[0.06em] uppercase text-[#f4a6ce] drop-shadow">
+        <div class="order-first md:order-none w-full md:w-auto flex flex-col items-center text-center gap-2.5 sm:gap-3 max-w-md">
+          <span class="font-artdeco text-xl sm:text-3xl tracking-[0.06em] uppercase text-[#f4a6ce] drop-shadow">
             {{ saveDetails() ? saveDetails()!.title : 'No Save Loaded' }}
           </span>
 
@@ -37,12 +37,12 @@
             <button
               type="button"
               (click)="importSave.emit()"
-              class="px-5 py-2.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[18px] tracking-[0.06em] uppercase shadow-lg transition cursor-pointer"
+              class="px-4 sm:px-5 py-2 sm:py-2.5 rounded-[2px] bg-[#f4a6ce] hover:bg-[#f4a6ce]/90 text-[#141820] font-artdeco text-[16px] sm:text-[18px] tracking-[0.06em] uppercase shadow-lg transition cursor-pointer"
             >
               Import Save File (ASAV / SARC)
             </button>
           } @else {
-            <div class="text-sm sm:text-base text-white/85 flex flex-wrap items-center justify-center gap-4">
+            <div class="text-xs sm:text-base text-white/85 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
               @if (saveDetails()!.storyCompletionPct !== undefined) {
                 <span>Story: <strong class="text-white">{{ saveDetails()!.storyCompletionPct!.toFixed(1) }}%</strong></span>
               }
@@ -60,20 +60,20 @@
           type="button"
           [disabled]="!saveDetails()"
           (click)="saveDetails() && viewMode.set('lucia')"
-          class="group flex items-center gap-4 py-4 px-2 transition"
+          class="group flex items-center gap-2.5 sm:gap-4 py-2 sm:py-4 px-2 transition"
           [class.cursor-pointer]="!!saveDetails()"
           [class.cursor-not-allowed]="!saveDetails()"
           [class.opacity-35]="!saveDetails()"
           [title]="saveDetails() ? 'View Lucia Caminos stats' : 'Import a save file first'"
         >
           <span
-            class="font-artdeco text-6xl sm:text-8xl leading-none tracking-[0.06em] uppercase text-white transition"
+            class="font-artdeco text-4xl sm:text-6xl md:text-8xl leading-none tracking-[0.06em] uppercase text-white transition"
             [class.group-hover:text-[#f4a6ce]]="!!saveDetails()"
           >
             LUCIA
           </span>
           <span
-            class="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-base leading-none transition"
+            class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-full bg-white/15 border border-white/25 flex items-center justify-center text-sm sm:text-base leading-none transition"
             [class.group-hover:bg-white/30]="!!saveDetails()"
           >
             ›
@@ -82,9 +82,9 @@
       </div>
     } @else if (viewMode() === 'jason') {
       <!-- JASON DUVAL VIEW: Portrait Left, Stats Right -->
-      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-        <div class="md:col-span-5 flex flex-col items-center justify-center gap-4">
-          <div class="w-56 h-72 sm:w-64 sm:h-80 rounded-[2px] bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-end p-5 relative overflow-hidden">
+      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center pb-4">
+        <div class="md:col-span-5 flex flex-col items-center justify-center gap-3 sm:gap-4">
+          <div class="w-44 h-48 sm:w-64 sm:h-80 rounded-[2px] bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-end p-4 sm:p-5 relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
             <div class="relative text-center">
               <div class="font-artdeco text-7xl text-white/25 mb-3">JD</div>
@@ -117,7 +117,7 @@
               </button>
             </div>
           } @else {
-            <div class="max-h-[58vh] overflow-y-auto divide-y divide-white/15 pr-6">
+            <div class="max-h-[44vh] md:max-h-[58vh] overflow-y-auto divide-y divide-white/15 pr-6">
               @for (row of jasonRows(); track row.label) {
                 <div class="flex items-center justify-between py-2.5 text-[15px] sm:text-[16px]">
                   <span class="font-comprime text-[18px] sm:text-[20px] tracking-[0.05em] uppercase text-white/85">{{ row.label }}</span>
@@ -141,7 +141,7 @@
       </div>
     } @else {
       <!-- LUCIA CAMINOS VIEW (INVERTED POSITION): Stats Left, Portrait Right -->
-      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-center pb-4">
         <div class="md:col-span-7 order-2 md:order-1">
           <h2 class="font-artdeco text-[32px] sm:text-[36px] tracking-[0.05em] uppercase text-white pb-2 border-b border-[#f4a6ce]/70">
             LUCIA CAMINOS
@@ -158,7 +158,7 @@
               </button>
             </div>
           } @else {
-            <div class="max-h-[58vh] overflow-y-auto divide-y divide-white/15 pr-6">
+            <div class="max-h-[44vh] md:max-h-[58vh] overflow-y-auto divide-y divide-white/15 pr-6">
               @for (row of luciaRows(); track row.label) {
                 <div class="flex items-center justify-between py-2.5 text-[15px] sm:text-[16px]">
                   <span class="font-comprime text-[18px] sm:text-[20px] tracking-[0.05em] uppercase text-white/85">{{ row.label }}</span>
@@ -180,8 +180,8 @@
           }
         </div>
 
-        <div class="md:col-span-5 order-1 md:order-2 flex flex-col items-center justify-center gap-4">
-          <div class="w-56 h-72 sm:w-64 sm:h-80 rounded-[2px] bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-end p-5 relative overflow-hidden">
+        <div class="md:col-span-5 order-1 md:order-2 flex flex-col items-center justify-center gap-3 sm:gap-4">
+          <div class="w-44 h-48 sm:w-64 sm:h-80 rounded-[2px] bg-black/25 border border-white/15 shadow-2xl flex flex-col items-center justify-end p-4 sm:p-5 relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
             <div class="relative text-center">
               <div class="font-artdeco text-7xl text-white/25 mb-3">LC</div>
@@ -203,19 +203,19 @@
 
   <!-- Bottom Bar: Shared Finances -->
   @let rel = relationshipInfo(saveDetails()?.gangOpsTogether);
-  <div pauseFooterCenter class="flex flex-wrap items-center gap-4 px-5 py-2 rounded-[2px] bg-[#141820]/90 border border-white/15 shadow-xl text-base">
-    <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.05em] uppercase text-white">
-      <img [src]="rel.icon" [alt]="rel.label" class="w-5 h-5 object-contain" />
+  <div pauseFooterCenter class="flex flex-nowrap items-center gap-2 sm:gap-4 px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-[2px] bg-[#141820]/90 border border-white/15 shadow-xl text-xs sm:text-base whitespace-nowrap max-w-[74vw] sm:max-w-none overflow-x-auto">
+    <span class="flex items-center gap-1 sm:gap-2 font-comprime text-[12px] sm:text-[18px] tracking-[0.04em] sm:tracking-[0.05em] uppercase text-white shrink-0">
+      <img [src]="rel.icon" [alt]="rel.label" class="w-3.5 h-3.5 sm:w-5 sm:h-5 object-contain" />
       {{ rel.label }} ({{ rel.count }}/4)
     </span>
     <span class="text-white/25">|</span>
-    <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
-      <img src="assets/images/hud/app-buckme.png" alt="BuckMe Checking" class="w-5 h-5 object-contain" />
+    <span class="flex items-center gap-1 sm:gap-2 font-comprime text-[12px] sm:text-[18px] tracking-[0.03em] sm:tracking-[0.04em] tabular-nums text-white shrink-0">
+      <img src="assets/images/hud/app-buckme.png" alt="BuckMe Checking" class="w-3.5 h-3.5 sm:w-5 sm:h-5 object-contain" />
       <span>{{ formatMoney(saveDetails()?.money?.checking) }}</span>
     </span>
     <span class="text-white/25">|</span>
-    <span class="flex items-center gap-2 font-comprime text-[18px] tracking-[0.04em] tabular-nums text-white">
-      <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0" aria-label="Savings">
+    <span class="flex items-center gap-1 sm:gap-2 font-comprime text-[12px] sm:text-[18px] tracking-[0.03em] sm:tracking-[0.04em] tabular-nums text-white shrink-0">
+      <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 sm:w-5 sm:h-5 shrink-0" aria-label="Savings">
         <path d="M8.5 3.5a2 2 0 0 1 2 2v5.1A6.2 6.2 0 1 1 6.5 16V5.5a2 2 0 0 1 2-2Z" fill="#a86ef7" />
         <path d="M10.8 14.5c.6.6 1.5.6 2.1 0M14.2 14.5c.6.6 1.5.6 2.1 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />
         <path d="M11.6 17.1c1 .9 2.9.9 3.9 0" stroke="#2c154a" stroke-width="1.3" stroke-linecap="round" fill="none" />

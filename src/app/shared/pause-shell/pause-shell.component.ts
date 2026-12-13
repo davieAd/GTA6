@@ -12,11 +12,11 @@ import { Component, input, output } from '@angular/core';
     >
       <ng-content select="[pauseBackdrop]" />
 
-      <div class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-10 min-h-0">
+      <div class="relative z-10 flex-1 overflow-y-auto flex items-start md:items-center justify-center px-3 sm:px-10 py-4 min-h-0">
         <ng-content />
       </div>
 
-      <div class="relative z-10 px-6 pb-4 flex items-center justify-between min-h-[44px]">
+      <div class="relative z-10 px-3 sm:px-6 pb-3 sm:pb-4 pt-2 flex items-center justify-between gap-2 min-h-[44px] shrink-0">
         <div class="flex items-center">
           <ng-content select="[pauseFooterLeft]" />
         </div>
