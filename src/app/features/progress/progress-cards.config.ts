@@ -63,6 +63,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Books, gear & collected items',
     gradient: 'linear-gradient(160deg, #2e3b25 0%, #4d4329 50%, #1d1b18 100%)',
     accent: '#facc15',
+    image: 'assets/images/progress/equipment.png',
   },
   {
     id: 'collections',
@@ -94,6 +95,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Operations & key valuables',
     gradient: 'linear-gradient(160deg, #4b2b18 0%, #78350f 48%, #1f1612 100%)',
     accent: '#f59e0b',
+    image: 'assets/images/progress/gangs.png',
   },
   {
     id: 'robberies',
@@ -101,6 +103,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Banks, stores, safes & vaults',
     gradient: 'linear-gradient(160deg, #1f2a37 0%, #334155 48%, #111827 100%)',
     accent: '#34d399',
+    image: 'assets/images/progress/roberies.png',
   },
   {
     id: 'challenges',
@@ -108,6 +111,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Stunts, drones, races & time trials',
     gradient: 'linear-gradient(160deg, #143a2e 0%, #166534 48%, #111d18 100%)',
     accent: '#4ade80',
+    image: 'assets/images/progress/challenges.png',
   },
   {
     id: 'story-recap',
@@ -115,6 +119,7 @@ export const PROGRESS_CARDS: ProgressCardConfig[] = [
     subtitle: 'Save snapshot, finances & summary',
     gradient: 'linear-gradient(160deg, #272742 0%, #4c1d95 48%, #181326 100%)',
     accent: '#f4a6ce',
+    image: 'assets/images/progress/story-recap.png',
     requiresSave: true,
   },
 ];
