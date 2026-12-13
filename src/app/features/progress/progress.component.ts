@@ -7,6 +7,13 @@ import { TrackingService } from '../../services/tracking.service';
 import { PauseShellComponent } from '../../shared/pause-shell/pause-shell.component';
 import { PROGRESS_CARDS, ProgressCardConfig, ProgressCardId } from './progress-cards.config';
 import { buildProgressDetail } from './progress-data.builder';
+import {
+  STATS_CATEGORIES,
+  StatsCategoryId,
+  StatsOwnerTab,
+  StatsSectionGroup,
+  buildStatsSections,
+} from './stats-view.builder';
 
 @Component({
   selector: 'app-progress',
@@ -26,15 +33,34 @@ export class ProgressComponent {
   readonly activeIndex = signal<number>(0);
   readonly selectedCardId = signal<ProgressCardId | null>(null);
   readonly detailQuery = signal<string>('');
+  readonly statsOwnerTab = signal<StatsOwnerTab>('general');
+  readonly statsCategory = signal<StatsCategoryId>('partners');
+  readonly statsCategories = STATS_CATEGORIES;
+  readonly statsOwnerTabs: { id: StatsOwnerTab; label: string }[] = [
+    { id: 'general', label: 'GENERAL' },
+    { id: 'jason', label: 'JASON' },
+    { id: 'lucia', label: 'LUCIA' },
+  ];
+  readonly visibleCount = signal<number>(this.computeVisibleCount());
+
+  private computeVisibleCount(): number {
+    return typeof window !== 'undefined' && window.innerWidth >= 1800 ? 6 : 4;
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.visibleCount.set(this.computeVisibleCount());
+  }
 
   readonly windowStart = computed<number>(() => {
-    const idx = this.activeIndex();
-    return Math.min(Math.max(0, idx - 1), Math.max(0, this.cards.length - 4));
+    const count = this.visibleCount();
+    const page = Math.floor(this.activeIndex() / count);
+    return Math.min(page * count, Math.max(0, this.cards.length - count));
   });
 
   readonly visibleCards = computed<ProgressCardConfig[]>(() => {
     const start = this.windowStart();
-    return this.cards.slice(start, start + 4);
+    return this.cards.slice(start, start + this.visibleCount());
   });
 
   readonly selectedCard = computed<ProgressCardConfig | null>(() => {
@@ -67,17 +93,60 @@ export class ProgressComponent {
     );
   });
 
+  readonly statsSections = computed<StatsSectionGroup[]>(() => {
+    const sd = this.saveDetails();
+    if (!sd || this.selectedCardId() !== 'stats') return [];
+    return buildStatsSections(sd, this.statsOwnerTab());
+  });
+
+  readonly visibleStatsSections = computed<StatsSectionGroup[]>(() => {
+    const all = this.statsSections();
+    const q = this.detailQuery().trim().toLowerCase();
+    if (q) {
+      return all
+        .map((sec) => ({
+          ...sec,
+          rows: sec.rows.filter(
+            (r) =>
+              r.label.toLowerCase().includes(q) ||
+              r.value.toLowerCase().includes(q) ||
+              sec.title.toLowerCase().includes(q)
+          ),
+        }))
+        .filter((sec) => sec.rows.length > 0);
+    }
+    const cat = this.statsCategory();
+    return all.filter((sec) => sec.categoryId === cat);
+  });
+
+  statsCategoryCount(id: StatsCategoryId): number {
+    return this.statsSections()
+      .filter((s) => s.categoryId === id)
+      .reduce((acc, s) => acc + s.rows.length, 0);
+  }
+
+  selectStatsCategory(id: StatsCategoryId): void {
+    this.detailQuery.set('');
+    this.statsCategory.set(id);
+  }
+
+  cycleStatsOwner(delta: number): void {
+    const idx = this.statsOwnerTabs.findIndex((t) => t.id === this.statsOwnerTab());
+    const next = (idx + delta + this.statsOwnerTabs.length) % this.statsOwnerTabs.length;
+    this.statsOwnerTab.set(this.statsOwnerTabs[next].id);
+  }
+
   moveSelection(delta: number): void {
     const next = (this.activeIndex() + delta + this.cards.length) % this.cards.length;
     this.activeIndex.set(next);
   }
 
-  focusOrOpenCard(card: ProgressCardConfig, indexInDeck: number): void {
-    if (this.activeIndex() === indexInDeck) {
-      this.openCard(card.id);
-    } else {
-      this.activeIndex.set(indexInDeck);
-    }
+  movePage(delta: number): void {
+    const count = this.visibleCount();
+    const totalPages = Math.max(1, Math.ceil(this.cards.length / count));
+    const currentPage = Math.floor(this.activeIndex() / count);
+    const nextPage = (currentPage + delta + totalPages) % totalPages;
+    this.activeIndex.set(nextPage * count);
   }
 
   openCard(id: ProgressCardId): void {
@@ -103,6 +172,20 @@ export class ProgressComponent {
       if (event.key === 'Escape' || event.key === 'Backspace') {
         event.preventDefault();
         this.closeDetail();
+      } else if (this.selectedCardId() === 'stats') {
+        if (event.key === 'q' || event.key === 'Q') {
+          event.preventDefault();
+          this.cycleStatsOwner(-1);
+        } else if (event.key === 'e' || event.key === 'E') {
+          event.preventDefault();
+          this.cycleStatsOwner(1);
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          const idx = this.statsCategories.findIndex((c) => c.id === this.statsCategory());
+          const delta = event.key === 'ArrowDown' ? 1 : -1;
+          const next = (idx + delta + this.statsCategories.length) % this.statsCategories.length;
+          this.selectStatsCategory(this.statsCategories[next].id);
+        }
       }
       return;
     }
