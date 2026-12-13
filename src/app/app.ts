@@ -1276,6 +1276,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       id: 'markers-circle-fallback',
       type: 'circle',
       source: 'markers-source',
+      minzoom: 10.8,
       filter: ['!', ['get', 'hasIcon']],
       layout: {
         visibility: initialMarkerVis,
@@ -1293,6 +1294,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       id: 'markers-symbol',
       type: 'symbol',
       source: 'markers-source',
+      minzoom: 10.8,
       filter: ['get', 'hasIcon'],
       layout: {
         visibility: initialMarkerVis,
@@ -1731,6 +1733,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
+
+    if (zoom < 10.8) {
+      this.last3dHitTargets = [];
+      return;
+    }
 
     const hits: typeof this.last3dHitTargets = [];
     const pad = 32;
