@@ -244,6 +244,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const d = new Date();
     let h = d.getHours();
     const m = d.getMinutes().toString().padStart(2, '0');
+    if (this.tracking.timeFormat24h()) {
+      return `${h.toString().padStart(2, '0')}:${m}`;
+    }
     const ampm = h >= 12 ? 'pm' : 'am';
     h = h % 12 || 12;
     return `${h}:${m} ${ampm}`;
@@ -575,6 +578,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     await Promise.all([this.i18n.init('en'), this.blipIcons.init()]);
     await this.mapData.loadAll();
     this.tracking.initialize(this.mapData.categories());
+    this.currentTimeLabel.set(this.formatPauseTime());
 
     const savedLang = this.tracking.language();
     if (savedLang && savedLang !== 'en') {
@@ -1294,6 +1298,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const collected = this.tracking.collectedMarkersMap();
     const hideCollected = this.tracking.hideCollected();
     const sizeMult = this.tracking.markerSize();
+    const searchQ = this.tracking.searchQuery().trim().toLowerCase();
     const spiderfyActive = this.tracking.spiderfyEnabled() && this.map.getZoom() >= 15;
     this.lastSpiderfyActive = spiderfyActive;
     const zoom = this.map.getZoom();
@@ -1306,9 +1311,18 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const allActiveIcons = new Set<string>();
 
     for (const cat of cats) {
-      if (!visibleCats.has(cat.key)) continue;
+      const catMatches = searchQ ? cat.label.toLowerCase().includes(searchQ) : false;
+      if (!searchQ && !visibleCats.has(cat.key)) continue;
       for (const m of cat.markers) {
         if (hideCollected && collected[m.key]) continue;
+        if (
+          searchQ &&
+          !catMatches &&
+          !m.title.toLowerCase().includes(searchQ) &&
+          !m.description.toLowerCase().includes(searchQ)
+        ) {
+          continue;
+        }
         activeMarkers.push(m);
         if (m.icon && !this.loadedIconSet.has(m.icon)) {
           allActiveIcons.add(m.icon);
@@ -2014,6 +2028,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     } finally {
       this.ngZone.run(() => this.loading3D.set(false));
     }
+  }
+
+  setTimeFormat24h(enabled: boolean): void {
+    this.tracking.timeFormat24h.set(enabled);
+    this.currentTimeLabel.set(this.formatPauseTime());
+    this.tracking.saveToStorage();
   }
 
   effectiveSsaoMode(): 'on' | 'debug' | 'off' {

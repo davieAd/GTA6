@@ -535,6 +535,22 @@
             </div>
 
             <div class="flex items-center justify-between">
+              <span>24-hour time format</span>
+              <button
+                type="button"
+                role="switch"
+                [attr.aria-checked]="tracking.timeFormat24h()"
+                (click)="setTimeFormat24h(!tracking.timeFormat24h())"
+                class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
+                [ngClass]="tracking.timeFormat24h() ? 'bg-[#f4a6ce] border-[#f4a6ce]' : 'bg-white/10 border-white/20'"
+              >
+                <span
+                  class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                  [ngClass]="tracking.timeFormat24h() ? 'translate-x-4.5' : 'translate-x-0.5'"
+                ></span>
+              </button>
+            </div>
+            <div class="flex items-center justify-between">
               <span>Always open in 3D mode</span>
               <button
                 type="button"

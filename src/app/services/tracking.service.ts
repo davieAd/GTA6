@@ -10,6 +10,7 @@ import {
 
 import {
   DEFAULT_SSAO_SETTINGS,
+  DEFAULT_TIME_FORMAT_24H,
   DEFAULT_VISIBLE_CATEGORY_KEYS,
 } from '../config/settings-defaults';
 
@@ -35,6 +36,7 @@ export class TrackingService {
 
   // View & UI Settings
   readonly language = signal<string>('en');
+  readonly timeFormat24h = signal<boolean>(DEFAULT_TIME_FORMAT_24H);
   readonly selectedTileset = signal<'game' | 'night'>('game');
   readonly always3DMode = signal<boolean>(true);
   readonly is3DMode = signal<boolean>(true);
@@ -218,6 +220,7 @@ export class TrackingService {
 
   private applyLoadedSettings(s: NonNullable<TrackingExportBundle['settings']>): void {
     this.language.set(s.language || 'en');
+    this.timeFormat24h.set(s.timeFormat24h ?? DEFAULT_TIME_FORMAT_24H);
     this.selectedTileset.set(s.tileset || 'game');
     const always3D = s.always3DMode ?? true;
     this.always3DMode.set(always3D);
@@ -295,6 +298,7 @@ export class TrackingService {
       profiles: this.profiles(),
       settings: {
         language: this.language(),
+        timeFormat24h: this.timeFormat24h(),
         tileset: this.selectedTileset(),
         always3DMode: this.always3DMode(),
         is3DMode: this.is3DMode(),

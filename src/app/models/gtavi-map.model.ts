@@ -158,6 +158,7 @@ export interface TrackingExportBundle {
   profiles: UserProfile[];
   settings?: {
     language: string;
+    timeFormat24h?: boolean;
     tileset: 'game' | 'night';
     always3DMode?: boolean;
     is3DMode?: boolean;
