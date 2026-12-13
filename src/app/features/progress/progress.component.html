@@ -81,7 +81,7 @@
     @let d = detail()!;
     <div class="w-full max-w-6xl min-[1800px]:max-w-[1440px] flex flex-col gap-4 h-[78vh] pt-3 sm:pt-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="space-y-2">
+        <div class="w-full sm:w-auto space-y-2">
           <div class="flex items-center gap-2.5">
             <button
               type="button"
@@ -96,11 +96,11 @@
           </div>
 
           <!-- Q  GENERAL | JASON | LUCIA  E -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center justify-center sm:justify-start gap-1.5">
             <button
               type="button"
               (click)="cycleStatsOwner(-1)"
-              class="w-5 h-5 rounded-[2px] bg-white/90 text-[#141820] font-bold text-[10px] flex items-center justify-center cursor-pointer"
+              class="hidden sm:flex w-5 h-5 rounded-[2px] bg-white/90 text-[#141820] font-bold text-[10px] items-center justify-center cursor-pointer"
               title="Previous tab (Q)"
             >
               Q
@@ -124,7 +124,7 @@
             <button
               type="button"
               (click)="cycleStatsOwner(1)"
-              class="w-5 h-5 rounded-[2px] bg-white/90 text-[#141820] font-bold text-[10px] flex items-center justify-center cursor-pointer"
+              class="hidden sm:flex w-5 h-5 rounded-[2px] bg-white/90 text-[#141820] font-bold text-[10px] items-center justify-center cursor-pointer"
               title="Next tab (E)"
             >
               E
