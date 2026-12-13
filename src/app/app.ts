@@ -1005,7 +1005,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.map.on('styleimagemissing', (e) => {
-      if (e.id && !e.id.startsWith('region-label-')) {
+      if (this.map && e.id && !e.id.startsWith('region-label-')) {
+        if (!this.map.hasImage(e.id)) {
+          this.map.addImage(e.id, new ImageData(1, 1), { pixelRatio: 1 });
+        }
         void this.loadSingleIcon(e.id);
       }
     });
@@ -1315,9 +1318,17 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  private readonly warnedIconAnomalies = new Set<string>();
+
+  private warnIconAnomaly(tag: string, key: string, details: Record<string, unknown>): void {
+    const id = `${tag}:${key}`;
+    if (this.warnedIconAnomalies.has(id) || this.warnedIconAnomalies.size >= 200) return;
+    this.warnedIconAnomalies.add(id);
+    console.error(`[IconError:${tag}]`, details);
+  }
+
   private loadSingleIcon(name: string): Promise<void> {
-    if (!this.map || !name || this.loadedIconSet.has(name) || this.map.hasImage(name)) {
-      this.loadedIconSet.add(name);
+    if (!this.map || !name || this.loadedIconSet.has(name)) {
       return Promise.resolve();
     }
     const inFlight = this.loadingIcons.get(name);
@@ -1336,9 +1347,20 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             c.getContext('2d')?.putImageData(imgData, 0, 0);
             this.iconCanvasCache.set(name, c);
           }
-          if (this.map && !this.map.hasImage(name)) {
-            this.map.addImage(name, imgData, { pixelRatio: 1 });
+          const w = imgData instanceof HTMLImageElement ? imgData.naturalWidth : imgData.width;
+          const h = imgData instanceof HTMLImageElement ? imgData.naturalHeight : imgData.height;
+          if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0 || w > 512 || h > 512) {
+            this.warnIconAnomaly('icon-dimensions', name, { icon: name, width: w, height: h });
           }
+          if (this.map) {
+            if (this.map.hasImage(name)) {
+              this.map.removeImage(name);
+            }
+            this.map.addImage(name, imgData, { pixelRatio: 1 });
+            this.map.triggerRepaint();
+          }
+        } else {
+          this.warnIconAnomaly('icon-empty', name, { icon: name });
         }
         this.loadedIconSet.add(name);
         this.loadingIcons.delete(name);
@@ -1346,7 +1368,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
           this.render3dMarkerOverlay();
         }
       })
-      .catch(() => {
+      .catch((err) => {
+        this.warnIconAnomaly('icon-load-failed', name, { icon: name, error: String(err) });
         this.loadingIcons.delete(name);
       });
 
@@ -1424,6 +1447,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const offsetRadius = 0.00018 * Math.pow(2, 14 - Math.min(zoom, 17));
+    if (!Number.isFinite(offsetRadius) || offsetRadius > 0.05) {
+      this.warnIconAnomaly('spiderfy-radius', String(zoom), { zoom, offsetRadius });
+    }
     const features: any[] = [];
     const renderItems: typeof this.activeRenderMarkers = [];
 
@@ -1555,21 +1581,104 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const hits: typeof this.last3dHitTargets = [];
     const sizeMult = this.tracking.markerSize();
     const pad = 32;
+    const pitch = this.map.getPitch();
+    const zoom = this.map.getZoom();
+
+    const camPos = (this.map as any).getFreeCameraOptions?.()?.position;
+    const centerMerc = camPos ? maplibregl.MercatorCoordinate.fromLngLat(this.map.getCenter()) : null;
+    const fx = camPos && centerMerc ? centerMerc.x - camPos.x : 0;
+    const fy = camPos && centerMerc ? centerMerc.y - camPos.y : 0;
+    const fz = camPos ? -camPos.z : 0;
+    const fLenSq = fx * fx + fy * fy + fz * fz;
 
     for (const item of this.activeRenderMarkers) {
+      const m = item.marker;
+      if (
+        !Number.isFinite(item.lng) ||
+        !Number.isFinite(item.lat) ||
+        Math.abs(item.lng) > 180 ||
+        Math.abs(item.lat) > 90
+      ) {
+        this.warnIconAnomaly('3d-invalid-coords', m.key, {
+          key: m.key,
+          title: m.title,
+          category: m.categoryKey,
+          icon: m.icon,
+          lng: item.lng,
+          lat: item.lat,
+          pitch,
+          zoom,
+        });
+        continue;
+      }
+
+      if (camPos && fLenSq > 0) {
+        const mMerc = maplibregl.MercatorCoordinate.fromLngLat([item.lng, item.lat]);
+        const dot = (mMerc.x - camPos.x) * fx + (mMerc.y - camPos.y) * fy + (-camPos.z) * fz;
+        if (dot <= fLenSq * 0.02) {
+          continue;
+        }
+      }
+
       const pt = this.map.project([item.lng, item.lat]);
+      if (
+        !Number.isFinite(pt.x) ||
+        !Number.isFinite(pt.y) ||
+        Math.abs(pt.x) > 1e7 ||
+        Math.abs(pt.y) > 1e7
+      ) {
+        this.warnIconAnomaly('3d-projected-overflow', m.key, {
+          key: m.key,
+          title: m.title,
+          category: m.categoryKey,
+          icon: m.icon,
+          lng: item.lng,
+          lat: item.lat,
+          ptX: pt.x,
+          ptY: pt.y,
+          viewportW: width,
+          viewportH: height,
+          pitch,
+          zoom,
+        });
+        continue;
+      }
       if (pt.x < -pad || pt.x > width + pad || pt.y < -pad || pt.y > height + pad) {
         continue;
       }
 
-      const m = item.marker;
       if (m.icon) {
         if (!this.loadedIconSet.has(m.icon)) {
           void this.loadSingleIcon(m.icon);
         }
         const cached = this.iconCanvasCache.get(m.icon);
         if (cached) {
-          const drawSize = cached.width * 0.6 * (m.scale || 0.45) * sizeMult;
+          const rawScale = m.scale || 0.45;
+          const drawSize = cached.width * 0.6 * rawScale * sizeMult;
+          if (
+            !Number.isFinite(drawSize) ||
+            drawSize <= 0 ||
+            drawSize > 128 ||
+            !Number.isFinite(rawScale) ||
+            rawScale <= 0 ||
+            rawScale > 2
+          ) {
+            this.warnIconAnomaly('3d-size-overflow', m.key, {
+              key: m.key,
+              title: m.title,
+              category: m.categoryKey,
+              icon: m.icon,
+              cachedW: cached.width,
+              cachedH: cached.height,
+              scale: m.scale,
+              sizeMult,
+              drawSize,
+              ptX: pt.x,
+              ptY: pt.y,
+              pitch,
+              zoom,
+            });
+          }
           ctx.globalAlpha = item.collected ? 0.35 : 1;
           ctx.drawImage(cached, pt.x - drawSize / 2, pt.y - drawSize / 2, drawSize, drawSize);
           hits.push({
