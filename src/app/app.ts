@@ -1527,6 +1527,25 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     // 5. GPS Route (Blueish path with near-character transparency fade)
+    this.map.addSource('gps-offroad-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'gps-offroad-line',
+      type: 'line',
+      source: 'gps-offroad-source',
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-color': '#7dd3fc',
+        'line-opacity': 0.72,
+        'line-width': 1.6,
+        'line-dasharray': [3, 3],
+      },
+    });
     this.map.addSource('gps-route-source', {
       type: 'geojson',
       lineMetrics: true,
@@ -2480,8 +2499,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     if (this.map.getLayer('gps-route-line')) {
       this.map.setLayoutProperty('gps-route-line', 'visibility', is3d ? 'none' : 'visible');
     }
+    if (this.map.getLayer('gps-offroad-line')) {
+      this.map.setLayoutProperty('gps-offroad-line', 'visibility', is3d ? 'none' : 'visible');
+    }
     if (this.native3dLayer) {
-      this.native3dLayer.setGpsRoute(is3d ? this.gps.routeWorldPoints3d() : []);
+      this.native3dLayer.setGpsRoute(
+        is3d ? this.gps.routeWorldPoints3d() : [],
+        is3d ? this.gps.offRoadSegmentsWorld3d() : []
+      );
     }
 
     const src = this.map.getSource('gps-route-source') as maplibregl.GeoJSONSource | undefined;
@@ -2498,6 +2523,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
                   properties: {},
                 },
               ]
+            : [],
+      });
+    }
+
+    const offSrc = this.map.getSource('gps-offroad-source') as maplibregl.GeoJSONSource | undefined;
+    const offSegs = this.gps.offRoadSegments2d();
+    if (offSrc) {
+      offSrc.setData({
+        type: 'FeatureCollection',
+        features:
+          !is3d && offSegs.length > 0
+            ? offSegs.map((seg) => ({
+                type: 'Feature',
+                geometry: { type: 'LineString', coordinates: seg },
+                properties: {},
+              }))
             : [],
       });
     }

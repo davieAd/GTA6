@@ -19,7 +19,10 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   setSsaoHeight(height: number): void;
   setDebugTransform(oxDeg: number, oyDeg: number, sx: number, sy: number): void;
   projectGameWorldToScreen(x: number, y: number, z: number, width: number, height: number): { x: number; y: number } | null;
-  setGpsRoute(worldPoints: [number, number, number][]): void;
+  setGpsRoute(
+    worldPoints: [number, number, number][],
+    offRoadSegments?: [[number, number, number], [number, number, number]][]
+  ): void;
   dispose(): void;
 }
 
@@ -360,6 +363,16 @@ export class Native3DService {
     const lastMainMatrix = new THREE.Matrix4();
     let hasMainMatrix = false;
     let gpsMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
+    let gpsOffRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineDashedMaterial> | null = null;
+    const gpsOffRoadMaterial = new THREE.LineDashedMaterial({
+      color: 0x7dd3fc,
+      transparent: true,
+      opacity: 0.72,
+      dashSize: 8,
+      gapSize: 8,
+      depthTest: true,
+      depthWrite: false,
+    });
     const gpsMaterial = new THREE.ShaderMaterial({
       uniforms: {},
       vertexShader: /* glsl */ `
@@ -671,11 +684,39 @@ export class Native3DService {
           y: (0.5 - (clip.y / clip.w) * 0.5) * height,
         };
       },
-      setGpsRoute(worldPoints: [number, number, number][]) {
+      setGpsRoute(
+        worldPoints: [number, number, number][],
+        offRoadSegments: [[number, number, number], [number, number, number]][] = []
+      ) {
         if (gpsMesh) {
           scene.remove(gpsMesh);
           gpsMesh.geometry.dispose();
           gpsMesh = null;
+        }
+        if (gpsOffRoadLines) {
+          scene.remove(gpsOffRoadLines);
+          gpsOffRoadLines.geometry.dispose();
+          gpsOffRoadLines = null;
+        }
+        if (offRoadSegments.length > 0) {
+          const lineVerts = new Float32Array(offRoadSegments.length * 6);
+          for (let i = 0; i < offRoadSegments.length; i++) {
+            const [a, b] = offRoadSegments[i];
+            const base = i * 6;
+            lineVerts[base] = a[0];
+            lineVerts[base + 1] = a[2] + 1.4;
+            lineVerts[base + 2] = -a[1];
+            lineVerts[base + 3] = b[0];
+            lineVerts[base + 4] = b[2] + 1.4;
+            lineVerts[base + 5] = -b[1];
+          }
+          const lineGeo = new THREE.BufferGeometry();
+          lineGeo.setAttribute('position', new THREE.BufferAttribute(lineVerts, 3));
+          gpsOffRoadLines = new THREE.LineSegments(lineGeo, gpsOffRoadMaterial);
+          gpsOffRoadLines.computeLineDistances();
+          gpsOffRoadLines.frustumCulled = false;
+          gpsOffRoadLines.renderOrder = 2;
+          scene.add(gpsOffRoadLines);
         }
         if (worldPoints.length >= 2) {
           const n = worldPoints.length;
@@ -761,6 +802,9 @@ export class Native3DService {
         gpsMesh?.geometry.dispose();
         gpsMesh = null;
         gpsMaterial.dispose();
+        gpsOffRoadLines?.geometry.dispose();
+        gpsOffRoadLines = null;
+        gpsOffRoadMaterial.dispose();
         scene.clear();
       },
     };

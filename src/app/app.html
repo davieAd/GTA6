@@ -424,7 +424,7 @@
       <span class="opacity-30">|</span>
       <span><span class="font-artdeco uppercase tracking-[0.04em] sm:tracking-[0.06em] text-[10px] sm:text-[12px] mr-0.5 sm:mr-1">Angle</span><strong class="text-white tabular-nums">{{ cameraPitch() }}°/{{ cameraBearing() }}°</strong></span>
     }
-    @if (gps.routeCoords().length >= 2) {
+    @if (gps.hasActiveRoute()) {
       <span class="opacity-30">|</span>
       <span class="text-[#38bdf8] font-semibold tabular-nums">
         GPS: {{ formatDistance(gps.routeDistanceMeters()) }}

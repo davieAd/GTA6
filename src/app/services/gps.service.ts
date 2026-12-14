@@ -38,30 +38,67 @@ export class GpsService {
     return null;
   });
 
-  readonly routeCoords3d = computed<[number, number, number][]>(() => {
+  private readonly routedResult = computed<{
+    onRoad: [number, number, number][];
+    offRoad: [[number, number, number], [number, number, number]][];
+  }>(() => {
     const start = this.effectiveStart();
     const dest = this.destination();
-    if (!start || !dest) return [];
+    if (!start || !dest) return { onRoad: [], offRoad: [] };
+
+    const zStartFallback = this.livePlayer.telemetry()?.z ?? 0;
 
     if (this.roadGraphLoaded() && this.nodes.length > 0) {
-      const roadPath = this.findRoadPath(start, dest);
+      const roadPath = this.findShortestRoadPath(start, dest);
       if (roadPath.length >= 2) {
-        return this.smoothPath3d(roadPath);
+        const smoothed = this.smoothPath3d(roadPath);
+        const entry = smoothed[0];
+        const exit = smoothed[smoothed.length - 1];
+        const startZ = this.manualStart() ? entry[2] : (this.livePlayer.telemetry()?.z ?? entry[2]);
+        const offRoad: [[number, number, number], [number, number, number]][] = [];
+
+        if (worldDistanceMeters(start, [entry[0], entry[1]]) > 10) {
+          offRoad.push([[start[0], start[1], startZ], entry]);
+        }
+        if (worldDistanceMeters([exit[0], exit[1]], dest) > 10) {
+          offRoad.push([exit, [dest[0], dest[1], exit[2]]]);
+        }
+        return { onRoad: smoothed, offRoad };
       }
     }
-    const zStart = this.livePlayer.telemetry()?.z ?? 0;
-    return [
-      [start[0], start[1], zStart],
-      [dest[0], dest[1], zStart],
-    ];
+
+    return {
+      onRoad: [],
+      offRoad: [[[start[0], start[1], zStartFallback], [dest[0], dest[1], zStartFallback]]],
+    };
   });
 
+  readonly routeCoords3d = computed<[number, number, number][]>(() => this.routedResult().onRoad);
+
   readonly routeCoords = computed<[number, number][]>(() =>
-    this.routeCoords3d().map(([lng, lat]) => [lng, lat])
+    this.routedResult().onRoad.map(([lng, lat]) => [lng, lat])
+  );
+
+  readonly offRoadSegments2d = computed<[[number, number], [number, number]][]>(() =>
+    this.routedResult().offRoad.map(([a, b]) => [
+      [a[0], a[1]],
+      [b[0], b[1]],
+    ])
+  );
+
+  readonly offRoadSegmentsWorld3d = computed<[[number, number, number], [number, number, number]][]>(() =>
+    this.routedResult().offRoad.map(([a, b]) => {
+      const [ax, ay] = lngLatToGameWorld(a[0], a[1]);
+      const [bx, by] = lngLatToGameWorld(b[0], b[1]);
+      return [
+        [ax, ay, a[2]],
+        [bx, by, b[2]],
+      ];
+    })
   );
 
   readonly routeWorldPoints3d = computed<[number, number, number][]>(() =>
-    this.routeCoords3d().map(([lng, lat, z]) => {
+    this.routedResult().onRoad.map(([lng, lat, z]) => {
       const [x, y] = lngLatToGameWorld(lng, lat);
       return [x, y, z];
     })
@@ -81,12 +118,22 @@ export class GpsService {
     return [x, y, this.getNearestRoadZ(d)];
   });
 
+  readonly hasActiveRoute = computed<boolean>(() => {
+    const res = this.routedResult();
+    return res.onRoad.length >= 2 || res.offRoad.length > 0;
+  });
+
   readonly routeDistanceMeters = computed<number>(() => {
-    const pts = this.routeCoords();
-    if (pts.length < 2) return 0;
+    const res = this.routedResult();
     let total = 0;
-    for (let i = 1; i < pts.length; i++) {
-      total += worldDistanceMeters(pts[i - 1], pts[i]);
+    for (let i = 1; i < res.onRoad.length; i++) {
+      total += worldDistanceMeters(
+        [res.onRoad[i - 1][0], res.onRoad[i - 1][1]],
+        [res.onRoad[i][0], res.onRoad[i][1]]
+      );
+    }
+    for (const [a, b] of res.offRoad) {
+      total += worldDistanceMeters([a[0], a[1]], [b[0], b[1]]);
     }
     return total;
   });
@@ -134,35 +181,41 @@ export class GpsService {
 
   private getNearestRoadZ(pt: [number, number]): number {
     if (!this.roadGraphLoaded() || this.nodes.length === 0) return 0;
-    const idx = this.findNearestNode(pt);
-    return idx >= 0 ? this.nodes[idx][2] : 0;
+    const cands = this.findNearestNodes(pt, 1);
+    return cands.length > 0 ? this.nodes[cands[0].idx][2] : 0;
   }
 
-  private findNearestNode(pt: [number, number]): number {
-    let bestIdx = -1;
-    let bestDist = Infinity;
+  private findNearestNodes(pt: [number, number], k: number): { idx: number; dist: number }[] {
+    const top: { idx: number; dist: number }[] = [];
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
       const d = worldDistanceMeters(pt, [n[0], n[1]]);
-      if (d < bestDist) {
-        bestDist = d;
-        bestIdx = i;
+      if (top.length < k) {
+        top.push({ idx: i, dist: d });
+        top.sort((a, b) => a.dist - b.dist);
+      } else if (d < top[k - 1].dist) {
+        top[k - 1] = { idx: i, dist: d };
+        top.sort((a, b) => a.dist - b.dist);
       }
     }
-    return bestIdx;
+    return top;
   }
 
-  private findRoadPath(start: [number, number], dest: [number, number]): [number, number, number][] {
-    const startIdx = this.findNearestNode(start);
-    const goalIdx = this.findNearestNode(dest);
-    if (startIdx < 0 || goalIdx < 0) return [];
-    if (startIdx === goalIdx) {
-      const n = this.nodes[startIdx];
-      return [
-        [start[0], start[1], n[2]],
-        n,
-        [dest[0], dest[1], n[2]],
-      ];
+  /** Multi-candidate A* evaluating top-4 nearest entry/exit nodes to guarantee shortest total route. */
+  private findShortestRoadPath(start: [number, number], dest: [number, number]): [number, number, number][] {
+    const startCands = this.findNearestNodes(start, 4);
+    const goalCands = this.findNearestNodes(dest, 4);
+    if (startCands.length === 0 || goalCands.length === 0) return [];
+
+    // Direct off-road is shorter than snapping to faraway roads if very close
+    const directDist = worldDistanceMeters(start, dest);
+    if (directDist < startCands[0].dist + goalCands[0].dist && directDist < 60) {
+      return [];
+    }
+
+    const goalMap = new Map<number, number>();
+    for (const g of goalCands) {
+      goalMap.set(g.idx, g.dist);
     }
 
     const n = this.nodes.length;
@@ -170,11 +223,19 @@ export class GpsService {
     const cameFrom = new Int32Array(n).fill(-1);
     const closed = new Uint8Array(n);
 
-    const goalNode = this.nodes[goalIdx];
-    const startNode = this.nodes[startIdx];
-    gScore[startIdx] = 0;
-    const heapIdx: number[] = [startIdx];
-    const heapF: number[] = [worldDistanceMeters([startNode[0], startNode[1]], [goalNode[0], goalNode[1]])];
+    const heuristic = (idx: number): number => {
+      const nb = this.nodes[idx];
+      let best = Infinity;
+      for (const gc of goalCands) {
+        const gn = this.nodes[gc.idx];
+        const d = worldDistanceMeters([nb[0], nb[1]], [gn[0], gn[1]]) + gc.dist;
+        if (d < best) best = d;
+      }
+      return best;
+    };
+
+    const heapIdx: number[] = [];
+    const heapF: number[] = [];
 
     const pushHeap = (nodeIdx: number, f: number) => {
       let i = heapIdx.length;
@@ -221,16 +282,29 @@ export class GpsService {
       return top;
     };
 
-    let found = false;
+    for (const sc of startCands) {
+      gScore[sc.idx] = sc.dist;
+      pushHeap(sc.idx, sc.dist + heuristic(sc.idx));
+    }
+
+    let bestGoalIdx = -1;
+    let bestTotalDist = Infinity;
+
     while (heapIdx.length > 0) {
       const cur = popHeap();
-
-      if (cur === goalIdx) {
-        found = true;
-        break;
-      }
       if (closed[cur]) continue;
       closed[cur] = 1;
+
+      const exitPenalty = goalMap.get(cur);
+      if (exitPenalty !== undefined) {
+        const total = gScore[cur] + exitPenalty;
+        if (total < bestTotalDist) {
+          bestTotalDist = total;
+          bestGoalIdx = cur;
+        }
+        // Admissible heuristic: once we pop a goal candidate, gScore[cur] + exitPenalty <= f of any remaining node
+        break;
+      }
 
       const neighbors = this.adj[cur];
       for (let i = 0; i < neighbors.length; i++) {
@@ -240,37 +314,27 @@ export class GpsService {
         if (tentativeG < gScore[edge.to]) {
           cameFrom[edge.to] = cur;
           gScore[edge.to] = tentativeG;
-          const nb = this.nodes[edge.to];
-          const h = worldDistanceMeters([nb[0], nb[1]], [goalNode[0], goalNode[1]]);
-          pushHeap(edge.to, tentativeG + h);
+          pushHeap(edge.to, tentativeG + heuristic(edge.to));
         }
       }
     }
 
-    if (!found) return [];
+    if (bestGoalIdx === -1) return [];
 
     const path: [number, number, number][] = [];
-    let curr = goalIdx;
+    let curr = bestGoalIdx;
     while (curr !== -1) {
       path.push(this.nodes[curr]);
       curr = cameFrom[curr];
     }
     path.reverse();
-
-    const firstZ = path[0][2];
-    const lastZ = path[path.length - 1][2];
-    return [
-      [start[0], start[1], this.manualStart() ? firstZ : (this.livePlayer.telemetry()?.z ?? firstZ)],
-      ...path,
-      [dest[0], dest[1], lastZ],
-    ];
+    return path;
   }
 
   /** Simplifies grid staircases (RDP ~8m) and fillets only near corners (max 12m radius) so straight roads stay straight. */
   private smoothPath3d(raw: [number, number, number][]): [number, number, number][] {
     if (raw.length <= 2) return raw;
 
-    // 1. Ramer-Douglas-Peucker simplification (8m tolerance in world space)
     const worldPts = raw.map(([lng, lat, z]) => {
       const [x, y] = lngLatToGameWorld(lng, lat);
       return { lng, lat, x, y, z };
@@ -325,7 +389,6 @@ export class GpsService {
       return simplified.map((p) => [p.lng, p.lat, p.z]);
     }
 
-    // 2. Bounded-radius corner filleting (only smooths within ~12m of corners)
     const maxFilletMeters = 12;
     const out: [number, number, number][] = [[simplified[0].lng, simplified[0].lat, simplified[0].z]];
 
@@ -348,7 +411,6 @@ export class GpsService {
       }
 
       const cosAngle = (v1x * v2x + v1y * v2y) / (d1 * d2);
-      // Nearly straight (< ~10 deg turn): keep straight without fillet
       if (cosAngle < -0.985) {
         out.push([curr.lng, curr.lat, curr.z]);
         continue;
