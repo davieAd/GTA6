@@ -562,6 +562,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     effect(() => {
       if (!this.mapLoaded()) return;
+      this.tracking.is3DMode();
       this.syncGpsToMap();
     });
 
@@ -2471,13 +2472,24 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private syncGpsToMap(): void {
     if (!this.map) return;
 
+    const is3d = this.tracking.is3DMode() && !!this.native3dLayer;
+    if (this.map.getLayer('gps-route-glow')) {
+      this.map.setLayoutProperty('gps-route-glow', 'visibility', is3d ? 'none' : 'visible');
+    }
+    if (this.map.getLayer('gps-route-line')) {
+      this.map.setLayoutProperty('gps-route-line', 'visibility', is3d ? 'none' : 'visible');
+    }
+    if (this.native3dLayer) {
+      this.native3dLayer.setGpsRoute(is3d ? this.gps.routeWorldPoints3d() : []);
+    }
+
     const src = this.map.getSource('gps-route-source') as maplibregl.GeoJSONSource | undefined;
     const coords = this.gps.routeCoords();
     if (src) {
       src.setData({
         type: 'FeatureCollection',
         features:
-          coords.length >= 2
+          !is3d && coords.length >= 2
             ? [
                 {
                   type: 'Feature',
@@ -2758,6 +2770,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.native3dLayer.setSsaoMode(this.effectiveSsaoMode());
       this.native3dLayer.setSsaoStrength(this.tracking.ssaoStrength());
       this.native3dLayer.setSsaoHeight(this.tracking.ssaoHeight());
+      this.syncGpsToMap();
 
       const beforeId = this.map.getLayer('region-boundaries-fill-1')
         ? 'region-boundaries-fill-1'

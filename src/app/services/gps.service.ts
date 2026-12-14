@@ -1,12 +1,6 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { LivePlayerService } from './live-player.service';
-import { gameWorldToLngLat, worldDistanceMeters } from '../utils/coordinates';
-
-export interface RoadGraphNode {
-  id: number;
-  lng: number;
-  lat: number;
-}
+import { gameWorldToLngLat, lngLatToGameWorld, worldDistanceMeters } from '../utils/coordinates';
 
 export interface RoadGraphEdge {
   to: number;
@@ -14,7 +8,7 @@ export interface RoadGraphEdge {
 }
 
 export interface RoadGraphData {
-  nodes: [number, number][]; // [lng, lat]
+  nodes: [number, number, number?][]; // [lng, lat, z?]
   edges: [number, number, number][]; // [fromIdx, toIdx, distMeters]
 }
 
@@ -28,7 +22,7 @@ export class GpsService {
   readonly destination = signal<[number, number] | null>(null);
   readonly roadGraphLoaded = signal<boolean>(false);
 
-  private nodes: [number, number][] = [];
+  private nodes: [number, number, number][] = [];
   private adj: RoadGraphEdge[][] = [];
 
   readonly effectiveStart = computed<[number, number] | null>(() => {
@@ -44,7 +38,7 @@ export class GpsService {
     return null;
   });
 
-  readonly routeCoords = computed<[number, number][]>(() => {
+  readonly routeCoords3d = computed<[number, number, number][]>(() => {
     const start = this.effectiveStart();
     const dest = this.destination();
     if (!start || !dest) return [];
@@ -52,11 +46,26 @@ export class GpsService {
     if (this.roadGraphLoaded() && this.nodes.length > 0) {
       const roadPath = this.findRoadPath(start, dest);
       if (roadPath.length >= 2) {
-        return roadPath;
+        return this.smoothPath3d(roadPath);
       }
     }
-    return [start, dest];
+    const zStart = this.livePlayer.telemetry()?.z ?? 0;
+    return [
+      [start[0], start[1], zStart],
+      [dest[0], dest[1], zStart],
+    ];
   });
+
+  readonly routeCoords = computed<[number, number][]>(() =>
+    this.routeCoords3d().map(([lng, lat]) => [lng, lat])
+  );
+
+  readonly routeWorldPoints3d = computed<[number, number, number][]>(() =>
+    this.routeCoords3d().map(([lng, lat, z]) => {
+      const [x, y] = lngLatToGameWorld(lng, lat);
+      return [x, y, z];
+    })
+  );
 
   readonly routeDistanceMeters = computed<number>(() => {
     const pts = this.routeCoords();
@@ -95,8 +104,8 @@ export class GpsService {
         return;
       }
 
-      this.nodes = data.nodes;
-      this.adj = Array.from({ length: data.nodes.length }, () => []);
+      this.nodes = data.nodes.map((n) => [n[0], n[1], typeof n[2] === 'number' ? n[2] : 0]);
+      this.adj = Array.from({ length: this.nodes.length }, () => []);
       for (const [u, v, d] of data.edges) {
         if (u >= 0 && u < this.nodes.length && v >= 0 && v < this.nodes.length) {
           this.adj[u].push({ to: v, dist: d });
@@ -113,7 +122,8 @@ export class GpsService {
     let bestIdx = -1;
     let bestDist = Infinity;
     for (let i = 0; i < this.nodes.length; i++) {
-      const d = worldDistanceMeters(pt, this.nodes[i]);
+      const n = this.nodes[i];
+      const d = worldDistanceMeters(pt, [n[0], n[1]]);
       if (d < bestDist) {
         bestDist = d;
         bestIdx = i;
@@ -122,20 +132,29 @@ export class GpsService {
     return bestIdx;
   }
 
-  private findRoadPath(start: [number, number], dest: [number, number]): [number, number][] {
+  private findRoadPath(start: [number, number], dest: [number, number]): [number, number, number][] {
     const startIdx = this.findNearestNode(start);
     const goalIdx = this.findNearestNode(dest);
     if (startIdx < 0 || goalIdx < 0) return [];
-    if (startIdx === goalIdx) return [start, this.nodes[startIdx], dest];
+    if (startIdx === goalIdx) {
+      const n = this.nodes[startIdx];
+      return [
+        [start[0], start[1], n[2]],
+        n,
+        [dest[0], dest[1], n[2]],
+      ];
+    }
 
     const n = this.nodes.length;
     const gScore = new Float64Array(n).fill(Infinity);
     const cameFrom = new Int32Array(n).fill(-1);
     const closed = new Uint8Array(n);
 
+    const goalNode = this.nodes[goalIdx];
+    const startNode = this.nodes[startIdx];
     gScore[startIdx] = 0;
     const heapIdx: number[] = [startIdx];
-    const heapF: number[] = [worldDistanceMeters(this.nodes[startIdx], this.nodes[goalIdx])];
+    const heapF: number[] = [worldDistanceMeters([startNode[0], startNode[1]], [goalNode[0], goalNode[1]])];
 
     const pushHeap = (nodeIdx: number, f: number) => {
       let i = heapIdx.length;
@@ -201,7 +220,8 @@ export class GpsService {
         if (tentativeG < gScore[edge.to]) {
           cameFrom[edge.to] = cur;
           gScore[edge.to] = tentativeG;
-          const h = worldDistanceMeters(this.nodes[edge.to], this.nodes[goalIdx]);
+          const nb = this.nodes[edge.to];
+          const h = worldDistanceMeters([nb[0], nb[1]], [goalNode[0], goalNode[1]]);
           pushHeap(edge.to, tentativeG + h);
         }
       }
@@ -209,13 +229,101 @@ export class GpsService {
 
     if (!found) return [];
 
-    const path: [number, number][] = [];
+    const path: [number, number, number][] = [];
     let curr = goalIdx;
     while (curr !== -1) {
       path.push(this.nodes[curr]);
       curr = cameFrom[curr];
     }
     path.reverse();
-    return [start, ...path, dest];
+
+    const firstZ = path[0][2];
+    const lastZ = path[path.length - 1][2];
+    return [
+      [start[0], start[1], this.manualStart() ? firstZ : (this.livePlayer.telemetry()?.z ?? firstZ)],
+      ...path,
+      [dest[0], dest[1], lastZ],
+    ];
+  }
+
+  /** Simplifies jagged grid staircases (RDP ~12m) and applies 2 Chaikin corner-cutting passes. */
+  private smoothPath3d(raw: [number, number, number][]): [number, number, number][] {
+    if (raw.length <= 2) return raw;
+
+    // 1. Light Ramer-Douglas-Peucker simplification (10m tolerance in world space)
+    const worldPts = raw.map(([lng, lat, z]) => {
+      const [x, y] = lngLatToGameWorld(lng, lat);
+      return { lng, lat, x, y, z };
+    });
+
+    const keep = new Uint8Array(worldPts.length);
+    keep[0] = 1;
+    keep[worldPts.length - 1] = 1;
+    const stack: [number, number][] = [[0, worldPts.length - 1]];
+    const tolSq = 10 * 10;
+
+    while (stack.length > 0) {
+      const [a, b] = stack.pop()!;
+      if (b - a <= 1) continue;
+      const ax = worldPts[a].x;
+      const ay = worldPts[a].y;
+      const dx = worldPts[b].x - ax;
+      const dy = worldPts[b].y - ay;
+      const lenSq = dx * dx + dy * dy;
+
+      let maxD2 = -1;
+      let maxIdx = -1;
+      for (let i = a + 1; i < b; i++) {
+        const px = worldPts[i].x - ax;
+        const py = worldPts[i].y - ay;
+        let d2: number;
+        if (lenSq < 1e-6) {
+          d2 = px * px + py * py;
+        } else {
+          const t = Math.max(0, Math.min(1, (px * dx + py * dy) / lenSq));
+          const cx = ax + t * dx - worldPts[i].x;
+          const cy = ay + t * dy - worldPts[i].y;
+          d2 = cx * cx + cy * cy;
+        }
+        if (d2 > maxD2) {
+          maxD2 = d2;
+          maxIdx = i;
+        }
+      }
+
+      if (maxD2 > tolSq && maxIdx !== -1) {
+        keep[maxIdx] = 1;
+        stack.push([a, maxIdx], [maxIdx, b]);
+      }
+    }
+
+    let pts: [number, number, number][] = [];
+    for (let i = 0; i < worldPts.length; i++) {
+      if (keep[i]) pts.push([worldPts[i].lng, worldPts[i].lat, worldPts[i].z]);
+    }
+
+    // 2. Two passes of Chaikin corner-cutting (keeping endpoints fixed)
+    for (let pass = 0; pass < 2; pass++) {
+      if (pts.length <= 2) break;
+      const next: [number, number, number][] = [pts[0]];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i];
+        const p1 = pts[i + 1];
+        next.push([
+          p0[0] * 0.75 + p1[0] * 0.25,
+          p0[1] * 0.75 + p1[1] * 0.25,
+          p0[2] * 0.75 + p1[2] * 0.25,
+        ]);
+        next.push([
+          p0[0] * 0.25 + p1[0] * 0.75,
+          p0[1] * 0.25 + p1[1] * 0.75,
+          p0[2] * 0.25 + p1[2] * 0.75,
+        ]);
+      }
+      next.push(pts[pts.length - 1]);
+      pts = next;
+    }
+
+    return pts;
   }
 }

@@ -19,6 +19,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   setSsaoHeight(height: number): void;
   setDebugTransform(oxDeg: number, oyDeg: number, sx: number, sy: number): void;
   projectGameWorldToScreen(x: number, y: number, z: number, width: number, height: number): { x: number; y: number } | null;
+  setGpsRoute(worldPoints: [number, number, number][]): void;
   dispose(): void;
 }
 
@@ -358,6 +359,33 @@ export class Native3DService {
     let lastH = 0;
     const lastMainMatrix = new THREE.Matrix4();
     let hasMainMatrix = false;
+    let gpsMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
+    const gpsMaterial = new THREE.ShaderMaterial({
+      uniforms: {},
+      vertexShader: /* glsl */ `
+        attribute float aProgress;
+        varying float vProgress;
+        void main() {
+          vProgress = aProgress;
+          gl_Position = projectionMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        varying float vProgress;
+        void main() {
+          float alpha = smoothstep(0.0, 0.08, vProgress) * 0.94;
+          vec3 col = mix(vec3(0.22, 0.74, 0.97), vec3(0.055, 0.647, 0.914), vProgress);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+      polygonOffsetUnits: -4,
+    });
     const invProjMatrix = new THREE.Matrix4();
     const ssaoScene = new THREE.Scene();
     const ssaoCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -643,6 +671,76 @@ export class Native3DService {
           y: (0.5 - (clip.y / clip.w) * 0.5) * height,
         };
       },
+      setGpsRoute(worldPoints: [number, number, number][]) {
+        if (gpsMesh) {
+          scene.remove(gpsMesh);
+          gpsMesh.geometry.dispose();
+          gpsMesh = null;
+        }
+        if (worldPoints.length >= 2) {
+          const n = worldPoints.length;
+          const cumDist = new Float32Array(n);
+          let totalDist = 0;
+          for (let i = 1; i < n; i++) {
+            const dx = worldPoints[i][0] - worldPoints[i - 1][0];
+            const dy = worldPoints[i][1] - worldPoints[i - 1][1];
+            const dz = worldPoints[i][2] - worldPoints[i - 1][2];
+            totalDist += Math.hypot(dx, dy, dz);
+            cumDist[i] = totalDist;
+          }
+          const invTotal = totalDist > 1e-3 ? 1 / totalDist : 1;
+          const halfWidth = 7.5;
+          const positions = new Float32Array(n * 2 * 3);
+          const progress = new Float32Array(n * 2);
+          const indices: number[] = [];
+
+          for (let i = 0; i < n; i++) {
+            const [gx, gy, gz] = worldPoints[i];
+            const prev = worldPoints[Math.max(0, i - 1)];
+            const next = worldPoints[Math.min(n - 1, i + 1)];
+            let txDir = next[0] - prev[0];
+            let tyDir = next[1] - prev[1];
+            const len = Math.hypot(txDir, tyDir) || 1;
+            txDir /= len;
+            tyDir /= len;
+            // Perpendicular in XY game plane
+            const nx = -tyDir * halfWidth;
+            const ny = txDir * halfWidth;
+
+            // Three.js scene space: (x_game, z_game, -y_game)
+            const yHeight = gz + 1.4;
+            const base = i * 6;
+            positions[base] = gx + nx;
+            positions[base + 1] = yHeight;
+            positions[base + 2] = -(gy + ny);
+            positions[base + 3] = gx - nx;
+            positions[base + 4] = yHeight;
+            positions[base + 5] = -(gy - ny);
+
+            const p = cumDist[i] * invTotal;
+            progress[i * 2] = p;
+            progress[i * 2 + 1] = p;
+
+            if (i < n - 1) {
+              const v0 = i * 2;
+              const v1 = v0 + 1;
+              const v2 = v0 + 2;
+              const v3 = v0 + 3;
+              indices.push(v0, v1, v2, v1, v3, v2);
+            }
+          }
+
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geo.setAttribute('aProgress', new THREE.BufferAttribute(progress, 1));
+          geo.setIndex(indices);
+          gpsMesh = new THREE.Mesh(geo, gpsMaterial);
+          gpsMesh.frustumCulled = false;
+          gpsMesh.renderOrder = 2;
+          scene.add(gpsMesh);
+        }
+        mapRef?.triggerRepaint();
+      },
       dispose() {
         internalAbort.abort();
         paletteCache.clear();
@@ -660,6 +758,9 @@ export class Native3DService {
           if (o instanceof THREE.Mesh) o.geometry.dispose();
         });
         for (const m of materials) m.dispose();
+        gpsMesh?.geometry.dispose();
+        gpsMesh = null;
+        gpsMaterial.dispose();
         scene.clear();
       },
     };
