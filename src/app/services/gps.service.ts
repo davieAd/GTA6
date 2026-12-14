@@ -56,11 +56,12 @@ export class GpsService {
         const exit = smoothed[smoothed.length - 1];
         const startZ = this.manualStart() ? entry[2] : (this.livePlayer.telemetry()?.z ?? entry[2]);
         const offRoad: [[number, number, number], [number, number, number]][] = [];
+        const offRoadThresholdMeters = 28;
 
-        if (worldDistanceMeters(start, [entry[0], entry[1]]) > 10) {
+        if (worldDistanceMeters(start, [entry[0], entry[1]]) > offRoadThresholdMeters) {
           offRoad.push([[start[0], start[1], startZ], entry]);
         }
-        if (worldDistanceMeters([exit[0], exit[1]], dest) > 10) {
+        if (worldDistanceMeters([exit[0], exit[1]], dest) > offRoadThresholdMeters) {
           offRoad.push([exit, [dest[0], dest[1], exit[2]]]);
         }
         return { onRoad: smoothed, offRoad };
