@@ -571,6 +571,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     effect(() => {
       if (!this.mapLoaded()) return;
       this.gpsDebugRoads();
+      this.tracking.is3DMode();
       this.syncGpsDebugRoads();
     });
 
@@ -2679,22 +2680,35 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
   private syncGpsDebugRoads(): void {
     if (!this.map) return;
+    const is3d = this.tracking.is3DMode() && !!this.native3dLayer;
+    if (this.map.getLayer('gps-debug-roads-line')) {
+      this.map.setLayoutProperty('gps-debug-roads-line', 'visibility', is3d ? 'none' : 'visible');
+    }
+
     const src = this.map.getSource('gps-debug-roads-source') as maplibregl.GeoJSONSource | undefined;
-    if (!src) return;
     if (!this.gpsDebugRoads()) {
-      src.setData({ type: 'FeatureCollection', features: [] });
+      src?.setData({ type: 'FeatureCollection', features: [] });
+      this.native3dLayer?.setDebugRoads([]);
       return;
     }
+
     const b = this.map.getBounds();
-    const segs = this.gps.getVisibleRoadSegments(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
-    src.setData({
-      type: 'FeatureCollection',
-      features: segs.slice(0, 40000).map((seg) => ({
-        type: 'Feature',
-        geometry: { type: 'LineString', coordinates: seg },
-        properties: {},
-      })),
-    });
+    if (is3d && this.native3dLayer) {
+      src?.setData({ type: 'FeatureCollection', features: [] });
+      const segs3d = this.gps.getVisibleRoadSegmentsWorld3d(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
+      this.native3dLayer.setDebugRoads(segs3d.slice(0, 40000));
+    } else if (src) {
+      this.native3dLayer?.setDebugRoads([]);
+      const segs = this.gps.getVisibleRoadSegments(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
+      src.setData({
+        type: 'FeatureCollection',
+        features: segs.slice(0, 40000).map((seg) => ({
+          type: 'Feature',
+          geometry: { type: 'LineString', coordinates: seg },
+          properties: {},
+        })),
+      });
+    }
   }
 
   private syncGpsMarker3dHeights(): void {
@@ -2926,6 +2940,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.native3dLayer.setSsaoStrength(this.tracking.ssaoStrength());
       this.native3dLayer.setSsaoHeight(this.tracking.ssaoHeight());
       this.syncGpsToMap();
+      this.syncGpsDebugRoads();
 
       const beforeId = this.map.getLayer('region-boundaries-fill-1')
         ? 'region-boundaries-fill-1'

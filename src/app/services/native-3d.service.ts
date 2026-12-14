@@ -23,6 +23,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
     worldPoints: [number, number, number][],
     offRoadSegments?: [[number, number, number], [number, number, number]][]
   ): void;
+  setDebugRoads(segments: [[number, number, number], [number, number, number]][]): void;
   dispose(): void;
 }
 
@@ -364,6 +365,14 @@ export class Native3DService {
     let hasMainMatrix = false;
     let gpsMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
     let gpsOffRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineDashedMaterial> | null = null;
+    let debugRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial> | null = null;
+    const debugRoadMaterial = new THREE.LineBasicMaterial({
+      color: 0xfacc15,
+      transparent: true,
+      opacity: 0.78,
+      depthTest: true,
+      depthWrite: false,
+    });
     const gpsOffRoadMaterial = new THREE.LineDashedMaterial({
       color: 0x7dd3fc,
       transparent: true,
@@ -790,6 +799,33 @@ export class Native3DService {
         }
         mapRef?.triggerRepaint();
       },
+      setDebugRoads(segments: [[number, number, number], [number, number, number]][]) {
+        if (debugRoadLines) {
+          scene.remove(debugRoadLines);
+          debugRoadLines.geometry.dispose();
+          debugRoadLines = null;
+        }
+        if (segments.length > 0) {
+          const verts = new Float32Array(segments.length * 6);
+          for (let i = 0; i < segments.length; i++) {
+            const [a, b] = segments[i];
+            const base = i * 6;
+            verts[base] = a[0];
+            verts[base + 1] = a[2] + 0.8;
+            verts[base + 2] = -a[1];
+            verts[base + 3] = b[0];
+            verts[base + 4] = b[2] + 0.8;
+            verts[base + 5] = -b[1];
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+          debugRoadLines = new THREE.LineSegments(geo, debugRoadMaterial);
+          debugRoadLines.frustumCulled = false;
+          debugRoadLines.renderOrder = 2;
+          scene.add(debugRoadLines);
+        }
+        mapRef?.triggerRepaint();
+      },
       dispose() {
         internalAbort.abort();
         paletteCache.clear();
@@ -813,6 +849,9 @@ export class Native3DService {
         gpsOffRoadLines?.geometry.dispose();
         gpsOffRoadLines = null;
         gpsOffRoadMaterial.dispose();
+        debugRoadLines?.geometry.dispose();
+        debugRoadLines = null;
+        debugRoadMaterial.dispose();
         scene.clear();
       },
     };

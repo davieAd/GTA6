@@ -191,6 +191,37 @@ export class GpsService {
     return segs;
   }
 
+  getVisibleRoadSegmentsWorld3d(
+    west: number,
+    south: number,
+    east: number,
+    north: number
+  ): [[number, number, number], [number, number, number]][] {
+    if (!this.roadGraphLoaded() || this.nodes.length === 0) return [];
+    const segs: [[number, number, number], [number, number, number]][] = [];
+    const seen = new Set<string>();
+    for (let u = 0; u < this.nodes.length; u++) {
+      const nu = this.nodes[u];
+      if (nu[0] < west || nu[0] > east || nu[1] < south || nu[1] > north) continue;
+      for (const edge of this.adj[u]) {
+        const v = edge.to;
+        const a = u < v ? u : v;
+        const b = u < v ? v : u;
+        const key = `${a}:${b}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const nv = this.nodes[v];
+        const [ax, ay] = lngLatToGameWorld(nu[0], nu[1]);
+        const [bx, by] = lngLatToGameWorld(nv[0], nv[1]);
+        segs.push([
+          [ax, ay, nu[2]],
+          [bx, by, nv[2]],
+        ]);
+      }
+    }
+    return segs;
+  }
+
   logDiagnostics(west: number, south: number, east: number, north: number, is3d: boolean): void {
     const visibleSegs = this.getVisibleRoadSegments(west, south, east, north);
     const res = this.routedResult();
