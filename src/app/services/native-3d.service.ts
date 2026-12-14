@@ -373,7 +373,7 @@ export class Native3DService {
       fragmentShader: /* glsl */ `
         varying float vProgress;
         void main() {
-          float alpha = smoothstep(0.0, 0.08, vProgress) * 0.94;
+          float alpha = smoothstep(0.0, 0.08, vProgress) * 0.84;
           vec3 col = mix(vec3(0.22, 0.74, 0.97), vec3(0.055, 0.647, 0.914), vProgress);
           gl_FragColor = vec4(col, alpha);
         }
@@ -689,7 +689,7 @@ export class Native3DService {
             cumDist[i] = totalDist;
           }
           const invTotal = totalDist > 1e-3 ? 1 / totalDist : 1;
-          const halfWidth = 7.5;
+          const halfWidth = 3.8;
           const positions = new Float32Array(n * 2 * 3);
           const progress = new Float32Array(n * 2);
           const indices: number[] = [];

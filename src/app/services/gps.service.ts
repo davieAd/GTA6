@@ -67,6 +67,20 @@ export class GpsService {
     })
   );
 
+  readonly manualStartWorld3d = computed<[number, number, number] | null>(() => {
+    const m = this.manualStart();
+    if (!m) return null;
+    const [x, y] = lngLatToGameWorld(m[0], m[1]);
+    return [x, y, this.getNearestRoadZ(m)];
+  });
+
+  readonly destinationWorld3d = computed<[number, number, number] | null>(() => {
+    const d = this.destination();
+    if (!d) return null;
+    const [x, y] = lngLatToGameWorld(d[0], d[1]);
+    return [x, y, this.getNearestRoadZ(d)];
+  });
+
   readonly routeDistanceMeters = computed<number>(() => {
     const pts = this.routeCoords();
     if (pts.length < 2) return 0;
@@ -116,6 +130,12 @@ export class GpsService {
     } catch {
       // Optional road graph not present yet; direct routing remains active.
     }
+  }
+
+  private getNearestRoadZ(pt: [number, number]): number {
+    if (!this.roadGraphLoaded() || this.nodes.length === 0) return 0;
+    const idx = this.findNearestNode(pt);
+    return idx >= 0 ? this.nodes[idx][2] : 0;
   }
 
   private findNearestNode(pt: [number, number]): number {

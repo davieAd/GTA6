@@ -950,6 +950,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.map.on('render', () => {
       this.render3dMarkerOverlay();
       this.syncPlayerMarker3dHeight();
+      this.syncGpsMarker3dHeights();
     });
 
     this.map.on('rotate', () => {
@@ -1540,15 +1541,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         'line-join': 'round',
       },
       paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 10, 12, 16, 16, 24],
-        'line-blur': 5,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 12, 10, 16, 16],
+        'line-blur': 4,
         'line-gradient': [
           'interpolate',
           ['linear'],
           ['line-progress'],
           0, 'rgba(56, 189, 248, 0.0)',
-          0.12, 'rgba(56, 189, 248, 0.36)',
-          1, 'rgba(14, 165, 233, 0.38)',
+          0.12, 'rgba(56, 189, 248, 0.26)',
+          1, 'rgba(14, 165, 233, 0.28)',
         ],
       },
     });
@@ -1561,14 +1562,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         'line-join': 'round',
       },
       paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 12, 8.5, 16, 13],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3.5, 12, 6, 16, 9],
         'line-gradient': [
           'interpolate',
           ['linear'],
           ['line-progress'],
           0, 'rgba(56, 189, 248, 0.0)',
-          0.08, 'rgba(56, 189, 248, 0.95)',
-          1, 'rgba(14, 165, 233, 0.98)',
+          0.08, 'rgba(56, 189, 248, 0.88)',
+          1, 'rgba(14, 165, 233, 0.92)',
         ],
       },
     });
@@ -2569,6 +2570,38 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     } else if (this.gpsDestMarker) {
       this.gpsDestMarker.remove();
       this.gpsDestMarker = null;
+    }
+
+    this.syncGpsMarker3dHeights();
+  }
+
+  private syncGpsMarker3dHeights(): void {
+    if (!this.map) return;
+    const is3d = this.tracking.is3DMode() && !!this.native3dLayer;
+    const container = this.map.getContainer();
+    const w = container.clientWidth;
+    const h = container.clientHeight;
+
+    if (this.gpsStartMarker) {
+      const sp = this.gps.manualStartWorld3d();
+      if (is3d && sp && this.native3dLayer) {
+        const p0 = this.native3dLayer.projectGameWorldToScreen(sp[0], sp[1], 0, w, h);
+        const pZ = this.native3dLayer.projectGameWorldToScreen(sp[0], sp[1], sp[2], w, h);
+        this.gpsStartMarker.setOffset(p0 && pZ ? [pZ.x - p0.x, pZ.y - p0.y] : [0, 0]);
+      } else {
+        this.gpsStartMarker.setOffset([0, 0]);
+      }
+    }
+
+    if (this.gpsDestMarker) {
+      const dp = this.gps.destinationWorld3d();
+      if (is3d && dp && this.native3dLayer) {
+        const p0 = this.native3dLayer.projectGameWorldToScreen(dp[0], dp[1], 0, w, h);
+        const pZ = this.native3dLayer.projectGameWorldToScreen(dp[0], dp[1], dp[2], w, h);
+        this.gpsDestMarker.setOffset(p0 && pZ ? [pZ.x - p0.x, pZ.y - p0.y] : [0, 0]);
+      } else {
+        this.gpsDestMarker.setOffset([0, 0]);
+      }
     }
   }
 
