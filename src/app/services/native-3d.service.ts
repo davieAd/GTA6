@@ -438,7 +438,7 @@ export class Native3DService {
           vAlpha = aAlpha;
           vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           clip.xy += (aCorner * aSize / max(uViewport, vec2(1.0))) * clip.w;
-          clip.z -= 0.00002 * clip.w;
+          clip.z -= 0.0002 * clip.w;
           gl_Position = clip;
         }
       `,
@@ -456,6 +456,7 @@ export class Native3DService {
       transparent: true,
       depthTest: true,
       depthWrite: false,
+      side: THREE.DoubleSide,
     });
     let markerMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
     let markerCapacity = 0;
@@ -996,7 +997,7 @@ export class Native3DService {
           const uv = ensureAtlasSlot(item.icon, item.img);
           if (!uv) continue;
           const gx = (item.mercX - tx) / w;
-          const gy = 0.35;
+          const gy = 0.5;
           const gz = (item.mercY - ty) / w;
 
           const vBase = drawn * 4;
