@@ -24,6 +24,7 @@ export class GpsService {
 
   private nodes: [number, number, number][] = [];
   private adj: RoadGraphEdge[][] = [];
+  private lastRouteDebug: Record<string, unknown> | null = null;
 
   readonly effectiveStart = computed<[number, number] | null>(() => {
     const manual = this.manualStart();
@@ -163,6 +164,50 @@ export class GpsService {
   clearRoute(): void {
     this.manualStart.set(null);
     this.destination.set(null);
+    this.lastRouteDebug = null;
+  }
+
+  getVisibleRoadSegments(west: number, south: number, east: number, north: number): [[number, number], [number, number]][] {
+    if (!this.roadGraphLoaded() || this.nodes.length === 0) return [];
+    const segs: [[number, number], [number, number]][] = [];
+    const seen = new Set<string>();
+    for (let u = 0; u < this.nodes.length; u++) {
+      const nu = this.nodes[u];
+      if (nu[0] < west || nu[0] > east || nu[1] < south || nu[1] > north) continue;
+      for (const edge of this.adj[u]) {
+        const v = edge.to;
+        const a = u < v ? u : v;
+        const b = u < v ? v : u;
+        const key = `${a}:${b}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const nv = this.nodes[v];
+        segs.push([
+          [nu[0], nu[1]],
+          [nv[0], nv[1]],
+        ]);
+      }
+    }
+    return segs;
+  }
+
+  logDiagnostics(west: number, south: number, east: number, north: number, is3d: boolean): void {
+    const visibleSegs = this.getVisibleRoadSegments(west, south, east, north);
+    const res = this.routedResult();
+    const worldLine = this.routeWorldPoints3d();
+    console.group('[GPS-DEBUG] Route & Visible Roads');
+    console.log('Mode:', is3d ? '3D' : '2D', '| RoadGraphLoaded:', this.roadGraphLoaded(), '| TotalNodes:', this.nodes.length);
+    console.log('Visible road edges in view:', visibleSegs.length);
+    console.log('Snapping:', this.lastRouteDebug);
+    console.log('Drawn onRoad points:', res.onRoad.length, '| offRoad segments:', res.offRoad.length);
+    if (worldLine.length > 0) {
+      console.log('First 3 drawn world pts [x,y,z]:', worldLine.slice(0, 3));
+      console.log('Last 3 drawn world pts [x,y,z]:', worldLine.slice(-3));
+    }
+    if (res.offRoad.length > 0) {
+      console.log('OffRoad segments:', this.offRoadSegmentsWorld3d());
+    }
+    console.groupEnd();
   }
 
   private async tryLoadRoadGraph(): Promise<void> {
@@ -280,6 +325,23 @@ export class GpsService {
     const startSnap = this.snapToNearestEdge(start, playerZ);
     const goalSnap = this.snapToNearestEdge(dest);
     if (!startSnap || !goalSnap) return [];
+
+    this.lastRouteDebug = {
+      startWorld: [...lngLatToGameWorld(start[0], start[1]), playerZ ?? null],
+      destWorld: lngLatToGameWorld(dest[0], dest[1]),
+      startSnap: {
+        distMeters: Number(startSnap.distFromPt.toFixed(2)),
+        world: [...lngLatToGameWorld(startSnap.point[0], startSnap.point[1]), startSnap.point[2]],
+        u: startSnap.u,
+        v: startSnap.v,
+      },
+      goalSnap: {
+        distMeters: Number(goalSnap.distFromPt.toFixed(2)),
+        world: [...lngLatToGameWorld(goalSnap.point[0], goalSnap.point[1]), goalSnap.point[2]],
+        u: goalSnap.u,
+        v: goalSnap.v,
+      },
+    };
 
     // Direct off-road is shorter than snapping to faraway roads if very close
     const directDist = worldDistanceMeters(start, dest);

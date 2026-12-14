@@ -65,6 +65,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly tracking = inject(TrackingService);
   readonly livePlayer = inject(LivePlayerService);
   readonly gps = inject(GpsService);
+  readonly gpsDebugRoads = signal<boolean>(false);
   private readonly saveParser = inject(SaveParserService);
   private readonly native3d = inject(Native3DService);
   private readonly ngZone = inject(NgZone);
@@ -567,6 +568,12 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      if (!this.mapLoaded()) return;
+      this.gpsDebugRoads();
+      this.syncGpsDebugRoads();
+    });
+
+    effect(() => {
       const m = this.selectedMarker();
       const sizeMult = this.tracking.markerSize();
       if (!this.mapLoaded() || !this.map) return;
@@ -951,6 +958,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       this.render3dMarkerOverlay();
       this.syncPlayerMarker3dHeight();
       this.syncGpsMarker3dHeights();
+    });
+
+    this.map.on('moveend', () => {
+      this.syncGpsDebugRoads();
     });
 
     this.map.on('rotate', () => {
@@ -1527,6 +1538,20 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     // 5. GPS Route (Blueish path with near-character transparency fade)
+    this.map.addSource('gps-debug-roads-source', {
+      type: 'geojson',
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'gps-debug-roads-line',
+      type: 'line',
+      source: 'gps-debug-roads-source',
+      paint: {
+        'line-color': '#facc15',
+        'line-opacity': 0.75,
+        'line-width': 1.5,
+      },
+    });
     this.map.addSource('gps-offroad-source', {
       type: 'geojson',
       data: { type: 'FeatureCollection', features: [] },
@@ -2637,6 +2662,38 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.syncGpsMarker3dHeights();
+
+    if (this.gps.hasActiveRoute()) {
+      const b = this.map.getBounds();
+      this.gps.logDiagnostics(b.getWest(), b.getSouth(), b.getEast(), b.getNorth(), is3d);
+    }
+  }
+
+  logGpsDebugInView(): void {
+    if (!this.map) return;
+    const b = this.map.getBounds();
+    const is3d = this.tracking.is3DMode() && !!this.native3dLayer;
+    this.gps.logDiagnostics(b.getWest(), b.getSouth(), b.getEast(), b.getNorth(), is3d);
+  }
+
+  private syncGpsDebugRoads(): void {
+    if (!this.map) return;
+    const src = this.map.getSource('gps-debug-roads-source') as maplibregl.GeoJSONSource | undefined;
+    if (!src) return;
+    if (!this.gpsDebugRoads()) {
+      src.setData({ type: 'FeatureCollection', features: [] });
+      return;
+    }
+    const b = this.map.getBounds();
+    const segs = this.gps.getVisibleRoadSegments(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
+    src.setData({
+      type: 'FeatureCollection',
+      features: segs.slice(0, 6000).map((seg) => ({
+        type: 'Feature',
+        geometry: { type: 'LineString', coordinates: seg },
+        properties: {},
+      })),
+    });
   }
 
   private syncGpsMarker3dHeights(): void {
