@@ -2580,6 +2580,22 @@
       [style.left.px]="ctx.x"
       [style.top.px]="ctx.y"
     >
+      <button
+        type="button"
+        (click)="gps.setStart([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
+        class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
+      >
+        <span>Set GPS start here</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] border border-white inline-block"></span>
+      </button>
+      <button
+        type="button"
+        (click)="gps.setDestination([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
+        class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
+      >
+        <span>Set GPS waypoint here</span>
+        <img src="assets/images/hud/destination.png" alt="" class="w-4 h-4 object-contain" />
+      </button>
       <button type="button" (click)="openAddMarkerFromContext()" class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer">
         <span>Add marker here</span>
         <span class="text-[#7dd3fc] text-[10px] font-bold">+</span>
@@ -2599,22 +2615,6 @@
       >
         <span>Place radius rings here</span>
         <span class="text-[#38bdf8] text-[10px]">◎</span>
-      </button>
-      <button
-        type="button"
-        (click)="gps.setStart([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
-        class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
-      >
-        <span>Set GPS start here</span>
-        <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] border border-white inline-block"></span>
-      </button>
-      <button
-        type="button"
-        (click)="gps.setDestination([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
-        class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
-      >
-        <span>Set GPS waypoint here</span>
-        <img src="assets/images/hud/destination.png" alt="" class="w-4 h-4 object-contain" />
       </button>
       @if (gps.manualStart() || gps.destination()) {
         <button
