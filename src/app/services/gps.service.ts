@@ -24,6 +24,9 @@ export class GpsService {
   readonly roadGraphLoaded = signal<boolean>(false);
 
   private nodes: [number, number, number][] = [];
+  private nodesWorldX = new Float32Array(0);
+  private nodesWorldY = new Float32Array(0);
+  private rawEdges: [number, number, number, number][] = [];
   private adj: RoadGraphEdge[][] = [];
   private lastRouteDebug: Record<string, unknown> | null = null;
 
@@ -174,28 +177,25 @@ export class GpsService {
     east: number,
     north: number
   ): { seg: [[number, number], [number, number]]; type: number }[] {
-    if (!this.roadGraphLoaded() || this.nodes.length === 0) return [];
+    if (!this.roadGraphLoaded() || this.rawEdges.length === 0) return [];
     const segs: { seg: [[number, number], [number, number]]; type: number }[] = [];
-    const seen = new Set<string>();
-    for (let u = 0; u < this.nodes.length; u++) {
+    for (let i = 0; i < this.rawEdges.length; i++) {
+      const [u, v, , type] = this.rawEdges[i];
       const nu = this.nodes[u];
-      if (nu[0] < west || nu[0] > east || nu[1] < south || nu[1] > north) continue;
-      for (const edge of this.adj[u]) {
-        const v = edge.to;
-        const a = u < v ? u : v;
-        const b = u < v ? v : u;
-        const key = `${a}:${b}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const nv = this.nodes[v];
-        segs.push({
-          seg: [
-            [nu[0], nu[1]],
-            [nv[0], nv[1]],
-          ],
-          type: edge.type,
-        });
-      }
+      const nv = this.nodes[v];
+      const minLng = nu[0] < nv[0] ? nu[0] : nv[0];
+      const maxLng = nu[0] > nv[0] ? nu[0] : nv[0];
+      if (maxLng < west || minLng > east) continue;
+      const minLat = nu[1] < nv[1] ? nu[1] : nv[1];
+      const maxLat = nu[1] > nv[1] ? nu[1] : nv[1];
+      if (maxLat < south || minLat > north) continue;
+      segs.push({
+        seg: [
+          [nu[0], nu[1]],
+          [nv[0], nv[1]],
+        ],
+        type,
+      });
     }
     return segs;
   }
@@ -206,30 +206,25 @@ export class GpsService {
     east: number,
     north: number
   ): { seg: [[number, number, number], [number, number, number]]; type: number }[] {
-    if (!this.roadGraphLoaded() || this.nodes.length === 0) return [];
+    if (!this.roadGraphLoaded() || this.rawEdges.length === 0) return [];
     const segs: { seg: [[number, number, number], [number, number, number]]; type: number }[] = [];
-    const seen = new Set<string>();
-    for (let u = 0; u < this.nodes.length; u++) {
+    for (let i = 0; i < this.rawEdges.length; i++) {
+      const [u, v, , type] = this.rawEdges[i];
       const nu = this.nodes[u];
-      if (nu[0] < west || nu[0] > east || nu[1] < south || nu[1] > north) continue;
-      for (const edge of this.adj[u]) {
-        const v = edge.to;
-        const a = u < v ? u : v;
-        const b = u < v ? v : u;
-        const key = `${a}:${b}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const nv = this.nodes[v];
-        const [ax, ay] = lngLatToGameWorld(nu[0], nu[1]);
-        const [bx, by] = lngLatToGameWorld(nv[0], nv[1]);
-        segs.push({
-          seg: [
-            [ax, ay, nu[2]],
-            [bx, by, nv[2]],
-          ],
-          type: edge.type,
-        });
-      }
+      const nv = this.nodes[v];
+      const minLng = nu[0] < nv[0] ? nu[0] : nv[0];
+      const maxLng = nu[0] > nv[0] ? nu[0] : nv[0];
+      if (maxLng < west || minLng > east) continue;
+      const minLat = nu[1] < nv[1] ? nu[1] : nv[1];
+      const maxLat = nu[1] > nv[1] ? nu[1] : nv[1];
+      if (maxLat < south || minLat > north) continue;
+      segs.push({
+        seg: [
+          [this.nodesWorldX[u], this.nodesWorldY[u], nu[2]],
+          [this.nodesWorldX[v], this.nodesWorldY[v], nv[2]],
+        ],
+        type,
+      });
     }
     return segs;
   }
@@ -264,10 +259,19 @@ export class GpsService {
       }
 
       this.nodes = data.nodes.map((n) => [n[0], n[1], typeof n[2] === 'number' ? n[2] : 0]);
+      this.nodesWorldX = new Float32Array(this.nodes.length);
+      this.nodesWorldY = new Float32Array(this.nodes.length);
+      for (let i = 0; i < this.nodes.length; i++) {
+        const [wx, wy] = lngLatToGameWorld(this.nodes[i][0], this.nodes[i][1]);
+        this.nodesWorldX[i] = wx;
+        this.nodesWorldY[i] = wy;
+      }
+      this.rawEdges = [];
       this.adj = Array.from({ length: this.nodes.length }, () => []);
       for (const [u, v, d, t] of data.edges) {
         if (u >= 0 && u < this.nodes.length && v >= 0 && v < this.nodes.length) {
           const roadType = typeof t === 'number' ? t : 1;
+          this.rawEdges.push([u, v, d, roadType]);
           this.adj[u].push({ to: v, dist: d, type: roadType });
           this.adj[v].push({ to: u, dist: d, type: roadType });
         }
@@ -279,89 +283,82 @@ export class GpsService {
   }
 
   private getNearestRoadZ(pt: [number, number]): number {
-    if (!this.roadGraphLoaded() || this.nodes.length === 0) return 0;
-    const cands = this.findNearestNodes(pt, 1);
-    return cands.length > 0 ? this.nodes[cands[0].idx][2] : 0;
+    if (!this.roadGraphLoaded() || this.rawEdges.length === 0) return 0;
+    const snap = this.snapToNearestEdge(pt);
+    return snap ? snap.point[2] : 0;
   }
 
-  private findNearestNodes(pt: [number, number], k: number, preferZ?: number): { idx: number; dist: number }[] {
-    const top: { idx: number; dist: number; score: number }[] = [];
-    for (let i = 0; i < this.nodes.length; i++) {
-      const n = this.nodes[i];
-      const d = worldDistanceMeters(pt, [n[0], n[1]]);
-      const score = preferZ !== undefined ? d + Math.abs(n[2] - preferZ) * 3 : d;
-      if (top.length < k) {
-        top.push({ idx: i, dist: d, score });
-        top.sort((a, b) => a.score - b.score);
-      } else if (score < top[k - 1].score) {
-        top[k - 1] = { idx: i, dist: d, score };
-        top.sort((a, b) => a.score - b.score);
-      }
-    }
-    return top.map(({ idx, dist }) => ({ idx, dist }));
-  }
-
-  /** Projects a point onto the closest road edge among the nearest nodes' incident edges. */
+  /** Projects a point onto the exact closest road edge across the entire graph (with fast bbox reject). */
   private snapToNearestEdge(
     pt: [number, number],
     preferZ?: number
   ): { point: [number, number, number]; u: number; v: number; distToU: number; distToV: number; distFromPt: number } | null {
-    const cands = this.findNearestNodes(pt, 6, preferZ);
-    if (cands.length === 0) return null;
+    if (this.rawEdges.length === 0) return null;
 
     const [px, py] = lngLatToGameWorld(pt[0], pt[1]);
     let bestScore = Infinity;
-    let best: {
-      point: [number, number, number];
-      u: number;
-      v: number;
-      distToU: number;
-      distToV: number;
-      distFromPt: number;
-    } | null = null;
+    let bestU = -1;
+    let bestV = -1;
+    let bestT = 0;
+    let bestD = Infinity;
 
-    const seenEdges = new Set<string>();
-    for (const c of cands) {
-      const u = c.idx;
-      const nu = this.nodes[u];
-      const [ux, uy] = lngLatToGameWorld(nu[0], nu[1]);
-      for (const edge of this.adj[u]) {
-        const v = edge.to;
-        const a = u < v ? u : v;
-        const b = u < v ? v : u;
-        const key = `${a}:${b}`;
-        if (seenEdges.has(key)) continue;
-        seenEdges.add(key);
+    const wx = this.nodesWorldX;
+    const wy = this.nodesWorldY;
+    const edges = this.rawEdges;
 
-        const nv = this.nodes[v];
-        const [vx, vy] = lngLatToGameWorld(nv[0], nv[1]);
-        const dx = vx - ux;
-        const dy = vy - uy;
-        const lenSq = dx * dx + dy * dy;
-        const t = lenSq > 1e-6 ? Math.max(0, Math.min(1, ((px - ux) * dx + (py - uy) * dy) / lenSq)) : 0;
-        const projX = ux + t * dx;
-        const projY = uy + t * dy;
-        const projZ = nu[2] + t * (nv[2] - nu[2]);
-        const d = Math.hypot(px - projX, py - projY);
-        const score = preferZ !== undefined ? d + Math.abs(projZ - preferZ) * 3 : d;
+    for (let i = 0; i < edges.length; i++) {
+      const [u, v] = edges[i];
+      const ux = wx[u];
+      const uy = wy[u];
+      const vx = wx[v];
+      const vy = wy[v];
 
-        if (score < bestScore) {
-          bestScore = score;
-          const projLng = nu[0] + t * (nv[0] - nu[0]);
-          const projLat = nu[1] + t * (nv[1] - nu[1]);
-          const segLen = Math.sqrt(lenSq);
-          best = {
-            point: [projLng, projLat, projZ],
-            u,
-            v,
-            distToU: t * segLen,
-            distToV: (1 - t) * segLen,
-            distFromPt: d,
-          };
-        }
+      const minX = ux < vx ? ux : vx;
+      const maxX = ux > vx ? ux : vx;
+      if (px < minX - bestScore || px > maxX + bestScore) continue;
+      const minY = uy < vy ? uy : vy;
+      const maxY = uy > vy ? uy : vy;
+      if (py < minY - bestScore || py > maxY + bestScore) continue;
+
+      const dx = vx - ux;
+      const dy = vy - uy;
+      const lenSq = dx * dx + dy * dy;
+      const t = lenSq > 1e-6 ? Math.max(0, Math.min(1, ((px - ux) * dx + (py - uy) * dy) / lenSq)) : 0;
+      const projX = ux + t * dx;
+      const projY = uy + t * dy;
+      const d = Math.hypot(px - projX, py - projY);
+      if (d >= bestScore) continue;
+
+      let score = d;
+      if (preferZ !== undefined) {
+        const projZ = this.nodes[u][2] + t * (this.nodes[v][2] - this.nodes[u][2]);
+        score = d + Math.abs(projZ - preferZ) * 3;
+      }
+      if (score < bestScore) {
+        bestScore = score;
+        bestU = u;
+        bestV = v;
+        bestT = t;
+        bestD = d;
       }
     }
-    return best;
+
+    if (bestU === -1) return null;
+    const nu = this.nodes[bestU];
+    const nv = this.nodes[bestV];
+    const segLen = Math.hypot(wx[bestV] - wx[bestU], wy[bestV] - wy[bestU]);
+    return {
+      point: [
+        nu[0] + bestT * (nv[0] - nu[0]),
+        nu[1] + bestT * (nv[1] - nu[1]),
+        nu[2] + bestT * (nv[2] - nu[2]),
+      ],
+      u: bestU,
+      v: bestV,
+      distToU: bestT * segLen,
+      distToV: (1 - bestT) * segLen,
+      distFromPt: bestD,
+    };
   }
 
   /** Multi-candidate edge-snapped A* guaranteeing shortest route strictly along roads. */
