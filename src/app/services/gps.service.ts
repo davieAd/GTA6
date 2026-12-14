@@ -5,11 +5,12 @@ import { gameWorldToLngLat, lngLatToGameWorld, worldDistanceMeters } from '../ut
 export interface RoadGraphEdge {
   to: number;
   dist: number;
+  type: number; // 1 = road, 2 = highway
 }
 
 export interface RoadGraphData {
   nodes: [number, number, number?][]; // [lng, lat, z?]
-  edges: [number, number, number][]; // [fromIdx, toIdx, distMeters]
+  edges: [number, number, number, number?][]; // [fromIdx, toIdx, distMeters, roadType?]
 }
 
 @Injectable({
@@ -167,9 +168,14 @@ export class GpsService {
     this.lastRouteDebug = null;
   }
 
-  getVisibleRoadSegments(west: number, south: number, east: number, north: number): [[number, number], [number, number]][] {
+  getVisibleRoadSegments(
+    west: number,
+    south: number,
+    east: number,
+    north: number
+  ): { seg: [[number, number], [number, number]]; type: number }[] {
     if (!this.roadGraphLoaded() || this.nodes.length === 0) return [];
-    const segs: [[number, number], [number, number]][] = [];
+    const segs: { seg: [[number, number], [number, number]]; type: number }[] = [];
     const seen = new Set<string>();
     for (let u = 0; u < this.nodes.length; u++) {
       const nu = this.nodes[u];
@@ -182,10 +188,13 @@ export class GpsService {
         if (seen.has(key)) continue;
         seen.add(key);
         const nv = this.nodes[v];
-        segs.push([
-          [nu[0], nu[1]],
-          [nv[0], nv[1]],
-        ]);
+        segs.push({
+          seg: [
+            [nu[0], nu[1]],
+            [nv[0], nv[1]],
+          ],
+          type: edge.type,
+        });
       }
     }
     return segs;
@@ -196,9 +205,9 @@ export class GpsService {
     south: number,
     east: number,
     north: number
-  ): [[number, number, number], [number, number, number]][] {
+  ): { seg: [[number, number, number], [number, number, number]]; type: number }[] {
     if (!this.roadGraphLoaded() || this.nodes.length === 0) return [];
-    const segs: [[number, number, number], [number, number, number]][] = [];
+    const segs: { seg: [[number, number, number], [number, number, number]]; type: number }[] = [];
     const seen = new Set<string>();
     for (let u = 0; u < this.nodes.length; u++) {
       const nu = this.nodes[u];
@@ -213,10 +222,13 @@ export class GpsService {
         const nv = this.nodes[v];
         const [ax, ay] = lngLatToGameWorld(nu[0], nu[1]);
         const [bx, by] = lngLatToGameWorld(nv[0], nv[1]);
-        segs.push([
-          [ax, ay, nu[2]],
-          [bx, by, nv[2]],
-        ]);
+        segs.push({
+          seg: [
+            [ax, ay, nu[2]],
+            [bx, by, nv[2]],
+          ],
+          type: edge.type,
+        });
       }
     }
     return segs;
@@ -253,10 +265,11 @@ export class GpsService {
 
       this.nodes = data.nodes.map((n) => [n[0], n[1], typeof n[2] === 'number' ? n[2] : 0]);
       this.adj = Array.from({ length: this.nodes.length }, () => []);
-      for (const [u, v, d] of data.edges) {
+      for (const [u, v, d, t] of data.edges) {
         if (u >= 0 && u < this.nodes.length && v >= 0 && v < this.nodes.length) {
-          this.adj[u].push({ to: v, dist: d });
-          this.adj[v].push({ to: u, dist: d });
+          const roadType = typeof t === 'number' ? t : 1;
+          this.adj[u].push({ to: v, dist: d, type: roadType });
+          this.adj[v].push({ to: u, dist: d, type: roadType });
         }
       }
       this.roadGraphLoaded.set(true);
@@ -494,11 +507,12 @@ export class GpsService {
       for (let i = 0; i < neighbors.length; i++) {
         const edge = neighbors[i];
         if (closed[edge.to]) continue;
-        const tentativeG = gScore[cur] + edge.dist;
+        const weight = edge.type === 2 ? 0.85 : 1.0;
+        const tentativeG = gScore[cur] + edge.dist * weight;
         if (tentativeG < gScore[edge.to]) {
           cameFrom[edge.to] = cur;
           gScore[edge.to] = tentativeG;
-          pushHeap(edge.to, tentativeG + heuristic(edge.to));
+          pushHeap(edge.to, tentativeG + heuristic(edge.to) * 0.85);
         }
       }
     }

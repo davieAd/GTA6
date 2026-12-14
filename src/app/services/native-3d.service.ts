@@ -23,7 +23,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
     worldPoints: [number, number, number][],
     offRoadSegments?: [[number, number, number], [number, number, number]][]
   ): void;
-  setDebugRoads(segments: [[number, number, number], [number, number, number]][]): void;
+  setDebugRoads(segments: { seg: [[number, number, number], [number, number, number]]; type: number }[]): void;
   dispose(): void;
 }
 
@@ -367,9 +367,9 @@ export class Native3DService {
     let gpsOffRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineDashedMaterial> | null = null;
     let debugRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial> | null = null;
     const debugRoadMaterial = new THREE.LineBasicMaterial({
-      color: 0xfacc15,
+      vertexColors: true,
       transparent: true,
-      opacity: 0.78,
+      opacity: 0.82,
       depthTest: true,
       depthWrite: false,
     });
@@ -799,7 +799,7 @@ export class Native3DService {
         }
         mapRef?.triggerRepaint();
       },
-      setDebugRoads(segments: [[number, number, number], [number, number, number]][]) {
+      setDebugRoads(segments: { seg: [[number, number, number], [number, number, number]]; type: number }[]) {
         if (debugRoadLines) {
           scene.remove(debugRoadLines);
           debugRoadLines.geometry.dispose();
@@ -807,8 +807,10 @@ export class Native3DService {
         }
         if (segments.length > 0) {
           const verts = new Float32Array(segments.length * 6);
+          const colors = new Float32Array(segments.length * 6);
           for (let i = 0; i < segments.length; i++) {
-            const [a, b] = segments[i];
+            const { seg, type } = segments[i];
+            const [a, b] = seg;
             const base = i * 6;
             verts[base] = a[0];
             verts[base + 1] = a[2] + 0.8;
@@ -816,9 +818,21 @@ export class Native3DService {
             verts[base + 3] = b[0];
             verts[base + 4] = b[2] + 0.8;
             verts[base + 5] = -b[1];
+
+            // Orange (#f97316) for highways, Yellow (#facc15) for normal roads
+            const cr = type === 2 ? 0.976 : 0.980;
+            const cg = type === 2 ? 0.451 : 0.800;
+            const cb = type === 2 ? 0.086 : 0.082;
+            colors[base] = cr;
+            colors[base + 1] = cg;
+            colors[base + 2] = cb;
+            colors[base + 3] = cr;
+            colors[base + 4] = cg;
+            colors[base + 5] = cb;
           }
           const geo = new THREE.BufferGeometry();
           geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));
+          geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
           debugRoadLines = new THREE.LineSegments(geo, debugRoadMaterial);
           debugRoadLines.frustumCulled = false;
           debugRoadLines.renderOrder = 2;

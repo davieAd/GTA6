@@ -1549,8 +1549,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       type: 'line',
       source: 'gps-debug-roads-source',
       paint: {
-        'line-color': '#facc15',
-        'line-opacity': 0.75,
+        'line-color': ['match', ['get', 'roadType'], 2, '#f97316', '#facc15'],
+        'line-opacity': 0.8,
         'line-width': 1.5,
       },
     });
@@ -2702,10 +2702,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       const segs = this.gps.getVisibleRoadSegments(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
       src.setData({
         type: 'FeatureCollection',
-        features: segs.slice(0, 40000).map((seg) => ({
+        features: segs.slice(0, 40000).map((item) => ({
           type: 'Feature',
-          geometry: { type: 'LineString', coordinates: seg },
-          properties: {},
+          geometry: { type: 'LineString', coordinates: item.seg },
+          properties: { roadType: item.type },
         })),
       });
     }
