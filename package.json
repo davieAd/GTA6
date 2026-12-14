@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "extract:roads": "node scripts/extract-road-graph.mjs",
     "publish:tray": "ng build && dotnet publish gtaviMap.Tray/gtaviMap.Tray.csproj -c Release -r win-x64 -o gtaviMap.Tray/publish"
   },
   "private": true,
