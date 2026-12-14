@@ -424,6 +424,13 @@
       <span class="opacity-30">|</span>
       <span><span class="font-artdeco uppercase tracking-[0.04em] sm:tracking-[0.06em] text-[10px] sm:text-[12px] mr-0.5 sm:mr-1">Angle</span><strong class="text-white tabular-nums">{{ cameraPitch() }}°/{{ cameraBearing() }}°</strong></span>
     }
+    @if (gps.routeCoords().length >= 2) {
+      <span class="opacity-30">|</span>
+      <span class="text-[#38bdf8] font-semibold tabular-nums">
+        GPS: {{ formatDistance(gps.routeDistanceMeters()) }}
+      </span>
+      <button type="button" (click)="gps.clearRoute()" class="px-1.5 py-0.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-white text-[10px] cursor-pointer">Clear</button>
+    }
     @if (tracking.activeTool() === 'distance' || distancePoints().length > 0) {
       <span class="opacity-30">|</span>
       <span class="text-[#7dd3fc] font-semibold tabular-nums">
@@ -2525,6 +2532,32 @@
         <span>Place radius rings here</span>
         <span class="text-[#38bdf8] text-[10px]">◎</span>
       </button>
+      <button
+        type="button"
+        (click)="gps.setStart([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
+        class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
+      >
+        <span>Set GPS start here</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] border border-white inline-block"></span>
+      </button>
+      <button
+        type="button"
+        (click)="gps.setDestination([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
+        class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer"
+      >
+        <span>Set GPS waypoint here</span>
+        <img src="assets/images/hud/destination.png" alt="" class="w-4 h-4 object-contain" />
+      </button>
+      @if (gps.manualStart() || gps.destination()) {
+        <button
+          type="button"
+          (click)="gps.clearRoute(); contextMenuPos.set(null)"
+          class="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-center justify-between cursor-pointer text-rose-300"
+        >
+          <span>Clear GPS route</span>
+          <span class="text-[10px]">×</span>
+        </button>
+      }
     </div>
   }
 

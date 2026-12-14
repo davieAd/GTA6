@@ -41,6 +41,7 @@ import { PROGRESS_CARDS } from './features/progress/progress-cards.config';
 import { SaveEditComponent } from './features/save-edit/save-edit.component';
 import { TrackingService } from './services/tracking.service';
 import { LivePlayerService } from './services/live-player.service';
+import { GpsService } from './services/gps.service';
 import {
   GTAVI_MAP_CONFIG,
   gameWorldToLngLat,
@@ -63,6 +64,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly mapData = inject(MapDataService);
   readonly tracking = inject(TrackingService);
   readonly livePlayer = inject(LivePlayerService);
+  readonly gps = inject(GpsService);
   private readonly saveParser = inject(SaveParserService);
   private readonly native3d = inject(Native3DService);
   private readonly ngZone = inject(NgZone);
@@ -83,6 +85,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private playerMarker: maplibregl.Marker | null = null;
   private playerMarkerImg: HTMLImageElement | null = null;
   private playerMarkerPulse: HTMLSpanElement | null = null;
+  private gpsStartMarker: maplibregl.Marker | null = null;
+  private gpsDestMarker: maplibregl.Marker | null = null;
   private boundsTransformMarkers: maplibregl.Marker[] = [];
   private native3dLayer: Native3DLayerHandle | null = null;
   private hoverWall3dLayer: RegionHoverWallHandle | null = null;
@@ -557,6 +561,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      if (!this.mapLoaded()) return;
+      this.syncGpsToMap();
+    });
+
+    effect(() => {
       const m = this.selectedMarker();
       const sizeMult = this.tracking.markerSize();
       if (!this.mapLoaded() || !this.map) return;
@@ -693,6 +702,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.playerMarker = null;
     this.playerMarkerImg = null;
     this.playerMarkerPulse = null;
+    this.gpsStartMarker?.remove();
+    this.gpsStartMarker = null;
+    this.gpsDestMarker?.remove();
+    this.gpsDestMarker = null;
     this.radiusHandleMarker?.remove();
     this.radiusHandleMarker = null;
     this.native3dAbort?.abort();
@@ -1508,6 +1521,54 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         'circle-color': '#38bdf8',
         'circle-stroke-width': 1.5,
         'circle-stroke-color': '#ffffff',
+      },
+    });
+
+    // 5. GPS Route (Blueish path with near-character transparency fade)
+    this.map.addSource('gps-route-source', {
+      type: 'geojson',
+      lineMetrics: true,
+      data: { type: 'FeatureCollection', features: [] },
+    });
+    this.map.addLayer({
+      id: 'gps-route-glow',
+      type: 'line',
+      source: 'gps-route-source',
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 12, 11, 16, 16],
+        'line-blur': 4,
+        'line-gradient': [
+          'interpolate',
+          ['linear'],
+          ['line-progress'],
+          0, 'rgba(56, 189, 248, 0.0)',
+          0.12, 'rgba(56, 189, 248, 0.34)',
+          1, 'rgba(14, 165, 233, 0.36)',
+        ],
+      },
+    });
+    this.map.addLayer({
+      id: 'gps-route-line',
+      type: 'line',
+      source: 'gps-route-source',
+      layout: {
+        'line-cap': 'round',
+        'line-join': 'round',
+      },
+      paint: {
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 5, 16, 8],
+        'line-gradient': [
+          'interpolate',
+          ['linear'],
+          ['line-progress'],
+          0, 'rgba(56, 189, 248, 0.0)',
+          0.08, 'rgba(56, 189, 248, 0.95)',
+          1, 'rgba(14, 165, 233, 0.98)',
+        ],
       },
     });
 
@@ -2404,6 +2465,98 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       });
 
       this.customDomMarkers.set(cm.key, mk);
+    }
+  }
+
+  private syncGpsToMap(): void {
+    if (!this.map) return;
+
+    const src = this.map.getSource('gps-route-source') as maplibregl.GeoJSONSource | undefined;
+    const coords = this.gps.routeCoords();
+    if (src) {
+      src.setData({
+        type: 'FeatureCollection',
+        features:
+          coords.length >= 2
+            ? [
+                {
+                  type: 'Feature',
+                  geometry: { type: 'LineString', coordinates: coords },
+                  properties: {},
+                },
+              ]
+            : [],
+      });
+    }
+
+    const manualStart = this.gps.manualStart();
+    if (manualStart) {
+      if (!this.gpsStartMarker) {
+        const el = document.createElement('div');
+        el.className = 'w-5 h-5 rounded-full bg-[#38bdf8] border-2 border-white shadow-[0_0_10px_rgba(56,189,248,0.85)] cursor-grab active:cursor-grabbing select-none';
+        el.title = 'GPS Start (Drag to move · Right-click to remove)';
+        el.style.zIndex = '9';
+        el.addEventListener('click', (ev) => ev.stopPropagation());
+        el.addEventListener('contextmenu', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.ngZone.run(() => this.gps.manualStart.set(null));
+        });
+        this.gpsStartMarker = new maplibregl.Marker({ element: el, draggable: true, anchor: 'center' })
+          .setLngLat(manualStart)
+          .addTo(this.map);
+        this.gpsStartMarker.on('dragend', () => {
+          const ll = this.gpsStartMarker?.getLngLat();
+          if (ll) {
+            this.ngZone.run(() => this.gps.setStart([ll.lng, ll.lat]));
+          }
+        });
+      } else {
+        this.gpsStartMarker.setLngLat(manualStart);
+      }
+    } else if (this.gpsStartMarker) {
+      this.gpsStartMarker.remove();
+      this.gpsStartMarker = null;
+    }
+
+    const dest = this.gps.destination();
+    if (dest) {
+      if (!this.gpsDestMarker) {
+        const el = document.createElement('div');
+        el.className = 'cursor-grab active:cursor-grabbing select-none';
+        el.style.width = '30px';
+        el.style.height = '30px';
+        el.style.zIndex = '9';
+        el.title = 'GPS Waypoint (Drag to move · Right-click to remove)';
+        const img = document.createElement('img');
+        img.src = 'assets/images/hud/destination.png';
+        img.alt = 'GPS Waypoint';
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.objectFit = 'contain';
+        img.style.filter = 'drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9))';
+        el.appendChild(img);
+        el.addEventListener('click', (ev) => ev.stopPropagation());
+        el.addEventListener('contextmenu', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.ngZone.run(() => this.gps.destination.set(null));
+        });
+        this.gpsDestMarker = new maplibregl.Marker({ element: el, draggable: true, anchor: 'center' })
+          .setLngLat(dest)
+          .addTo(this.map);
+        this.gpsDestMarker.on('dragend', () => {
+          const ll = this.gpsDestMarker?.getLngLat();
+          if (ll) {
+            this.ngZone.run(() => this.gps.setDestination([ll.lng, ll.lat]));
+          }
+        });
+      } else {
+        this.gpsDestMarker.setLngLat(dest);
+      }
+    } else if (this.gpsDestMarker) {
+      this.gpsDestMarker.remove();
+      this.gpsDestMarker = null;
     }
   }
 
