@@ -57,13 +57,13 @@ export class GpsService {
         const exit = smoothed[smoothed.length - 1];
         const startZ = playerZ ?? entry[2];
         const offRoad: [[number, number, number], [number, number, number]][] = [];
-        const offRoadThresholdMeters = 35;
+        const offRoadThresholdMeters = 22;
 
         const startDist = worldDistanceMeters(start, [entry[0], entry[1]]);
         if (startDist > offRoadThresholdMeters) {
           offRoad.push([[start[0], start[1], startZ], entry]);
         } else if (startDist > 1) {
-          smoothed.unshift([start[0], start[1], startZ]);
+          smoothed.unshift([start[0], start[1], entry[2]]);
         }
 
         const destDist = worldDistanceMeters([exit[0], exit[1]], dest);
@@ -212,17 +212,97 @@ export class GpsService {
     return top.map(({ idx, dist }) => ({ idx, dist }));
   }
 
-  /** Multi-candidate A* evaluating top-4 nearest entry/exit nodes to guarantee shortest total route. */
+  /** Projects a point onto the closest road edge among the nearest nodes' incident edges. */
+  private snapToNearestEdge(
+    pt: [number, number],
+    preferZ?: number
+  ): { point: [number, number, number]; u: number; v: number; distToU: number; distToV: number; distFromPt: number } | null {
+    const cands = this.findNearestNodes(pt, 6, preferZ);
+    if (cands.length === 0) return null;
+
+    const [px, py] = lngLatToGameWorld(pt[0], pt[1]);
+    let bestScore = Infinity;
+    let best: {
+      point: [number, number, number];
+      u: number;
+      v: number;
+      distToU: number;
+      distToV: number;
+      distFromPt: number;
+    } | null = null;
+
+    const seenEdges = new Set<string>();
+    for (const c of cands) {
+      const u = c.idx;
+      const nu = this.nodes[u];
+      const [ux, uy] = lngLatToGameWorld(nu[0], nu[1]);
+      for (const edge of this.adj[u]) {
+        const v = edge.to;
+        const a = u < v ? u : v;
+        const b = u < v ? v : u;
+        const key = `${a}:${b}`;
+        if (seenEdges.has(key)) continue;
+        seenEdges.add(key);
+
+        const nv = this.nodes[v];
+        const [vx, vy] = lngLatToGameWorld(nv[0], nv[1]);
+        const dx = vx - ux;
+        const dy = vy - uy;
+        const lenSq = dx * dx + dy * dy;
+        const t = lenSq > 1e-6 ? Math.max(0, Math.min(1, ((px - ux) * dx + (py - uy) * dy) / lenSq)) : 0;
+        const projX = ux + t * dx;
+        const projY = uy + t * dy;
+        const projZ = nu[2] + t * (nv[2] - nu[2]);
+        const d = Math.hypot(px - projX, py - projY);
+        const score = preferZ !== undefined ? d + Math.abs(projZ - preferZ) * 3 : d;
+
+        if (score < bestScore) {
+          bestScore = score;
+          const projLng = nu[0] + t * (nv[0] - nu[0]);
+          const projLat = nu[1] + t * (nv[1] - nu[1]);
+          const segLen = Math.sqrt(lenSq);
+          best = {
+            point: [projLng, projLat, projZ],
+            u,
+            v,
+            distToU: t * segLen,
+            distToV: (1 - t) * segLen,
+            distFromPt: d,
+          };
+        }
+      }
+    }
+    return best;
+  }
+
+  /** Multi-candidate edge-snapped A* guaranteeing shortest route strictly along roads. */
   private findShortestRoadPath(start: [number, number], dest: [number, number], playerZ?: number): [number, number, number][] {
-    const startCands = this.findNearestNodes(start, 4, playerZ);
-    const goalCands = this.findNearestNodes(dest, 4);
-    if (startCands.length === 0 || goalCands.length === 0) return [];
+    const startSnap = this.snapToNearestEdge(start, playerZ);
+    const goalSnap = this.snapToNearestEdge(dest);
+    if (!startSnap || !goalSnap) return [];
 
     // Direct off-road is shorter than snapping to faraway roads if very close
     const directDist = worldDistanceMeters(start, dest);
-    if (directDist < startCands[0].dist + goalCands[0].dist && directDist < 60) {
+    if (directDist < startSnap.distFromPt + goalSnap.distFromPt && directDist < 60) {
       return [];
     }
+
+    // Same edge: direct segment along that road edge
+    if (
+      (startSnap.u === goalSnap.u && startSnap.v === goalSnap.v) ||
+      (startSnap.u === goalSnap.v && startSnap.v === goalSnap.u)
+    ) {
+      return [startSnap.point, goalSnap.point];
+    }
+
+    const startCands = [
+      { idx: startSnap.u, dist: startSnap.distToU },
+      { idx: startSnap.v, dist: startSnap.distToV },
+    ];
+    const goalCands = [
+      { idx: goalSnap.u, dist: goalSnap.distToU },
+      { idx: goalSnap.v, dist: goalSnap.distToV },
+    ];
 
     const goalMap = new Map<number, number>();
     for (const g of goalCands) {
@@ -339,10 +419,10 @@ export class GpsService {
       curr = cameFrom[curr];
     }
     path.reverse();
-    return path;
+    return [startSnap.point, ...path, goalSnap.point];
   }
 
-  /** Simplifies grid staircases (RDP ~8m) and fillets only near corners (max 12m radius) so straight roads stay straight. */
+  /** Simplifies grid staircases (RDP ~3m) and fillets tightly near corners (max 5m) so line stays strictly on road. */
   private smoothPath3d(raw: [number, number, number][]): [number, number, number][] {
     if (raw.length <= 2) return raw;
 
@@ -355,7 +435,7 @@ export class GpsService {
     keep[0] = 1;
     keep[worldPts.length - 1] = 1;
     const stack: [number, number][] = [[0, worldPts.length - 1]];
-    const tolSq = 8 * 8;
+    const tolSq = 3 * 3;
 
     while (stack.length > 0) {
       const [a, b] = stack.pop()!;
@@ -400,7 +480,7 @@ export class GpsService {
       return simplified.map((p) => [p.lng, p.lat, p.z]);
     }
 
-    const maxFilletMeters = 12;
+    const maxFilletMeters = 5;
     const out: [number, number, number][] = [[simplified[0].lng, simplified[0].lat, simplified[0].z]];
 
     for (let i = 1; i < simplified.length - 1; i++) {

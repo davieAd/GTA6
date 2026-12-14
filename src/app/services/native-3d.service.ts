@@ -734,7 +734,7 @@ export class Native3DService {
             cumDist[i] = totalDist;
           }
           const invTotal = totalDist > 1e-3 ? 1 / totalDist : 1;
-          const halfWidth = 3.8;
+          const halfWidth = 2.8;
           const positions = new Float32Array(n * 2 * 3);
           const progress = new Float32Array(n * 2);
           const distAttr = new Float32Array(n * 2);
@@ -754,7 +754,7 @@ export class Native3DService {
             const ny = txDir * halfWidth;
 
             // Three.js scene space: (x_game, z_game, -y_game)
-            const yHeight = gz + 1.4;
+            const yHeight = gz + 0.6;
             const base = i * 6;
             positions[base] = gx + nx;
             positions[base + 1] = yHeight;
