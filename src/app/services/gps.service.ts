@@ -526,71 +526,34 @@ export class GpsService {
     return [startSnap.point, ...path, goalSnap.point];
   }
 
-  /** Simplifies grid staircases (RDP ~3m) and fillets tightly near corners (max 5m) so line stays strictly on road. */
+  /** Preserves all dense 3D curve/elevation points and rounds only sharp turns (> ~18 deg, max 4m radius). */
   private smoothPath3d(raw: [number, number, number][]): [number, number, number][] {
     if (raw.length <= 2) return raw;
 
-    const worldPts = raw.map(([lng, lat, z]) => {
+    const dedup: { lng: number; lat: number; x: number; y: number; z: number }[] = [];
+    for (let i = 0; i < raw.length; i++) {
+      const [lng, lat, z] = raw[i];
       const [x, y] = lngLatToGameWorld(lng, lat);
-      return { lng, lat, x, y, z };
-    });
-
-    const keep = new Uint8Array(worldPts.length);
-    keep[0] = 1;
-    keep[worldPts.length - 1] = 1;
-    const stack: [number, number][] = [[0, worldPts.length - 1]];
-    const tolSq = 3 * 3;
-
-    while (stack.length > 0) {
-      const [a, b] = stack.pop()!;
-      if (b - a <= 1) continue;
-      const ax = worldPts[a].x;
-      const ay = worldPts[a].y;
-      const dx = worldPts[b].x - ax;
-      const dy = worldPts[b].y - ay;
-      const lenSq = dx * dx + dy * dy;
-
-      let maxD2 = -1;
-      let maxIdx = -1;
-      for (let i = a + 1; i < b; i++) {
-        const px = worldPts[i].x - ax;
-        const py = worldPts[i].y - ay;
-        let d2: number;
-        if (lenSq < 1e-6) {
-          d2 = px * px + py * py;
-        } else {
-          const t = Math.max(0, Math.min(1, (px * dx + py * dy) / lenSq));
-          const cx = ax + t * dx - worldPts[i].x;
-          const cy = ay + t * dy - worldPts[i].y;
-          d2 = cx * cx + cy * cy;
-        }
-        if (d2 > maxD2) {
-          maxD2 = d2;
-          maxIdx = i;
+      if (dedup.length > 0 && i < raw.length - 1) {
+        const prev = dedup[dedup.length - 1];
+        if (Math.hypot(x - prev.x, y - prev.y) < 0.45 && Math.abs(z - prev.z) < 0.25) {
+          continue;
         }
       }
-
-      if (maxD2 > tolSq && maxIdx !== -1) {
-        keep[maxIdx] = 1;
-        stack.push([a, maxIdx], [maxIdx, b]);
-      }
+      dedup.push({ lng, lat, x, y, z });
     }
 
-    const simplified: typeof worldPts = [];
-    for (let i = 0; i < worldPts.length; i++) {
-      if (keep[i]) simplified.push(worldPts[i]);
-    }
-    if (simplified.length <= 2) {
-      return simplified.map((p) => [p.lng, p.lat, p.z]);
+    if (dedup.length <= 2) {
+      return dedup.map((p) => [p.lng, p.lat, p.z]);
     }
 
-    const maxFilletMeters = 5;
-    const out: [number, number, number][] = [[simplified[0].lng, simplified[0].lat, simplified[0].z]];
+    const maxFilletMeters = 4.0;
+    const out: [number, number, number][] = [[dedup[0].lng, dedup[0].lat, dedup[0].z]];
 
-    for (let i = 1; i < simplified.length - 1; i++) {
-      const prev = simplified[i - 1];
-      const curr = simplified[i];
-      const next = simplified[i + 1];
+    for (let i = 1; i < dedup.length - 1; i++) {
+      const prev = dedup[i - 1];
+      const curr = dedup[i];
+      const next = dedup[i + 1];
 
       const v1x = prev.x - curr.x;
       const v1y = prev.y - curr.y;
@@ -600,18 +563,21 @@ export class GpsService {
       const v2y = next.y - curr.y;
       const d2 = Math.hypot(v2x, v2y);
 
-      if (d1 < 2 || d2 < 2) {
+      if (d1 < 1.5 || d2 < 1.5) {
         out.push([curr.lng, curr.lat, curr.z]);
         continue;
       }
 
+      // cosAngle is -1 for straight ahead (180 deg between v1 and v2), 0 for 90-deg corner.
+      // Only fillet sharp intersection turns (> ~18 deg deflection -> cosAngle > -0.95);
+      // keep dense curve & 3D bridge elevation vertices untouched!
       const cosAngle = (v1x * v2x + v1y * v2y) / (d1 * d2);
-      if (cosAngle < -0.985) {
+      if (cosAngle < -0.95) {
         out.push([curr.lng, curr.lat, curr.z]);
         continue;
       }
 
-      const r = Math.min(maxFilletMeters, d1 * 0.3, d2 * 0.3);
+      const r = Math.min(maxFilletMeters, d1 * 0.32, d2 * 0.32);
       const t1 = r / d1;
       const t2 = r / d2;
 
@@ -635,7 +601,7 @@ export class GpsService {
       }
     }
 
-    const last = simplified[simplified.length - 1];
+    const last = dedup[dedup.length - 1];
     out.push([last.lng, last.lat, last.z]);
     return out;
   }
