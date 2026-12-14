@@ -7,19 +7,34 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>..\src\assets\images\favicon.ico</ApplicationIcon>
+
+    <!-- Pure single-executable output with built-in bundle compression -->
+    <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <DebugType>embedded</DebugType>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <PublishReadyToRun>false</PublishReadyToRun>
     <GenerateEmbeddedFilesManifest>true</GenerateEmbeddedFilesManifest>
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Update="appsettings.json" CopyToPublishDirectory="Never" />
     <EmbeddedResource Include="..\dist\gtavi-map\browser\**\*" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.FileProviders.Embedded" Version="10.0.5" />
   </ItemGroup>
+
+  <Target Name="CleanPublishSidecars" AfterTargets="Publish">
+    <ItemGroup>
+      <_SidecarFiles Include="$(PublishDir)*" Exclude="$(PublishDir)$(AssemblyName).exe" />
+    </ItemGroup>
+    <Delete Files="@(_SidecarFiles)" />
+  </Target>
 
 </Project>

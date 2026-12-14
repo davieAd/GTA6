@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
 namespace GtaviMap.Tray
 {
@@ -367,6 +368,7 @@ namespace GtaviMap.Tray
             LocalSaveManager.Initialize();
 
             var builder = WebApplication.CreateBuilder(args);
+            builder.Logging.SetMinimumLevel(LogLevel.Warning);
 
             int port = 52021;
             builder.WebHost.ConfigureKestrel(options =>
