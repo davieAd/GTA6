@@ -1539,15 +1539,15 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         'line-join': 'round',
       },
       paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 7, 12, 11, 16, 16],
-        'line-blur': 4,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 10, 12, 16, 16, 24],
+        'line-blur': 5,
         'line-gradient': [
           'interpolate',
           ['linear'],
           ['line-progress'],
           0, 'rgba(56, 189, 248, 0.0)',
-          0.12, 'rgba(56, 189, 248, 0.34)',
-          1, 'rgba(14, 165, 233, 0.36)',
+          0.12, 'rgba(56, 189, 248, 0.36)',
+          1, 'rgba(14, 165, 233, 0.38)',
         ],
       },
     });
@@ -1560,7 +1560,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         'line-join': 'round',
       },
       paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 3, 12, 5, 16, 8],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 12, 8.5, 16, 13],
         'line-gradient': [
           'interpolate',
           ['linear'],

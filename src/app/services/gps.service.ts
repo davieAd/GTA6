@@ -134,19 +134,57 @@ export class GpsService {
     const closed = new Uint8Array(n);
 
     gScore[startIdx] = 0;
-    const open: { idx: number; f: number }[] = [
-      { idx: startIdx, f: worldDistanceMeters(this.nodes[startIdx], this.nodes[goalIdx]) },
-    ];
+    const heapIdx: number[] = [startIdx];
+    const heapF: number[] = [worldDistanceMeters(this.nodes[startIdx], this.nodes[goalIdx])];
+
+    const pushHeap = (nodeIdx: number, f: number) => {
+      let i = heapIdx.length;
+      heapIdx.push(nodeIdx);
+      heapF.push(f);
+      while (i > 0) {
+        const p = (i - 1) >> 1;
+        if (heapF[p] <= f) break;
+        heapIdx[i] = heapIdx[p];
+        heapF[i] = heapF[p];
+        i = p;
+      }
+      heapIdx[i] = nodeIdx;
+      heapF[i] = f;
+    };
+
+    const popHeap = (): number => {
+      const top = heapIdx[0];
+      const lastIdx = heapIdx.pop()!;
+      const lastF = heapF.pop()!;
+      const len = heapIdx.length;
+      if (len > 0) {
+        let i = 0;
+        while (true) {
+          const l = (i << 1) + 1;
+          const r = l + 1;
+          let smallest = i;
+          let smallestF = lastF;
+          if (l < len && heapF[l] < smallestF) {
+            smallest = l;
+            smallestF = heapF[l];
+          }
+          if (r < len && heapF[r] < smallestF) {
+            smallest = r;
+          }
+          if (smallest === i) break;
+          heapIdx[i] = heapIdx[smallest];
+          heapF[i] = heapF[smallest];
+          i = smallest;
+        }
+        heapIdx[i] = lastIdx;
+        heapF[i] = lastF;
+      }
+      return top;
+    };
 
     let found = false;
-    while (open.length > 0) {
-      let bestPos = 0;
-      for (let i = 1; i < open.length; i++) {
-        if (open[i].f < open[bestPos].f) bestPos = i;
-      }
-      const cur = open[bestPos].idx;
-      open[bestPos] = open[open.length - 1];
-      open.pop();
+    while (heapIdx.length > 0) {
+      const cur = popHeap();
 
       if (cur === goalIdx) {
         found = true;
@@ -164,7 +202,7 @@ export class GpsService {
           cameFrom[edge.to] = cur;
           gScore[edge.to] = tentativeG;
           const h = worldDistanceMeters(this.nodes[edge.to], this.nodes[goalIdx]);
-          open.push({ idx: edge.to, f: tentativeG + h });
+          pushHeap(edge.to, tentativeG + h);
         }
       }
     }
