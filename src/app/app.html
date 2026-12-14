@@ -426,8 +426,14 @@
     }
     @if (gps.hasActiveRoute()) {
       <span class="opacity-30">|</span>
-      <span class="text-[#38bdf8] font-semibold tabular-nums">
-        GPS: {{ formatDistance(gps.routeDistanceMeters()) }}
+      <span
+        class="text-[#38bdf8] font-semibold tabular-nums inline-flex items-center gap-1"
+        title="GPS routing is a work in progress — some roads or intersections may still be refined"
+      >
+        <span>GPS: {{ formatDistance(gps.routeDistanceMeters()) }}</span>
+        <span class="px-1 py-[1px] rounded-[2px] bg-amber-400/15 border border-amber-400/40 text-amber-300 text-[8px] sm:text-[9px] font-semibold uppercase tracking-wider">
+          WIP
+        </span>
       </span>
       <button type="button" (click)="gps.clearRoute()" class="px-1.5 py-0.5 rounded-[2px] bg-white/10 hover:bg-white/20 text-white text-[10px] cursor-pointer">Clear</button>
     }
@@ -1536,6 +1542,18 @@
               </p>
             }
 
+            <div class="rounded-[2px] bg-amber-400/8 border border-amber-400/25 p-3 space-y-1 text-[11px] text-white/70 leading-relaxed">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-semibold uppercase tracking-wider text-amber-300">GPS Route</span>
+                <span class="px-1.5 py-0.5 rounded-[2px] bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[9px] font-semibold uppercase tracking-wider">
+                  Work in Progress
+                </span>
+              </div>
+              <p class="text-white/65">
+                Right-click anywhere on the map to set a GPS start or waypoint. Road graph extraction and routing are a work in progress and actively being refined.
+              </p>
+            </div>
+
             <div class="rounded-[2px] bg-white/5 border border-white/10 p-3 space-y-1.5 text-[11px] text-white/65 leading-relaxed">
               <div class="font-semibold uppercase tracking-wider text-white/80">Dependency</div>
               <p>
@@ -2576,10 +2594,16 @@
   <!-- Right-Click Map Context Menu -->
   @if (contextMenuPos(); as ctx) {
     <div
-      class="fixed z-40 w-52 rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 divide-y divide-white/10 shadow-2xl text-xs text-[#f3f5f8]"
+      class="fixed z-40 w-56 rounded-[2px] bg-[#141820]/95 backdrop-blur-md border border-white/15 divide-y divide-white/10 shadow-2xl text-xs text-[#f3f5f8]"
       [style.left.px]="ctx.x"
       [style.top.px]="ctx.y"
     >
+      <div class="px-3.5 py-1.5 bg-amber-400/8 flex items-center justify-between text-[10px]">
+        <span class="uppercase tracking-wider text-white/60 font-semibold">GPS Routing</span>
+        <span class="px-1.5 py-[1px] rounded-[2px] bg-amber-400/15 border border-amber-400/35 text-amber-300 font-semibold uppercase tracking-wider">
+          Work in Progress
+        </span>
+      </div>
       <button
         type="button"
         (click)="gps.setStart([ctx.lng, ctx.lat]); contextMenuPos.set(null)"
