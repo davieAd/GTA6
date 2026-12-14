@@ -269,12 +269,12 @@
 
   @if (activePauseTab() === 'map') {
     <!-- Top-Right Map Controls: Day/Night Layers & Utility Drawer Toggle -->
-  <div class="fixed top-14 right-3 z-20 flex items-center gap-2">
+  <div class="fixed top-14 right-2 sm:right-3 z-20 flex items-center gap-1.5 sm:gap-2">
     <div class="relative">
       <button
         type="button"
         (click)="layersMenuOpen.set(!layersMenuOpen())"
-        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-xs font-medium text-[#f3f5f8] transition cursor-pointer"
+        class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-xs font-medium text-[#f3f5f8] transition cursor-pointer"
         [title]="i18n.t('ui.map.layers', undefined, 'Map layers')"
       >
         <img src="assets/images/layer-icon.png" alt="Layers" class="w-4 h-4 object-contain" />
@@ -310,77 +310,62 @@
     <button
       type="button"
       (click)="quickJumpOpen.set(true)"
-      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5"
+      class="px-2 sm:px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5"
       title="Quick Jump (Ctrl + K)"
     >
-      <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">Quick Jump</span>
-      <span class="text-[10px] text-white/60 border border-white/15 px-1 rounded-[2px]">Ctrl+K</span>
+      <span class="font-artdeco tracking-[0.06em] uppercase text-[13px] sm:text-[14px]">Quick Jump</span>
+      <span class="hidden sm:inline text-[10px] text-white/60 border border-white/15 px-1 rounded-[2px]">Ctrl+K</span>
     </button>
 
-  <!-- Live Mod & Tracker Toggle -->
-    @if (livePlayer.telemetry(); as pt) {
-      <button
-        type="button"
-        (click)="locatePlayer()"
-        class="px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5 text-[12px]"
-        title="Center map on player"
-      >
-        <svg class="w-4 h-4 text-[#7dd3fc]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="7" />
-          <circle cx="12" cy="12" r="2" fill="currentColor" />
-          <line x1="12" y1="2" x2="12" y2="5" />
-          <line x1="12" y1="19" x2="12" y2="22" />
-          <line x1="2" y1="12" x2="5" y2="12" />
-          <line x1="19" y1="12" x2="22" y2="12" />
-        </svg>
-        <span class="font-artdeco tracking-[0.06em] uppercase text-[13px]">Locate</span>
-      </button>
-      <button
-        type="button"
-        (click)="livePlayer.toggleFollowPlayer()"
-        class="px-2.5 py-1.5 rounded-[2px] backdrop-blur-md border shadow-lg transition cursor-pointer flex items-center gap-1.5 text-[12px]"
-        [ngClass]="
-          livePlayer.followPlayer()
-            ? 'bg-[#38bdf8]/90 text-white border-[#7dd3fc]'
-            : 'bg-[#141820]/90 text-[#f3f5f8] border-white/15 hover:border-[#7dd3fc]/70'
-        "
-        [title]="pt.locationVisible ? 'Player Location Visible (Click to Follow)' : 'Player Location Hidden (Click to Follow)'"
-      >
-        <img
-          [src]="pt.locationVisible ? 'assets/images/hud/player-arrow-visible.svg' : 'assets/images/hud/player-arrow-hidden.svg'"
-          alt=""
-          class="w-4 h-4 object-contain"
-        />
-        <span class="font-artdeco tracking-[0.06em] uppercase text-[13px]">
-          {{ livePlayer.followPlayer() ? 'Following' : 'Follow' }}
-        </span>
-      </button>
+    <!-- Locate & Follow on desktop (only shown when mod is live) -->
+    @if (livePlayer.liveEnabled() && livePlayer.connectionState() === 'connected' && livePlayer.telemetry(); as pt) {
+      <div class="hidden sm:flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          (click)="locatePlayer()"
+          class="px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0"
+          title="Center map on player"
+        >
+          <svg class="w-4 h-4 text-[#7dd3fc] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+          </svg>
+          <span class="font-artdeco tracking-[0.06em] uppercase text-[13px]">Locate</span>
+        </button>
+        <button
+          type="button"
+          (click)="livePlayer.toggleFollowPlayer()"
+          class="px-2.5 py-1.5 rounded-[2px] backdrop-blur-md border shadow-lg transition cursor-pointer flex items-center gap-1.5 text-[12px] whitespace-nowrap shrink-0"
+          [ngClass]="
+            livePlayer.followPlayer()
+              ? 'bg-[#38bdf8]/90 text-white border-[#7dd3fc]'
+              : 'bg-[#141820]/90 text-[#f3f5f8] border-white/15 hover:border-[#7dd3fc]/70'
+          "
+          [title]="pt.locationVisible ? 'Player Location Visible (Click to Follow)' : 'Player Location Hidden (Click to Follow)'"
+        >
+          <img
+            [src]="pt.locationVisible ? 'assets/images/hud/player-arrow-visible.svg' : 'assets/images/hud/player-arrow-hidden.svg'"
+            alt=""
+            class="w-4 h-4 object-contain shrink-0"
+          />
+          <span class="font-artdeco tracking-[0.06em] uppercase text-[13px]">
+            {{ livePlayer.followPlayer() ? 'Following' : 'Follow' }}
+          </span>
+        </button>
+      </div>
     }
     <button
       type="button"
-      (click)="livePlayer.toggleLiveEnabled()"
-      class="px-2.5 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer flex items-center gap-1.5"
-      [title]="'Live Mod (' + livePlayer.transportMode() + ')'"
-    >
-      <span
-        class="w-2 h-2 rounded-full"
-        [ngClass]="{
-          'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]': livePlayer.liveEnabled() && livePlayer.connectionState() === 'connected',
-          'bg-amber-400 animate-pulse': livePlayer.liveEnabled() && livePlayer.connectionState() === 'connecting',
-          'bg-white/30': !livePlayer.liveEnabled() || livePlayer.connectionState() === 'disconnected'
-        }"
-      ></span>
-      <span class="font-artdeco tracking-[0.06em] uppercase text-[13px]">
-        {{ livePlayer.liveEnabled() ? 'Live' : 'Live Off' }}
-      </span>
-    </button>
-    <button
-      type="button"
       (click)="rightSidebarOpen.set(!rightSidebarOpen())"
-      class="px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer"
+      class="px-2.5 sm:px-3 py-1.5 rounded-[2px] bg-[#141820]/90 backdrop-blur-md border border-white/15 hover:border-[#7dd3fc]/70 shadow-lg text-[#f3f5f8] transition cursor-pointer"
     >
-      <span class="font-artdeco tracking-[0.06em] uppercase text-[14px]">
-        {{ rightSidebarOpen() ? 'Hide Tracker' : 'Tracker & Tools' }}
+      <span class="font-artdeco tracking-[0.06em] uppercase text-[13px] sm:text-[14px]">
+        <span class="sm:hidden">{{ rightSidebarOpen() ? 'Hide' : 'Tracker' }}</span>
+        <span class="hidden sm:inline">{{ rightSidebarOpen() ? 'Hide Tracker' : 'Tracker & Tools' }}</span>
       </span>
     </button>
   </div>
@@ -530,6 +515,21 @@
               <path d="M17.34 14.86c-.87-1.02-1.6-1.89-2.48-2.91-.46-.54-1.05-1.08-1.75-1.32-.11-.04-.22-.07-.33-.09-.25-.04-.52-.04-.78-.04s-.53 0-.79.05c-.11.02-.22.05-.33.09-.7.24-1.28.78-1.75 1.32-.87 1.02-1.6 1.89-2.48 2.91-1.31 1.31-2.92 2.76-2.62 4.79.29 1.02 1.02 2.03 2.33 2.32.73.15 3.06-.44 5.54-.44h.18c2.48 0 4.81.58 5.54.44 1.31-.29 2.04-1.31 2.33-2.32.31-2.04-1.3-3.49-2.61-4.8z" />
             </svg>
           }
+          @case ('mod') {
+            <div class="relative flex items-center justify-center">
+              <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
+                <path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm0 18a8 8 0 118-8 8 8 0 01-8 8zm0-13a5 5 0 105 5 5 5 0 00-5-5zm0 8a3 3 0 113-3 3 3 0 01-3 3z" />
+              </svg>
+              <span
+                class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+                [ngClass]="{
+                  'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]': livePlayer.liveEnabled() && livePlayer.connectionState() === 'connected',
+                  'bg-amber-400 animate-pulse': livePlayer.liveEnabled() && livePlayer.connectionState() === 'connecting',
+                  'bg-white/30': !livePlayer.liveEnabled() || livePlayer.connectionState() === 'disconnected'
+                }"
+              ></span>
+            </div>
+          }
           @case ('settings') {
             <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current">
               <path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.02 7.02 0 00-1.62-.94l-.36-2.54a.48.48 0 00-.48-.41h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.74 8.87a.48.48 0 00.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.37 1.03.7 1.62.94l.36 2.54c.05.24.26.41.48.41h3.84c.24 0 .44-.17.48-.41l.36-2.54c.59-.24 1.13-.57 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 00-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z" />
@@ -556,6 +556,44 @@
     aria-label="Map categories rail"
   >
     <ng-container *ngTemplateOutlet="leftRailButtons; context: { expanded: false }"></ng-container>
+
+    <!-- Locate & Follow below left rail on mobile (only shown when mod is live) -->
+    @if (livePlayer.liveEnabled() && livePlayer.connectionState() === 'connected' && livePlayer.telemetry(); as pt) {
+      <div class="sm:hidden w-full flex flex-col items-center gap-1 pt-1.5 mt-1 border-t border-white/15">
+        <button
+          type="button"
+          (click)="locatePlayer()"
+          class="w-9 h-9 flex items-center justify-center text-[#7dd3fc] hover:bg-white/12 transition cursor-pointer"
+          title="Locate Player"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="7" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+            <line x1="12" y1="2" x2="12" y2="5" />
+            <line x1="12" y1="19" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="5" y2="12" />
+            <line x1="19" y1="12" x2="22" y2="12" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          (click)="livePlayer.toggleFollowPlayer()"
+          class="w-9 h-9 flex items-center justify-center transition cursor-pointer"
+          [ngClass]="
+            livePlayer.followPlayer()
+              ? 'bg-[#38bdf8] text-white shadow'
+              : 'text-white/90 hover:bg-white/12'
+          "
+          [title]="livePlayer.followPlayer() ? 'Following Player (Click to Stop)' : 'Follow Player'"
+        >
+          <img
+            [src]="pt.locationVisible ? 'assets/images/hud/player-arrow-visible.svg' : 'assets/images/hud/player-arrow-hidden.svg'"
+            alt="Follow Player"
+            class="w-5 h-5 object-contain"
+          />
+        </button>
+      </div>
+    }
   </aside>
 
   <!-- Expanded Left Pause-Menu Panel (slides smoothly from left corner) -->
@@ -597,7 +635,7 @@
 
         @for (tabKey of [activeLeftTab()]; track tabKey) {
         <div class="flex-1 min-w-0 flex flex-col min-h-0 pr-3 animate-left-tab">
-          @if (activeLeftTab() !== 'settings' && activeLeftTab() !== 'about') {
+          @if (activeLeftTab() !== 'settings' && activeLeftTab() !== 'about' && activeLeftTab() !== 'mod') {
           <!-- Bulk Actions & Search -->
           <div class="pb-2.5 border-b border-white/15 space-y-2">
             <div class="grid grid-cols-3 gap-1.5">
@@ -1273,6 +1311,125 @@
             }
             </section>
           }
+        } @else if (activeLeftTab() === 'mod') {
+          <section class="space-y-3 text-xs overflow-y-auto pr-1 pb-4">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#c5b1cd]">
+              Live Mod Integration
+            </h2>
+
+            <div class="rounded-[2px] bg-white/5 border border-white/10 p-3 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-medium text-white">Live Player Tracking</div>
+                  <div class="text-[11px] text-white/55">
+                    Mode: {{ livePlayer.transportMode() === 'tray' ? 'Tray Relay' : 'Direct WebSocket' }}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  (click)="livePlayer.toggleLiveEnabled()"
+                  class="px-3 py-1.5 rounded-[2px] border text-[11px] font-medium transition cursor-pointer flex items-center gap-1.5"
+                  [ngClass]="
+                    livePlayer.liveEnabled()
+                      ? 'bg-[#38bdf8]/20 border-[#7dd3fc]/60 text-[#7dd3fc]'
+                      : 'bg-white/8 border-white/15 text-white/70 hover:bg-white/12'
+                  "
+                >
+                  <span
+                    class="w-2 h-2 rounded-full"
+                    [ngClass]="{
+                      'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]': livePlayer.liveEnabled() && livePlayer.connectionState() === 'connected',
+                      'bg-amber-400 animate-pulse': livePlayer.liveEnabled() && livePlayer.connectionState() === 'connecting',
+                      'bg-white/30': !livePlayer.liveEnabled() || livePlayer.connectionState() === 'disconnected'
+                    }"
+                  ></span>
+                  <span>{{ livePlayer.liveEnabled() ? 'Live On' : 'Live Off' }}</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between text-[11px] pt-2 border-t border-white/10">
+                <span class="text-white/60">Status</span>
+                <span
+                  class="font-medium capitalize"
+                  [ngClass]="{
+                    'text-emerald-400': livePlayer.connectionState() === 'connected',
+                    'text-amber-300': livePlayer.connectionState() === 'connecting',
+                    'text-white/50': livePlayer.connectionState() === 'disconnected'
+                  }"
+                >
+                  {{ livePlayer.connectionState() }}
+                </span>
+              </div>
+
+              @if (livePlayer.transportMode() === 'direct') {
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                  <label class="text-[11px] text-white/70" for="modWsPort">WebSocket Port</label>
+                  <input
+                    id="modWsPort"
+                    type="number"
+                    min="1"
+                    max="65535"
+                    [ngModel]="livePlayer.wsPort()"
+                    (ngModelChange)="livePlayer.setWsPort($event)"
+                    class="w-24 px-2 py-1 rounded-[2px] bg-[#0e1117] border border-white/15 text-xs text-white tabular-nums focus:outline-none focus:border-[#7dd3fc]"
+                  />
+                </div>
+              }
+            </div>
+
+            @if (livePlayer.telemetry(); as pt) {
+              <div class="rounded-[2px] bg-white/5 border border-white/10 p-3 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-white/70">Player Telemetry</span>
+                  <span class="inline-flex items-center gap-1.5 text-[11px] text-white/80">
+                    <img
+                      [src]="pt.locationVisible ? 'assets/images/hud/player-arrow-visible.svg' : 'assets/images/hud/player-arrow-hidden.svg'"
+                      alt=""
+                      class="w-4 h-4 object-contain"
+                    />
+                    {{ pt.locationVisible ? 'Visible' : 'Hidden' }}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <div class="rounded-[2px] bg-black/25 p-2">
+                    <div class="text-white/50">Coords</div>
+                    <div class="text-white tabular-nums">{{ pt.x.toFixed(1) }}, {{ pt.y.toFixed(1) }}</div>
+                  </div>
+                  <div class="rounded-[2px] bg-black/25 p-2">
+                    <div class="text-white/50">Height / Heading</div>
+                    <div class="text-white tabular-nums">{{ pt.z.toFixed(1) }}m · {{ pt.heading.toFixed(0) }}°</div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    (click)="locatePlayer()"
+                    class="px-2.5 py-1.5 rounded-[2px] bg-white/10 hover:bg-white/15 border border-white/15 text-[11px] font-medium text-white transition cursor-pointer"
+                  >
+                    Locate Player
+                  </button>
+                  <button
+                    type="button"
+                    (click)="livePlayer.toggleFollowPlayer()"
+                    class="px-2.5 py-1.5 rounded-[2px] border text-[11px] font-medium transition cursor-pointer"
+                    [ngClass]="
+                      livePlayer.followPlayer()
+                        ? 'bg-[#38bdf8]/90 text-white border-[#7dd3fc]'
+                        : 'bg-white/10 hover:bg-white/15 text-white border-white/15'
+                    "
+                  >
+                    {{ livePlayer.followPlayer() ? 'Following' : 'Follow Player' }}
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <p class="text-[11px] text-white/55 leading-relaxed">
+                Start GTA VI with <code class="text-white/80">gtavi-map-integration.asi</code> (or <code class="text-white/80">gtavi-map-sim.exe</code>) to stream your live position.
+              </p>
+            }
+          </section>
         } @else if (activeLeftTab() === 'about') {
           <section class="space-y-3 text-xs">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#c5b1cd]">

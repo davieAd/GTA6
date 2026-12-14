@@ -172,14 +172,14 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly activePauseTab = signal<'map' | 'jason-lucia' | 'progress' | 'save-edit'>('map');
   readonly leftSidebarOpen = signal<boolean>(getDeviceClass() !== 'mobile');
   readonly activeLeftTab = signal<
-    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about'
+    'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'mod' | 'settings' | 'about'
   >('all');
   readonly rightSidebarOpen = signal<boolean>(false);
   readonly rightTab = signal<'progress' | 'markers' | 'presets' | 'tools'>('progress');
   readonly layersMenuOpen = signal<boolean>(false);
 
   readonly leftNavTabs: {
-    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about';
+    id: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'mod' | 'settings' | 'about';
     label: string;
   }[] = [
     { id: 'all', label: 'All Categories' },
@@ -190,6 +190,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     { id: 'style', label: 'Shops & Style' },
     { id: 'food', label: 'Food & Drink' },
     { id: 'wildlife', label: 'Wildlife' },
+    { id: 'mod', label: 'Live Mod' },
     { id: 'settings', label: 'Settings' },
     { id: 'about', label: 'About' },
   ];
@@ -204,6 +205,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       style: 'SHOPS & STYLE',
       food: 'FOOD & DRINK',
       wildlife: 'WILDLIFE',
+      mod: 'LIVE MOD',
       settings: 'SETTINGS',
       about: 'ABOUT',
     };
@@ -211,7 +213,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   });
 
   selectLeftTab(
-    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'settings' | 'about'
+    tab: 'all' | 'activities' | 'search' | 'vehicles' | 'robberies' | 'style' | 'food' | 'wildlife' | 'mod' | 'settings' | 'about'
   ): void {
     if (this.leftSidebarOpen() && this.activeLeftTab() === tab) {
       this.leftSidebarOpen.set(false);
