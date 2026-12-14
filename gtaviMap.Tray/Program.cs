@@ -1,12 +1,16 @@
 using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -256,6 +260,102 @@ namespace GtaviMap.Tray
         }
     }
 
+    public static class PlayerTelemetryHub
+    {
+        private static readonly ConcurrentDictionary<Guid, WebSocket> _clients = new();
+        private static string? _latestJson;
+        private static DateTime _lastUpdatedUtc = DateTime.MinValue;
+        private static readonly object _stateLock = new();
+
+        public static (string? json, DateTime lastUpdatedUtc) GetLatest()
+        {
+            lock (_stateLock)
+            {
+                return (_latestJson, _lastUpdatedUtc);
+            }
+        }
+
+        public static async Task PublishAsync(string json)
+        {
+            lock (_stateLock)
+            {
+                _latestJson = json;
+                _lastUpdatedUtc = DateTime.UtcNow;
+            }
+
+            var bytes = Encoding.UTF8.GetBytes(json);
+            var segment = new ArraySegment<byte>(bytes);
+
+            foreach (var kvp in _clients)
+            {
+                var ws = kvp.Value;
+                if (ws.State != WebSocketState.Open)
+                {
+                    _clients.TryRemove(kvp.Key, out _);
+                    continue;
+                }
+
+                try
+                {
+                    await ws.SendAsync(segment, WebSocketMessageType.Text, true, CancellationToken.None);
+                }
+                catch
+                {
+                    _clients.TryRemove(kvp.Key, out _);
+                }
+            }
+        }
+
+        public static async Task HandleWebSocketAsync(HttpContext ctx)
+        {
+            if (!ctx.WebSockets.IsWebSocketRequest)
+            {
+                ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
+            }
+
+            using var ws = await ctx.WebSockets.AcceptWebSocketAsync();
+            var id = Guid.NewGuid();
+            _clients[id] = ws;
+
+            try
+            {
+                var (latest, updated) = GetLatest();
+                if (!string.IsNullOrEmpty(latest) && (DateTime.UtcNow - updated).TotalSeconds < 5)
+                {
+                    var bytes = Encoding.UTF8.GetBytes(latest);
+                    await ws.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, ctx.RequestAborted);
+                }
+
+                var buffer = new byte[256];
+                while (ws.State == WebSocketState.Open && !ctx.RequestAborted.IsCancellationRequested)
+                {
+                    var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), ctx.RequestAborted);
+                    if (result.MessageType == WebSocketMessageType.Close)
+                    {
+                        break;
+                    }
+                }
+            }
+            catch
+            {
+                // Client disconnected
+            }
+            finally
+            {
+                _clients.TryRemove(id, out _);
+                if (ws.State == WebSocketState.Open || ws.State == WebSocketState.CloseReceived)
+                {
+                    try
+                    {
+                        await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
+                    }
+                    catch { }
+                }
+            }
+        }
+    }
+
     static class Program
     {
         [STAThread]
@@ -275,6 +375,33 @@ namespace GtaviMap.Tray
             });
 
             var app = builder.Build();
+            app.UseWebSockets();
+
+            app.MapPost("/api/player/position", async (HttpContext ctx) =>
+            {
+                using var reader = new StreamReader(ctx.Request.Body, Encoding.UTF8);
+                var body = await reader.ReadToEndAsync();
+                if (string.IsNullOrWhiteSpace(body))
+                {
+                    return Results.BadRequest(new { ok = false, message = "Empty telemetry payload" });
+                }
+
+                await PlayerTelemetryHub.PublishAsync(body);
+                return Results.Json(new { ok = true });
+            });
+
+            app.MapGet("/api/player/position", () =>
+            {
+                var (json, updated) = PlayerTelemetryHub.GetLatest();
+                bool active = !string.IsNullOrEmpty(json) && (DateTime.UtcNow - updated).TotalSeconds < 5;
+                if (!active)
+                {
+                    return Results.Json(new { active = false });
+                }
+                return Results.Text($"{{\"active\":true,\"data\":{json}}}", "application/json");
+            });
+
+            app.Map("/api/player/stream", PlayerTelemetryHub.HandleWebSocketAsync);
 
             app.MapGet("/api/local-storage/load", () =>
             {

@@ -40,6 +40,7 @@ import { ProgressComponent } from './features/progress/progress.component';
 import { PROGRESS_CARDS } from './features/progress/progress-cards.config';
 import { SaveEditComponent } from './features/save-edit/save-edit.component';
 import { TrackingService } from './services/tracking.service';
+import { LivePlayerService } from './services/live-player.service';
 import {
   GTAVI_MAP_CONFIG,
   gameWorldToLngLat,
@@ -61,6 +62,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly blipIcons = inject(BlipIconService);
   readonly mapData = inject(MapDataService);
   readonly tracking = inject(TrackingService);
+  readonly livePlayer = inject(LivePlayerService);
   private readonly saveParser = inject(SaveParserService);
   private readonly native3d = inject(Native3DService);
   private readonly ngZone = inject(NgZone);
@@ -78,6 +80,9 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   private markerPopup: maplibregl.Popup | null = null;
   private selectedRingMarker: maplibregl.Marker | null = null;
   private selectedRingKey: string | null = null;
+  private playerMarker: maplibregl.Marker | null = null;
+  private playerMarkerImg: HTMLImageElement | null = null;
+  private playerMarkerPulse: HTMLSpanElement | null = null;
   private boundsTransformMarkers: maplibregl.Marker[] = [];
   private native3dLayer: Native3DLayerHandle | null = null;
   private hoverWall3dLayer: RegionHoverWallHandle | null = null;
@@ -545,6 +550,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     });
 
     effect(() => {
+      if (!this.mapLoaded()) return;
+      this.syncPlayerMarkerToMap();
+    });
+
+    effect(() => {
       const m = this.selectedMarker();
       const sizeMult = this.tracking.markerSize();
       if (!this.mapLoaded() || !this.map) return;
@@ -677,6 +687,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.clearBoundsTransformHandles();
     this.selectedRingMarker?.remove();
     this.selectedRingMarker = null;
+    this.playerMarker?.remove();
+    this.playerMarker = null;
+    this.playerMarkerImg = null;
+    this.playerMarkerPulse = null;
     this.radiusHandleMarker?.remove();
     this.radiusHandleMarker = null;
     this.native3dAbort?.abort();
@@ -919,6 +933,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     this.map.on('render', () => {
       this.render3dMarkerOverlay();
+      this.syncPlayerMarker3dHeight();
+    });
+
+    this.map.on('rotate', () => {
+      this.syncPlayerMarkerRotation();
     });
 
     this.map.on('mousemove', (e) => {
@@ -1040,6 +1059,125 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         void this.loadSingleIcon(e.id);
       }
     });
+  }
+
+  locatePlayer(): void {
+    const t = this.livePlayer.telemetry();
+    if (!this.map || !t) return;
+    const [lng, lat] = gameWorldToLngLat(t.x, t.y);
+    this.map.flyTo({
+      center: [lng, lat],
+      zoom: Math.max(this.map.getZoom(), 14),
+      duration: 500,
+    });
+  }
+
+  private syncPlayerMarkerToMap(): void {
+    const enabled = this.livePlayer.liveEnabled();
+    const t = this.livePlayer.telemetry();
+    const stale = this.livePlayer.isStale();
+    const follow = this.livePlayer.followPlayer();
+
+    if (!this.map || !enabled || !t) {
+      if (this.playerMarker) {
+        this.playerMarker.remove();
+        this.playerMarker = null;
+        this.playerMarkerImg = null;
+        this.playerMarkerPulse = null;
+      }
+      return;
+    }
+
+    const [lng, lat] = gameWorldToLngLat(t.x, t.y);
+    const iconSrc = t.locationVisible
+      ? 'assets/images/hud/player-arrow-visible.svg'
+      : 'assets/images/hud/player-arrow-hidden.svg';
+
+    if (!this.playerMarker || !this.playerMarkerImg || !this.playerMarkerPulse) {
+      const el = document.createElement('div');
+      el.className = 'gtavi-player-marker pointer-events-none select-none';
+      el.style.zIndex = '10';
+
+      const inner = document.createElement('div');
+      inner.style.position = 'relative';
+      inner.style.width = '36px';
+      inner.style.height = '36px';
+      inner.style.display = 'flex';
+      inner.style.alignItems = 'center';
+      inner.style.justifyContent = 'center';
+      el.appendChild(inner);
+
+      const pulse = document.createElement('span');
+      pulse.className = t.locationVisible
+        ? 'gtavi-player-pulse'
+        : 'gtavi-player-pulse gtavi-player-pulse--hidden';
+      inner.appendChild(pulse);
+
+      const img = document.createElement('img');
+      img.src = iconSrc;
+      img.alt = 'Player Location';
+      img.style.width = '30px';
+      img.style.height = '30px';
+      img.style.position = 'relative';
+      img.style.zIndex = '1';
+      img.style.objectFit = 'contain';
+      img.style.filter = 'drop-shadow(0 2px 5px rgba(0, 0, 0, 0.9))';
+      inner.appendChild(img);
+
+      this.playerMarkerPulse = pulse;
+      this.playerMarkerImg = img;
+      this.playerMarker = new maplibregl.Marker({
+        element: el,
+        anchor: 'center',
+      })
+        .setLngLat([lng, lat])
+        .addTo(this.map);
+    } else {
+      if (!this.playerMarkerImg.src.endsWith(iconSrc)) {
+        this.playerMarkerImg.src = iconSrc;
+      }
+      this.playerMarkerPulse.className = t.locationVisible
+        ? 'gtavi-player-pulse'
+        : 'gtavi-player-pulse gtavi-player-pulse--hidden';
+      this.playerMarker.setLngLat([lng, lat]);
+    }
+
+    this.syncPlayerMarkerRotation();
+    this.syncPlayerMarker3dHeight();
+    this.playerMarkerImg.style.opacity = stale ? '0.45' : '1';
+    this.playerMarkerPulse.style.display = stale ? 'none' : 'block';
+
+    if (follow && !stale) {
+      this.map.easeTo({
+        center: [lng, lat],
+        duration: 150,
+      });
+    }
+  }
+
+  private syncPlayerMarker3dHeight(): void {
+    const t = this.livePlayer.telemetry();
+    if (!this.playerMarker || !this.map || !t) return;
+
+    if (this.tracking.is3DMode() && this.native3dLayer) {
+      const container = this.map.getContainer();
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      const p0 = this.native3dLayer.projectGameWorldToScreen(t.x, t.y, 0, w, h);
+      const pZ = this.native3dLayer.projectGameWorldToScreen(t.x, t.y, t.z, w, h);
+      if (p0 && pZ) {
+        this.playerMarker.setOffset([pZ.x - p0.x, pZ.y - p0.y]);
+        return;
+      }
+    }
+    this.playerMarker.setOffset([0, 0]);
+  }
+
+  private syncPlayerMarkerRotation(): void {
+    const t = this.livePlayer.telemetry();
+    if (!this.playerMarkerImg || !t || !this.map) return;
+    const screenHeading = t.heading - this.map.getBearing();
+    this.playerMarkerImg.style.transform = `rotate(${screenHeading}deg)`;
   }
 
   private setupMapLayers(): void {

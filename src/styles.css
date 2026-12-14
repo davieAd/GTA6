@@ -329,3 +329,34 @@ input[type='number'] {
 .animate-modal-in {
   animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+@keyframes gtaviPlayerPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.05);
+    opacity: 0;
+  }
+}
+
+.gtavi-player-pulse {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.35);
+  border: 2px solid rgba(125, 211, 252, 0.85);
+  animation: gtaviPlayerPulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.gtavi-player-pulse--hidden {
+  background: rgba(148, 163, 184, 0.22);
+  border-color: rgba(148, 163, 184, 0.65);
+}

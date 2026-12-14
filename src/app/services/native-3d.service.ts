@@ -18,6 +18,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   setSsaoStrength(strength: number): void;
   setSsaoHeight(height: number): void;
   setDebugTransform(oxDeg: number, oyDeg: number, sx: number, sy: number): void;
+  projectGameWorldToScreen(x: number, y: number, z: number, width: number, height: number): { x: number; y: number } | null;
   dispose(): void;
 }
 
@@ -355,6 +356,8 @@ export class Native3DService {
     let ssaoTarget: THREE.WebGLRenderTarget | null = null;
     let lastW = 0;
     let lastH = 0;
+    const lastMainMatrix = new THREE.Matrix4();
+    let hasMainMatrix = false;
     const invProjMatrix = new THREE.Matrix4();
     const ssaoScene = new THREE.Scene();
     const ssaoCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -566,6 +569,8 @@ export class Native3DService {
         if (wPx <= 0 || hPx <= 0) return;
 
         const mainMatrix = args?.defaultProjectionData?.mainMatrix ?? args;
+        lastMainMatrix.fromArray(mainMatrix);
+        hasMainMatrix = true;
         camera.projectionMatrix.fromArray(mainMatrix).multiply(worldMatrix);
 
         if (currentSsaoMode === 'off') {
@@ -625,6 +630,18 @@ export class Native3DService {
         renderer?.dispose();
         renderer = null;
         mapRef = null;
+      },
+      projectGameWorldToScreen(x: number, y: number, z: number, width: number, height: number) {
+        if (!hasMainMatrix || width <= 0 || height <= 0) return null;
+        const mercX = tx + w * x;
+        const mercY = ty - w * y;
+        const mercZ = w * z;
+        const clip = new THREE.Vector4(mercX, mercY, mercZ, 1).applyMatrix4(lastMainMatrix);
+        if (clip.w <= 0) return null;
+        return {
+          x: ((clip.x / clip.w) * 0.5 + 0.5) * width,
+          y: (0.5 - (clip.y / clip.w) * 0.5) * height,
+        };
       },
       dispose() {
         internalAbort.abort();
