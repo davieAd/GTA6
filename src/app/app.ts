@@ -2689,7 +2689,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const segs = this.gps.getVisibleRoadSegments(b.getWest(), b.getSouth(), b.getEast(), b.getNorth());
     src.setData({
       type: 'FeatureCollection',
-      features: segs.slice(0, 6000).map((seg) => ({
+      features: segs.slice(0, 40000).map((seg) => ({
         type: 'Feature',
         geometry: { type: 'LineString', coordinates: seg },
         properties: {},

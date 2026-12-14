@@ -1108,191 +1108,6 @@
                 />
               </div>
             </div>
-
-            <!-- Region Bounds & 3D Map Alignment Debug (local dev only) -->
-            @if (isLocalDev) {
-              <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] uppercase tracking-wider text-white/60">Alignment Debug</span>
-                  <button
-                    type="button"
-                    (click)="showBoundsDebugPanel.set(!showBoundsDebugPanel())"
-                    class="px-2 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer"
-                  >
-                    {{ showBoundsDebugPanel() ? 'Hide' : 'Show' }}
-                  </button>
-                </div>
-              @if (showBoundsDebugPanel()) {
-              <div class="flex items-center justify-between pt-1">
-                <span class="text-[10px] uppercase tracking-wider text-white/60">Bounds Align (Debug)</span>
-                <div class="flex items-center gap-1">
-                  <button
-                    type="button"
-                    (click)="downloadTransformedBoundaries()"
-                    class="px-1.5 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-[#38bdf8] cursor-pointer"
-                    title="Download updated region-boundaries.geojson"
-                  >
-                    Export
-                  </button>
-                  <button
-                    type="button"
-                    (click)="resetBoundsDebug()"
-                    class="px-1.5 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/80 cursor-pointer"
-                  >
-                    Reset
-                  </button>
-                </div>
-              </div>
-              <input
-                type="search"
-                [ngModel]="boundsDebugSearch()"
-                (ngModelChange)="boundsDebugSearch.set($event)"
-                placeholder="Search region..."
-                class="w-full bg-[#18121e] border border-white/15 rounded px-2 py-1 text-[11px] text-white placeholder-white/45 focus:border-[#7dd3fc] focus:outline-none"
-              />
-              <select
-                [ngModel]="boundsDebugTargetId() ?? 'all'"
-                (ngModelChange)="selectBoundsDebugTarget($event)"
-                class="w-full bg-[#18121e] border border-white/15 rounded px-2 py-1 text-[11px] text-white"
-              >
-                <option value="all">All Regions (Global)</option>
-                @for (r of boundsDebugRegions(); track r.id) {
-                  <option [value]="r.id">[L{{ r.level }}] {{ r.title }}</option>
-                }
-              </select>
-              <div class="grid grid-cols-4 gap-1">
-                <button type="button" (click)="jumpToBoundsDebugAnchor('nw')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Port Gellhorn">NW</button>
-                <button type="button" (click)="jumpToBoundsDebugAnchor('ne')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Hyde Island">NE</button>
-                <button type="button" (click)="jumpToBoundsDebugAnchor('center')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Starfish Island">Center</button>
-                <button type="button" (click)="jumpToBoundsDebugAnchor('south')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Key Lento">South</button>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="text-white/75">Show all borders</span>
-                <button
-                  type="button"
-                  role="switch"
-                  [attr.aria-checked]="boundsDebugShowAll()"
-                  (click)="toggleBoundsDebugShowAll()"
-                  class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
-                  [ngClass]="boundsDebugShowAll() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
-                >
-                  <span
-                    class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
-                    [ngClass]="boundsDebugShowAll() ? 'translate-x-4.5' : 'translate-x-0.5'"
-                  ></span>
-                </button>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'ox')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Offset X</span>
-                  <input
-                    type="number"
-                    step="0.002"
-                    [ngModel]="activeBoundsDebugParam('ox')"
-                    (ngModelChange)="setBoundsDebugParam('ox', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'oy')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Offset Y</span>
-                  <input
-                    type="number"
-                    step="0.002"
-                    [ngModel]="activeBoundsDebugParam('oy')"
-                    (ngModelChange)="setBoundsDebugParam('oy', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'sx')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Scale X</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    [ngModel]="activeBoundsDebugParam('sx')"
-                    (ngModelChange)="setBoundsDebugParam('sx', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'sy')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Scale Y</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    [ngModel]="activeBoundsDebugParam('sy')"
-                    (ngModelChange)="setBoundsDebugParam('sy', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="col-span-2 flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'rot')" title="Scroll to rotate in degrees (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Rotate (°)</span>
-                  <input
-                    type="number"
-                    step="0.5"
-                    [ngModel]="activeBoundsDebugParam('rot')"
-                    (ngModelChange)="setBoundsDebugParam('rot', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-              </div>
-
-            <!-- Temporary 3D Map Alignment Debug -->
-            <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] uppercase tracking-wider text-white/60">Map Align 3D (Debug)</span>
-                <button
-                  type="button"
-                  (click)="resetMapDebug()"
-                  class="px-1.5 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/80 cursor-pointer"
-                >
-                  Reset
-                </button>
-              </div>
-              <div class="grid grid-cols-2 gap-1.5">
-                <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'ox')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Offset X</span>
-                  <input
-                    type="number"
-                    step="0.002"
-                    [ngModel]="mapOffsetLng()"
-                    (ngModelChange)="setMapDebugParam('ox', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'oy')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Offset Y</span>
-                  <input
-                    type="number"
-                    step="0.002"
-                    [ngModel]="mapOffsetLat()"
-                    (ngModelChange)="setMapDebugParam('oy', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'sx')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Scale X</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    [ngModel]="mapScaleLng()"
-                    (ngModelChange)="setMapDebugParam('sx', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-                <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'sy')" title="Scroll to adjust (Shift = fine)">
-                  <span class="text-white/70 text-[11px]">Scale Y</span>
-                  <input
-                    type="number"
-                    step="0.01"
-                    [ngModel]="mapScaleLat()"
-                    (ngModelChange)="setMapDebugParam('sy', $event)"
-                    class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
-                  />
-                </div>
-              </div>
-              </div>
-              }
-            </div>
-            }
             </section>
           }
 
@@ -1405,6 +1220,189 @@
               >
                 Log GPS &amp; Roads Now
               </button>
+
+              @if (isLocalDev) {
+                <div class="pt-2 border-t border-white/10 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] uppercase tracking-wider text-white/60">Alignment Debug</span>
+                    <button
+                      type="button"
+                      (click)="showBoundsDebugPanel.set(!showBoundsDebugPanel())"
+                      class="px-2 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer"
+                    >
+                      {{ showBoundsDebugPanel() ? 'Hide' : 'Show' }}
+                    </button>
+                  </div>
+                  @if (showBoundsDebugPanel()) {
+                    <div class="flex items-center justify-between pt-1">
+                      <span class="text-[10px] uppercase tracking-wider text-white/60">Bounds Align (Debug)</span>
+                      <div class="flex items-center gap-1">
+                        <button
+                          type="button"
+                          (click)="downloadTransformedBoundaries()"
+                          class="px-1.5 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-[#38bdf8] cursor-pointer"
+                          title="Download updated region-boundaries.geojson"
+                        >
+                          Export
+                        </button>
+                        <button
+                          type="button"
+                          (click)="resetBoundsDebug()"
+                          class="px-1.5 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/80 cursor-pointer"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                    </div>
+                    <input
+                      type="search"
+                      [ngModel]="boundsDebugSearch()"
+                      (ngModelChange)="boundsDebugSearch.set($event)"
+                      placeholder="Search region..."
+                      class="w-full bg-[#18121e] border border-white/15 rounded px-2 py-1 text-[11px] text-white placeholder-white/45 focus:border-[#7dd3fc] focus:outline-none"
+                    />
+                    <select
+                      [ngModel]="boundsDebugTargetId() ?? 'all'"
+                      (ngModelChange)="selectBoundsDebugTarget($event)"
+                      class="w-full bg-[#18121e] border border-white/15 rounded px-2 py-1 text-[11px] text-white"
+                    >
+                      <option value="all">All Regions (Global)</option>
+                      @for (r of boundsDebugRegions(); track r.id) {
+                        <option [value]="r.id">[L{{ r.level }}] {{ r.title }}</option>
+                      }
+                    </select>
+                    <div class="grid grid-cols-4 gap-1">
+                      <button type="button" (click)="jumpToBoundsDebugAnchor('nw')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Port Gellhorn">NW</button>
+                      <button type="button" (click)="jumpToBoundsDebugAnchor('ne')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Hyde Island">NE</button>
+                      <button type="button" (click)="jumpToBoundsDebugAnchor('center')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Starfish Island">Center</button>
+                      <button type="button" (click)="jumpToBoundsDebugAnchor('south')" class="px-1 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/85 cursor-pointer" title="Key Lento">South</button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-white/75">Show all borders</span>
+                      <button
+                        type="button"
+                        role="switch"
+                        [attr.aria-checked]="boundsDebugShowAll()"
+                        (click)="toggleBoundsDebugShowAll()"
+                        class="relative w-9 h-5 rounded-full transition-colors cursor-pointer border"
+                        [ngClass]="boundsDebugShowAll() ? 'bg-[#7dd3fc] border-[#7dd3fc]' : 'bg-white/10 border-white/20'"
+                      >
+                        <span
+                          class="block w-3.5 h-3.5 rounded-full bg-white shadow transition-transform"
+                          [ngClass]="boundsDebugShowAll() ? 'translate-x-4.5' : 'translate-x-0.5'"
+                        ></span>
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'ox')" title="Scroll to adjust (Shift = fine)">
+                        <span class="text-white/70 text-[11px]">Offset X</span>
+                        <input
+                          type="number"
+                          step="0.002"
+                          [ngModel]="activeBoundsDebugParam('ox')"
+                          (ngModelChange)="setBoundsDebugParam('ox', $event)"
+                          class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                        />
+                      </div>
+                      <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'oy')" title="Scroll to adjust (Shift = fine)">
+                        <span class="text-white/70 text-[11px]">Offset Y</span>
+                        <input
+                          type="number"
+                          step="0.002"
+                          [ngModel]="activeBoundsDebugParam('oy')"
+                          (ngModelChange)="setBoundsDebugParam('oy', $event)"
+                          class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                        />
+                      </div>
+                      <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'sx')" title="Scroll to adjust (Shift = fine)">
+                        <span class="text-white/70 text-[11px]">Scale X</span>
+                        <input
+                          type="number"
+                          step="0.01"
+                          [ngModel]="activeBoundsDebugParam('sx')"
+                          (ngModelChange)="setBoundsDebugParam('sx', $event)"
+                          class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                        />
+                      </div>
+                      <div class="flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'sy')" title="Scroll to adjust (Shift = fine)">
+                        <span class="text-white/70 text-[11px]">Scale Y</span>
+                        <input
+                          type="number"
+                          step="0.01"
+                          [ngModel]="activeBoundsDebugParam('sy')"
+                          (ngModelChange)="setBoundsDebugParam('sy', $event)"
+                          class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                        />
+                      </div>
+                      <div class="col-span-2 flex items-center justify-between gap-1" (wheel)="onBoundsDebugWheel($event, 'rot')" title="Scroll to rotate in degrees (Shift = fine)">
+                        <span class="text-white/70 text-[11px]">Rotate (°)</span>
+                        <input
+                          type="number"
+                          step="0.5"
+                          [ngModel]="activeBoundsDebugParam('rot')"
+                          (ngModelChange)="setBoundsDebugParam('rot', $event)"
+                          class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                        />
+                      </div>
+                    </div>
+
+                    <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[10px] uppercase tracking-wider text-white/60">Map Align 3D (Debug)</span>
+                        <button
+                          type="button"
+                          (click)="resetMapDebug()"
+                          class="px-1.5 py-0.5 rounded-[2px] bg-white/8 hover:bg-white/15 border border-white/15 text-[10px] text-white/80 cursor-pointer"
+                        >
+                          Reset
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-2 gap-1.5">
+                        <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'ox')" title="Scroll to adjust (Shift = fine)">
+                          <span class="text-white/70 text-[11px]">Offset X</span>
+                          <input
+                            type="number"
+                            step="0.002"
+                            [ngModel]="mapOffsetLng()"
+                            (ngModelChange)="setMapDebugParam('ox', $event)"
+                            class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                          />
+                        </div>
+                        <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'oy')" title="Scroll to adjust (Shift = fine)">
+                          <span class="text-white/70 text-[11px]">Offset Y</span>
+                          <input
+                            type="number"
+                            step="0.002"
+                            [ngModel]="mapOffsetLat()"
+                            (ngModelChange)="setMapDebugParam('oy', $event)"
+                            class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                          />
+                        </div>
+                        <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'sx')" title="Scroll to adjust (Shift = fine)">
+                          <span class="text-white/70 text-[11px]">Scale X</span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            [ngModel]="mapScaleLng()"
+                            (ngModelChange)="setMapDebugParam('sx', $event)"
+                            class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                          />
+                        </div>
+                        <div class="flex items-center justify-between gap-1" (wheel)="onMapDebugWheel($event, 'sy')" title="Scroll to adjust (Shift = fine)">
+                          <span class="text-white/70 text-[11px]">Scale Y</span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            [ngModel]="mapScaleLat()"
+                            (ngModelChange)="setMapDebugParam('sy', $event)"
+                            class="no-spinner w-20 bg-[#18121e] border border-white/15 rounded px-1.5 py-0.5 text-[11px] text-white text-right tabular-nums"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
             </div>
           </section>
         } @else if (activeLeftTab() === 'mod') {
