@@ -1079,6 +1079,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const t = this.livePlayer.telemetry();
     const stale = this.livePlayer.isStale();
     const follow = this.livePlayer.followPlayer();
+    const rotateWithPlayer = this.livePlayer.rotateWithPlayer();
 
     if (!this.map || !enabled || !t) {
       if (this.playerMarker) {
@@ -1149,9 +1150,10 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     this.playerMarkerImg.style.opacity = stale ? '0.45' : '1';
     this.playerMarkerPulse.style.display = stale ? 'none' : 'block';
 
-    if (follow && !stale) {
+    if ((follow || rotateWithPlayer) && !stale) {
       this.map.easeTo({
-        center: [lng, lat],
+        ...(follow ? { center: [lng, lat] as [number, number] } : {}),
+        ...(rotateWithPlayer ? { bearing: t.heading } : {}),
         duration: 150,
       });
     }

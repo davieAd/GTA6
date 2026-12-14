@@ -17,6 +17,7 @@ export type LiveConnectionState = 'disconnected' | 'connecting' | 'connected';
 
 const LIVE_ENABLED_KEY = 'gtavi_live_player_enabled';
 const LIVE_FOLLOW_KEY = 'gtavi_live_player_follow';
+const LIVE_ROTATE_KEY = 'gtavi_live_player_rotate';
 const LIVE_WS_PORT_KEY = 'gtavi_live_ws_port';
 
 @Injectable({
@@ -27,6 +28,7 @@ export class LivePlayerService {
 
   readonly liveEnabled = signal<boolean>(this.readBool(LIVE_ENABLED_KEY, true));
   readonly followPlayer = signal<boolean>(this.readBool(LIVE_FOLLOW_KEY, false));
+  readonly rotateWithPlayer = signal<boolean>(this.readBool(LIVE_ROTATE_KEY, false));
   readonly wsPort = signal<number>(this.readPort(LIVE_WS_PORT_KEY, 8765));
 
   readonly connectionState = signal<LiveConnectionState>('disconnected');
@@ -83,6 +85,12 @@ export class LivePlayerService {
     const next = !this.followPlayer();
     this.followPlayer.set(next);
     this.writeStorage(LIVE_FOLLOW_KEY, String(next));
+  }
+
+  toggleRotateWithPlayer(): void {
+    const next = !this.rotateWithPlayer();
+    this.rotateWithPlayer.set(next);
+    this.writeStorage(LIVE_ROTATE_KEY, String(next));
   }
 
   setWsPort(port: number): void {
