@@ -11,6 +11,16 @@ interface ThemePalette {
   colors: Uint16Array;
 }
 
+export interface MarkerBillboardItem {
+  mercX: number;
+  mercY: number;
+  w: number;
+  h: number;
+  alpha: number;
+  icon: string;
+  img: HTMLCanvasElement | HTMLImageElement;
+}
+
 export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
   backgroundColor: string;
   setTheme(theme: 'day' | 'night'): Promise<void>;
@@ -24,6 +34,7 @@ export interface Native3DLayerHandle extends maplibregl.CustomLayerInterface {
     offRoadSegments?: [[number, number, number], [number, number, number]][]
   ): void;
   setDebugRoads(segments: { seg: [[number, number, number], [number, number, number]]; type: number }[]): void;
+  setMarkerBillboards(items: MarkerBillboardItem[], viewportW: number, viewportH: number): void;
   dispose(): void;
 }
 
@@ -366,6 +377,88 @@ export class Native3DService {
     let gpsMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
     let gpsOffRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineDashedMaterial> | null = null;
     let debugRoadLines: THREE.LineSegments<THREE.BufferGeometry, THREE.LineBasicMaterial> | null = null;
+
+    // Ground-level 3D marker billboards (occluded by buildings via depthTest)
+    const ATLAS_SIZE = 2048;
+    const CELL_SIZE = 64;
+    const ATLAS_COLS = ATLAS_SIZE / CELL_SIZE; // 32x32 = 1024 icon slots
+    const atlasCanvas = document.createElement('canvas');
+    atlasCanvas.width = ATLAS_SIZE;
+    atlasCanvas.height = ATLAS_SIZE;
+    const atlasCtx = atlasCanvas.getContext('2d');
+    const atlasTex = new THREE.CanvasTexture(atlasCanvas);
+    atlasTex.flipY = false;
+    atlasTex.minFilter = THREE.LinearFilter;
+    atlasTex.magFilter = THREE.LinearFilter;
+    atlasTex.generateMipmaps = false;
+    const atlasSlots = new Map<string, [number, number, number, number]>();
+    let nextAtlasSlot = 0;
+
+    const ensureAtlasSlot = (
+      icon: string,
+      img: HTMLCanvasElement | HTMLImageElement
+    ): [number, number, number, number] | null => {
+      const existing = atlasSlots.get(icon);
+      if (existing) return existing;
+      if (!atlasCtx || nextAtlasSlot >= ATLAS_COLS * ATLAS_COLS) return null;
+      const idx = nextAtlasSlot++;
+      const col = idx % ATLAS_COLS;
+      const row = Math.floor(idx / ATLAS_COLS);
+      const px = col * CELL_SIZE + 1;
+      const py = row * CELL_SIZE + 1;
+      const inner = CELL_SIZE - 2;
+      atlasCtx.clearRect(col * CELL_SIZE, row * CELL_SIZE, CELL_SIZE, CELL_SIZE);
+      atlasCtx.drawImage(img, px, py, inner, inner);
+      atlasTex.needsUpdate = true;
+      const uv: [number, number, number, number] = [
+        px / ATLAS_SIZE,
+        py / ATLAS_SIZE,
+        (px + inner) / ATLAS_SIZE,
+        (py + inner) / ATLAS_SIZE,
+      ];
+      atlasSlots.set(icon, uv);
+      return uv;
+    };
+
+    const markerViewport = new THREE.Vector2(1280, 720);
+    const markerMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uAtlas: { value: atlasTex },
+        uViewport: { value: markerViewport },
+      },
+      vertexShader: /* glsl */ `
+        attribute vec2 aCorner;
+        attribute vec2 aSize;
+        attribute float aAlpha;
+        uniform vec2 uViewport;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vUv = uv;
+          vAlpha = aAlpha;
+          vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          clip.xy += (aCorner * aSize / max(uViewport, vec2(1.0))) * clip.w;
+          clip.z -= 0.00002 * clip.w;
+          gl_Position = clip;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uAtlas;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vec4 tex = texture2D(uAtlas, vUv);
+          float a = tex.a * vAlpha;
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(tex.rgb, a);
+        }
+      `,
+      transparent: true,
+      depthTest: true,
+      depthWrite: false,
+    });
+    let markerMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
+    let markerCapacity = 0;
     const debugRoadMaterial = new THREE.LineBasicMaterial({
       vertexColors: true,
       transparent: true,
@@ -840,6 +933,111 @@ export class Native3DService {
         }
         mapRef?.triggerRepaint();
       },
+      setMarkerBillboards(items, viewportW, viewportH) {
+        if (viewportW > 0 && viewportH > 0) {
+          markerViewport.set(viewportW, viewportH);
+        }
+        const count = items.length;
+        if (count === 0) {
+          if (markerMesh) {
+            markerMesh.geometry.setDrawRange(0, 0);
+            markerMesh.visible = false;
+          }
+          return;
+        }
+
+        if (!markerMesh || count > markerCapacity) {
+          if (markerMesh) {
+            scene.remove(markerMesh);
+            markerMesh.geometry.dispose();
+          }
+          markerCapacity = Math.max(1024, Math.ceil(count * 1.25));
+          const vCount = markerCapacity * 4;
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(vCount * 3), 3));
+          geo.setAttribute('aCorner', new THREE.BufferAttribute(new Float32Array(vCount * 2), 2));
+          geo.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(vCount * 2), 2));
+          geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(vCount * 2), 2));
+          geo.setAttribute('aAlpha', new THREE.BufferAttribute(new Float32Array(vCount), 1));
+          const indices = new Uint32Array(markerCapacity * 6);
+          for (let i = 0; i < markerCapacity; i++) {
+            const vb = i * 4;
+            const ib = i * 6;
+            indices[ib] = vb;
+            indices[ib + 1] = vb + 1;
+            indices[ib + 2] = vb + 2;
+            indices[ib + 3] = vb;
+            indices[ib + 4] = vb + 2;
+            indices[ib + 5] = vb + 3;
+          }
+          geo.setIndex(new THREE.BufferAttribute(indices, 1));
+          markerMesh = new THREE.Mesh(geo, markerMaterial);
+          markerMesh.frustumCulled = false;
+          markerMesh.renderOrder = 10;
+          scene.add(markerMesh);
+        }
+
+        const geo = markerMesh.geometry;
+        const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
+        const cornerAttr = geo.getAttribute('aCorner') as THREE.BufferAttribute;
+        const sizeAttr = geo.getAttribute('aSize') as THREE.BufferAttribute;
+        const uvAttr = geo.getAttribute('uv') as THREE.BufferAttribute;
+        const alphaAttr = geo.getAttribute('aAlpha') as THREE.BufferAttribute;
+
+        const posArr = posAttr.array as Float32Array;
+        const cornerArr = cornerAttr.array as Float32Array;
+        const sizeArr = sizeAttr.array as Float32Array;
+        const uvArr = uvAttr.array as Float32Array;
+        const alphaArr = alphaAttr.array as Float32Array;
+
+        let drawn = 0;
+        for (let i = 0; i < count; i++) {
+          const item = items[i];
+          const uv = ensureAtlasSlot(item.icon, item.img);
+          if (!uv) continue;
+          const gx = (item.mercX - tx) / w;
+          const gy = 0.35;
+          const gz = (item.mercY - ty) / w;
+
+          const vBase = drawn * 4;
+          const p3 = vBase * 3;
+          const p2 = vBase * 2;
+
+          posArr[p3] = gx; posArr[p3 + 1] = gy; posArr[p3 + 2] = gz;
+          posArr[p3 + 3] = gx; posArr[p3 + 4] = gy; posArr[p3 + 5] = gz;
+          posArr[p3 + 6] = gx; posArr[p3 + 7] = gy; posArr[p3 + 8] = gz;
+          posArr[p3 + 9] = gx; posArr[p3 + 10] = gy; posArr[p3 + 11] = gz;
+
+          cornerArr[p2] = -1; cornerArr[p2 + 1] = 1;
+          cornerArr[p2 + 2] = 1; cornerArr[p2 + 3] = 1;
+          cornerArr[p2 + 4] = 1; cornerArr[p2 + 5] = -1;
+          cornerArr[p2 + 6] = -1; cornerArr[p2 + 7] = -1;
+
+          sizeArr[p2] = item.w; sizeArr[p2 + 1] = item.h;
+          sizeArr[p2 + 2] = item.w; sizeArr[p2 + 3] = item.h;
+          sizeArr[p2 + 4] = item.w; sizeArr[p2 + 5] = item.h;
+          sizeArr[p2 + 6] = item.w; sizeArr[p2 + 7] = item.h;
+
+          uvArr[p2] = uv[0]; uvArr[p2 + 1] = uv[1];
+          uvArr[p2 + 2] = uv[2]; uvArr[p2 + 3] = uv[1];
+          uvArr[p2 + 4] = uv[2]; uvArr[p2 + 5] = uv[3];
+          uvArr[p2 + 6] = uv[0]; uvArr[p2 + 7] = uv[3];
+
+          alphaArr[vBase] = item.alpha;
+          alphaArr[vBase + 1] = item.alpha;
+          alphaArr[vBase + 2] = item.alpha;
+          alphaArr[vBase + 3] = item.alpha;
+          drawn++;
+        }
+
+        posAttr.needsUpdate = true;
+        cornerAttr.needsUpdate = true;
+        sizeAttr.needsUpdate = true;
+        uvAttr.needsUpdate = true;
+        alphaAttr.needsUpdate = true;
+        geo.setDrawRange(0, drawn * 6);
+        markerMesh.visible = drawn > 0;
+      },
       dispose() {
         internalAbort.abort();
         paletteCache.clear();
@@ -866,6 +1064,11 @@ export class Native3DService {
         debugRoadLines?.geometry.dispose();
         debugRoadLines = null;
         debugRoadMaterial.dispose();
+        markerMesh?.geometry.dispose();
+        markerMesh = null;
+        markerMaterial.dispose();
+        atlasTex.dispose();
+        atlasSlots.clear();
         scene.clear();
       },
     };

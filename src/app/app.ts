@@ -30,6 +30,7 @@ import { BlipIconService } from './services/blip-icon.service';
 import { MAIN_SECTIONS, MapDataService } from './services/map-data.service';
 import { MAX_SAVE_BYTES, SaveParserService } from './services/save-parser.service';
 import {
+  MarkerBillboardItem,
   Native3DLayerHandle,
   Native3DService,
   RegionHoverWallHandle,
@@ -1051,6 +1052,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     this.map.on('move', () => {
       if (!this.map) return;
+      this.render3dMarkerOverlay();
       const p = Math.round(this.map.getPitch());
       const b = Math.round(((this.map.getBearing() % 360) + 360) % 360);
       if (p !== this.cameraPitch()) this.ngZone.run(() => this.cameraPitch.set(p));
@@ -1940,6 +1942,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     const useOverlay = this.shouldUseMarkerOverlay();
     if (!useOverlay) {
+      this.native3dLayer?.setMarkerBillboards([], 0, 0);
       if (this.is3dOverlayVisible) {
         if (this.map.getLayer('markers-symbol')) {
           this.map.setLayoutProperty('markers-symbol', 'visibility', 'visible');
@@ -2004,6 +2007,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     ctx.clearRect(0, 0, width, height);
 
     if (zoom < 10.8 && !hasSearch) {
+      this.native3dLayer?.setMarkerBillboards([], width, height);
       this.last3dHitTargets = [];
       return;
     }
@@ -2047,9 +2051,19 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     const fz = camPos ? -camPos.z : 0;
     const fLenSq = fx * fx + fy * fy + fz * fz;
 
-    const drawQueueUncollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
-    const drawQueueCollected: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
-    const drawQueueFaded: { img: HTMLCanvasElement | HTMLImageElement; dx: number; dy: number; w: number; h: number }[] = [];
+    type QueueDrawItem = {
+      img: HTMLCanvasElement | HTMLImageElement;
+      icon: string;
+      mercX: number;
+      mercY: number;
+      dx: number;
+      dy: number;
+      w: number;
+      h: number;
+    };
+    const drawQueueUncollected: QueueDrawItem[] = [];
+    const drawQueueCollected: QueueDrawItem[] = [];
+    const drawQueueFaded: QueueDrawItem[] = [];
     const fallbackQueue: { x: number; y: number; r: number; collected: boolean }[] = [];
 
     const bounds = this.map.getBounds();
@@ -2178,12 +2192,22 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
               break;
             }
           }
+          const queueEntry: QueueDrawItem = {
+            img: cached,
+            icon: m.icon,
+            mercX: item.mercX,
+            mercY: item.mercY,
+            dx,
+            dy,
+            w: drawW,
+            h: drawH,
+          };
           if (overlapsLabel || (outsideFovea && foveaEffect === 'fade')) {
-            drawQueueFaded.push({ img: cached, dx, dy, w: drawW, h: drawH });
+            drawQueueFaded.push(queueEntry);
           } else if (item.collected) {
-            drawQueueCollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
+            drawQueueCollected.push(queueEntry);
           } else {
-            drawQueueUncollected.push({ img: cached, dx, dy, w: drawW, h: drawH });
+            drawQueueUncollected.push(queueEntry);
           }
           hits.push({
             marker: m,
@@ -2219,25 +2243,49 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       }
     }
 
-    if (drawQueueUncollected.length > 0) {
-      ctx.globalAlpha = 1;
-      for (let i = 0; i < drawQueueUncollected.length; i++) {
-        const d = drawQueueUncollected[i];
-        ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
-      }
-    }
-    if (drawQueueCollected.length > 0) {
-      ctx.globalAlpha = 0.35;
-      for (let i = 0; i < drawQueueCollected.length; i++) {
-        const d = drawQueueCollected[i];
-        ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
-      }
-    }
-    if (drawQueueFaded.length > 0) {
-      ctx.globalAlpha = 0.25;
+    const use3dBillboards =
+      (this.tracking.is3DMode() || pitch > 0.01) &&
+      !!this.native3dLayer &&
+      !!this.map.getLayer(this.native3dLayer.id);
+
+    if (use3dBillboards) {
+      const billboards: MarkerBillboardItem[] = [];
       for (let i = 0; i < drawQueueFaded.length; i++) {
         const d = drawQueueFaded[i];
-        ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+        billboards.push({ mercX: d.mercX, mercY: d.mercY, w: d.w, h: d.h, alpha: 0.25, icon: d.icon, img: d.img });
+      }
+      for (let i = 0; i < drawQueueCollected.length; i++) {
+        const d = drawQueueCollected[i];
+        billboards.push({ mercX: d.mercX, mercY: d.mercY, w: d.w, h: d.h, alpha: 0.35, icon: d.icon, img: d.img });
+      }
+      for (let i = 0; i < drawQueueUncollected.length; i++) {
+        const d = drawQueueUncollected[i];
+        billboards.push({ mercX: d.mercX, mercY: d.mercY, w: d.w, h: d.h, alpha: 1, icon: d.icon, img: d.img });
+      }
+      this.native3dLayer!.setMarkerBillboards(billboards, width, height);
+      this.map.triggerRepaint();
+    } else {
+      this.native3dLayer?.setMarkerBillboards([], width, height);
+      if (drawQueueUncollected.length > 0) {
+        ctx.globalAlpha = 1;
+        for (let i = 0; i < drawQueueUncollected.length; i++) {
+          const d = drawQueueUncollected[i];
+          ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+        }
+      }
+      if (drawQueueCollected.length > 0) {
+        ctx.globalAlpha = 0.35;
+        for (let i = 0; i < drawQueueCollected.length; i++) {
+          const d = drawQueueCollected[i];
+          ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+        }
+      }
+      if (drawQueueFaded.length > 0) {
+        ctx.globalAlpha = 0.25;
+        for (let i = 0; i < drawQueueFaded.length; i++) {
+          const d = drawQueueFaded[i];
+          ctx.drawImage(d.img, d.dx, d.dy, d.w, d.h);
+        }
       }
     }
     if (fallbackQueue.length > 0) {
