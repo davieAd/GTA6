@@ -421,51 +421,43 @@ export class Native3DService {
     };
 
     const markerViewport = new THREE.Vector2(1280, 720);
-    const makeMarkerMaterial = (alphaMul: number, depthFunc: THREE.DepthModes) =>
-      new THREE.ShaderMaterial({
-        uniforms: {
-          uAtlas: { value: atlasTex },
-          uViewport: { value: markerViewport },
-          uAlphaMul: { value: alphaMul },
-        },
-        vertexShader: /* glsl */ `
-          attribute vec2 aCorner;
-          attribute vec2 aSize;
-          attribute float aAlpha;
-          uniform vec2 uViewport;
-          varying vec2 vUv;
-          varying float vAlpha;
-          void main() {
-            vUv = uv;
-            vAlpha = aAlpha;
-            vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            clip.xy += (aCorner * aSize / max(uViewport, vec2(1.0))) * clip.w;
-            clip.z -= 0.0002 * clip.w;
-            gl_Position = clip;
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform sampler2D uAtlas;
-          uniform float uAlphaMul;
-          varying vec2 vUv;
-          varying float vAlpha;
-          void main() {
-            vec4 tex = texture2D(uAtlas, vUv);
-            float a = tex.a * vAlpha * uAlphaMul;
-            if (a < 0.02) discard;
-            gl_FragColor = vec4(tex.rgb, a);
-          }
-        `,
-        transparent: true,
-        depthTest: true,
-        depthWrite: false,
-        depthFunc,
-        side: THREE.DoubleSide,
-      });
-    const markerMaterial = makeMarkerMaterial(1.0, THREE.LessEqualDepth);
-    const markerOccludedMaterial = makeMarkerMaterial(0.35, THREE.GreaterDepth);
+    const markerMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uAtlas: { value: atlasTex },
+        uViewport: { value: markerViewport },
+      },
+      vertexShader: /* glsl */ `
+        attribute vec2 aCorner;
+        attribute vec2 aSize;
+        attribute float aAlpha;
+        uniform vec2 uViewport;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vUv = uv;
+          vAlpha = aAlpha;
+          vec4 clip = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          clip.xy += (aCorner * aSize / max(uViewport, vec2(1.0))) * clip.w;
+          gl_Position = clip;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uAtlas;
+        varying vec2 vUv;
+        varying float vAlpha;
+        void main() {
+          vec4 tex = texture2D(uAtlas, vUv);
+          float a = tex.a * vAlpha;
+          if (a < 0.02) discard;
+          gl_FragColor = vec4(tex.rgb, a);
+        }
+      `,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
     let markerMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
-    let markerOccludedMesh: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
     let markerCapacity = 0;
     const debugRoadMaterial = new THREE.LineBasicMaterial({
       vertexColors: true,
@@ -951,9 +943,6 @@ export class Native3DService {
             markerMesh.geometry.setDrawRange(0, 0);
             markerMesh.visible = false;
           }
-          if (markerOccludedMesh) {
-            markerOccludedMesh.visible = false;
-          }
           return;
         }
 
@@ -961,9 +950,6 @@ export class Native3DService {
           if (markerMesh) {
             scene.remove(markerMesh);
             markerMesh.geometry.dispose();
-          }
-          if (markerOccludedMesh) {
-            scene.remove(markerOccludedMesh);
           }
           markerCapacity = Math.max(1024, Math.ceil(count * 1.25));
           const vCount = markerCapacity * 4;
@@ -989,11 +975,6 @@ export class Native3DService {
           markerMesh.frustumCulled = false;
           markerMesh.renderOrder = 10;
           scene.add(markerMesh);
-
-          markerOccludedMesh = new THREE.Mesh(geo, markerOccludedMaterial);
-          markerOccludedMesh.frustumCulled = false;
-          markerOccludedMesh.renderOrder = 11;
-          scene.add(markerOccludedMesh);
         }
 
         const geo = markerMesh.geometry;
@@ -1056,7 +1037,6 @@ export class Native3DService {
         alphaAttr.needsUpdate = true;
         geo.setDrawRange(0, drawn * 6);
         markerMesh.visible = drawn > 0;
-        if (markerOccludedMesh) markerOccludedMesh.visible = drawn > 0;
       },
       dispose() {
         internalAbort.abort();
@@ -1086,9 +1066,7 @@ export class Native3DService {
         debugRoadMaterial.dispose();
         markerMesh?.geometry.dispose();
         markerMesh = null;
-        markerOccludedMesh = null;
         markerMaterial.dispose();
-        markerOccludedMaterial.dispose();
         atlasTex.dispose();
         atlasSlots.clear();
         scene.clear();
