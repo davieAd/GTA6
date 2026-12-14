@@ -246,11 +246,11 @@ export class GpsService {
     ];
   }
 
-  /** Simplifies jagged grid staircases (RDP ~12m) and applies 2 Chaikin corner-cutting passes. */
+  /** Simplifies grid staircases (RDP ~8m) and fillets only near corners (max 12m radius) so straight roads stay straight. */
   private smoothPath3d(raw: [number, number, number][]): [number, number, number][] {
     if (raw.length <= 2) return raw;
 
-    // 1. Light Ramer-Douglas-Peucker simplification (10m tolerance in world space)
+    // 1. Ramer-Douglas-Peucker simplification (8m tolerance in world space)
     const worldPts = raw.map(([lng, lat, z]) => {
       const [x, y] = lngLatToGameWorld(lng, lat);
       return { lng, lat, x, y, z };
@@ -260,7 +260,7 @@ export class GpsService {
     keep[0] = 1;
     keep[worldPts.length - 1] = 1;
     const stack: [number, number][] = [[0, worldPts.length - 1]];
-    const tolSq = 10 * 10;
+    const tolSq = 8 * 8;
 
     while (stack.length > 0) {
       const [a, b] = stack.pop()!;
@@ -297,33 +297,69 @@ export class GpsService {
       }
     }
 
-    let pts: [number, number, number][] = [];
+    const simplified: typeof worldPts = [];
     for (let i = 0; i < worldPts.length; i++) {
-      if (keep[i]) pts.push([worldPts[i].lng, worldPts[i].lat, worldPts[i].z]);
+      if (keep[i]) simplified.push(worldPts[i]);
+    }
+    if (simplified.length <= 2) {
+      return simplified.map((p) => [p.lng, p.lat, p.z]);
     }
 
-    // 2. Two passes of Chaikin corner-cutting (keeping endpoints fixed)
-    for (let pass = 0; pass < 2; pass++) {
-      if (pts.length <= 2) break;
-      const next: [number, number, number][] = [pts[0]];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const p0 = pts[i];
-        const p1 = pts[i + 1];
-        next.push([
-          p0[0] * 0.75 + p1[0] * 0.25,
-          p0[1] * 0.75 + p1[1] * 0.25,
-          p0[2] * 0.75 + p1[2] * 0.25,
-        ]);
-        next.push([
-          p0[0] * 0.25 + p1[0] * 0.75,
-          p0[1] * 0.25 + p1[1] * 0.75,
-          p0[2] * 0.25 + p1[2] * 0.75,
+    // 2. Bounded-radius corner filleting (only smooths within ~12m of corners)
+    const maxFilletMeters = 12;
+    const out: [number, number, number][] = [[simplified[0].lng, simplified[0].lat, simplified[0].z]];
+
+    for (let i = 1; i < simplified.length - 1; i++) {
+      const prev = simplified[i - 1];
+      const curr = simplified[i];
+      const next = simplified[i + 1];
+
+      const v1x = prev.x - curr.x;
+      const v1y = prev.y - curr.y;
+      const d1 = Math.hypot(v1x, v1y);
+
+      const v2x = next.x - curr.x;
+      const v2y = next.y - curr.y;
+      const d2 = Math.hypot(v2x, v2y);
+
+      if (d1 < 2 || d2 < 2) {
+        out.push([curr.lng, curr.lat, curr.z]);
+        continue;
+      }
+
+      const cosAngle = (v1x * v2x + v1y * v2y) / (d1 * d2);
+      // Nearly straight (< ~10 deg turn): keep straight without fillet
+      if (cosAngle < -0.985) {
+        out.push([curr.lng, curr.lat, curr.z]);
+        continue;
+      }
+
+      const r = Math.min(maxFilletMeters, d1 * 0.3, d2 * 0.3);
+      const t1 = r / d1;
+      const t2 = r / d2;
+
+      const q1Lng = curr.lng + (prev.lng - curr.lng) * t1;
+      const q1Lat = curr.lat + (prev.lat - curr.lat) * t1;
+      const q1Z = curr.z + (prev.z - curr.z) * t1;
+
+      const q2Lng = curr.lng + (next.lng - curr.lng) * t2;
+      const q2Lat = curr.lat + (next.lat - curr.lat) * t2;
+      const q2Z = curr.z + (next.z - curr.z) * t2;
+
+      const steps = 4;
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const omt = 1 - u;
+        out.push([
+          omt * omt * q1Lng + 2 * omt * u * curr.lng + u * u * q2Lng,
+          omt * omt * q1Lat + 2 * omt * u * curr.lat + u * u * q2Lat,
+          omt * omt * q1Z + 2 * omt * u * curr.z + u * u * q2Z,
         ]);
       }
-      next.push(pts[pts.length - 1]);
-      pts = next;
     }
 
-    return pts;
+    const last = simplified[simplified.length - 1];
+    out.push([last.lng, last.lat, last.z]);
+    return out;
   }
 }
