@@ -2493,11 +2493,34 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     if (!this.map) return;
 
     const is3d = this.tracking.is3DMode() && !!this.native3dLayer;
+    const totalDist = Math.max(30, this.gps.routeDistanceMeters());
+    const fadeStop = Math.min(0.18, Math.max(0.005, 28 / totalDist));
+
     if (this.map.getLayer('gps-route-glow')) {
       this.map.setLayoutProperty('gps-route-glow', 'visibility', is3d ? 'none' : 'visible');
+      if (!is3d) {
+        this.map.setPaintProperty('gps-route-glow', 'line-gradient', [
+          'interpolate',
+          ['linear'],
+          ['line-progress'],
+          0, 'rgba(56, 189, 248, 0.0)',
+          fadeStop, 'rgba(56, 189, 248, 0.26)',
+          1, 'rgba(14, 165, 233, 0.28)',
+        ]);
+      }
     }
     if (this.map.getLayer('gps-route-line')) {
       this.map.setLayoutProperty('gps-route-line', 'visibility', is3d ? 'none' : 'visible');
+      if (!is3d) {
+        this.map.setPaintProperty('gps-route-line', 'line-gradient', [
+          'interpolate',
+          ['linear'],
+          ['line-progress'],
+          0, 'rgba(56, 189, 248, 0.0)',
+          fadeStop, 'rgba(56, 189, 248, 0.88)',
+          1, 'rgba(14, 165, 233, 0.92)',
+        ]);
+      }
     }
     if (this.map.getLayer('gps-offroad-line')) {
       this.map.setLayoutProperty('gps-offroad-line', 'visibility', is3d ? 'none' : 'visible');

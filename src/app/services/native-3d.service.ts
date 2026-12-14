@@ -377,16 +377,20 @@ export class Native3DService {
       uniforms: {},
       vertexShader: /* glsl */ `
         attribute float aProgress;
+        attribute float aDist;
         varying float vProgress;
+        varying float vDist;
         void main() {
           vProgress = aProgress;
+          vDist = aDist;
           gl_Position = projectionMatrix * vec4(position, 1.0);
         }
       `,
       fragmentShader: /* glsl */ `
         varying float vProgress;
+        varying float vDist;
         void main() {
-          float alpha = smoothstep(0.0, 0.08, vProgress) * 0.84;
+          float alpha = smoothstep(0.0, 28.0, vDist) * 0.84;
           vec3 col = mix(vec3(0.22, 0.74, 0.97), vec3(0.055, 0.647, 0.914), vProgress);
           gl_FragColor = vec4(col, alpha);
         }
@@ -733,6 +737,7 @@ export class Native3DService {
           const halfWidth = 3.8;
           const positions = new Float32Array(n * 2 * 3);
           const progress = new Float32Array(n * 2);
+          const distAttr = new Float32Array(n * 2);
           const indices: number[] = [];
 
           for (let i = 0; i < n; i++) {
@@ -761,6 +766,8 @@ export class Native3DService {
             const p = cumDist[i] * invTotal;
             progress[i * 2] = p;
             progress[i * 2 + 1] = p;
+            distAttr[i * 2] = cumDist[i];
+            distAttr[i * 2 + 1] = cumDist[i];
 
             if (i < n - 1) {
               const v0 = i * 2;
@@ -774,6 +781,7 @@ export class Native3DService {
           const geo = new THREE.BufferGeometry();
           geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
           geo.setAttribute('aProgress', new THREE.BufferAttribute(progress, 1));
+          geo.setAttribute('aDist', new THREE.BufferAttribute(distAttr, 1));
           geo.setIndex(indices);
           gpsMesh = new THREE.Mesh(geo, gpsMaterial);
           gpsMesh.frustumCulled = false;

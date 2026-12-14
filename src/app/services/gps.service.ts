@@ -49,21 +49,30 @@ export class GpsService {
     const zStartFallback = this.livePlayer.telemetry()?.z ?? 0;
 
     if (this.roadGraphLoaded() && this.nodes.length > 0) {
-      const roadPath = this.findShortestRoadPath(start, dest);
+      const playerZ = !this.manualStart() ? this.livePlayer.telemetry()?.z : undefined;
+      const roadPath = this.findShortestRoadPath(start, dest, playerZ);
       if (roadPath.length >= 2) {
         const smoothed = this.smoothPath3d(roadPath);
         const entry = smoothed[0];
         const exit = smoothed[smoothed.length - 1];
-        const startZ = this.manualStart() ? entry[2] : (this.livePlayer.telemetry()?.z ?? entry[2]);
+        const startZ = playerZ ?? entry[2];
         const offRoad: [[number, number, number], [number, number, number]][] = [];
-        const offRoadThresholdMeters = 28;
+        const offRoadThresholdMeters = 35;
 
-        if (worldDistanceMeters(start, [entry[0], entry[1]]) > offRoadThresholdMeters) {
+        const startDist = worldDistanceMeters(start, [entry[0], entry[1]]);
+        if (startDist > offRoadThresholdMeters) {
           offRoad.push([[start[0], start[1], startZ], entry]);
+        } else if (startDist > 1) {
+          smoothed.unshift([start[0], start[1], startZ]);
         }
-        if (worldDistanceMeters([exit[0], exit[1]], dest) > offRoadThresholdMeters) {
+
+        const destDist = worldDistanceMeters([exit[0], exit[1]], dest);
+        if (destDist > offRoadThresholdMeters) {
           offRoad.push([exit, [dest[0], dest[1], exit[2]]]);
+        } else if (destDist > 1) {
+          smoothed.push([dest[0], dest[1], exit[2]]);
         }
+
         return { onRoad: smoothed, offRoad };
       }
     }
@@ -186,25 +195,26 @@ export class GpsService {
     return cands.length > 0 ? this.nodes[cands[0].idx][2] : 0;
   }
 
-  private findNearestNodes(pt: [number, number], k: number): { idx: number; dist: number }[] {
-    const top: { idx: number; dist: number }[] = [];
+  private findNearestNodes(pt: [number, number], k: number, preferZ?: number): { idx: number; dist: number }[] {
+    const top: { idx: number; dist: number; score: number }[] = [];
     for (let i = 0; i < this.nodes.length; i++) {
       const n = this.nodes[i];
       const d = worldDistanceMeters(pt, [n[0], n[1]]);
+      const score = preferZ !== undefined ? d + Math.abs(n[2] - preferZ) * 3 : d;
       if (top.length < k) {
-        top.push({ idx: i, dist: d });
-        top.sort((a, b) => a.dist - b.dist);
-      } else if (d < top[k - 1].dist) {
-        top[k - 1] = { idx: i, dist: d };
-        top.sort((a, b) => a.dist - b.dist);
+        top.push({ idx: i, dist: d, score });
+        top.sort((a, b) => a.score - b.score);
+      } else if (score < top[k - 1].score) {
+        top[k - 1] = { idx: i, dist: d, score };
+        top.sort((a, b) => a.score - b.score);
       }
     }
-    return top;
+    return top.map(({ idx, dist }) => ({ idx, dist }));
   }
 
   /** Multi-candidate A* evaluating top-4 nearest entry/exit nodes to guarantee shortest total route. */
-  private findShortestRoadPath(start: [number, number], dest: [number, number]): [number, number, number][] {
-    const startCands = this.findNearestNodes(start, 4);
+  private findShortestRoadPath(start: [number, number], dest: [number, number], playerZ?: number): [number, number, number][] {
+    const startCands = this.findNearestNodes(start, 4, playerZ);
     const goalCands = this.findNearestNodes(dest, 4);
     if (startCands.length === 0 || goalCands.length === 0) return [];
 
