@@ -66,6 +66,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly livePlayer = inject(LivePlayerService);
   readonly gps = inject(GpsService);
   readonly gpsDebugRoads = signal<boolean>(false);
+  readonly gpsDebugLogs = signal<boolean>(false);
   private readonly saveParser = inject(SaveParserService);
   private readonly native3d = inject(Native3DService);
   private readonly ngZone = inject(NgZone);
@@ -2663,7 +2664,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
 
     this.syncGpsMarker3dHeights();
 
-    if (this.gps.hasActiveRoute()) {
+    if (this.gpsDebugLogs() && this.gps.hasActiveRoute()) {
       const b = this.map.getBounds();
       this.gps.logDiagnostics(b.getWest(), b.getSouth(), b.getEast(), b.getNorth(), is3d);
     }
