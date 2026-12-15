@@ -684,30 +684,53 @@
           @if (activeLeftTab() !== 'settings' && activeLeftTab() !== 'about' && activeLeftTab() !== 'mod') {
           <!-- Bulk Actions & Search -->
           <div class="pb-2.5 border-b border-white/15 space-y-2">
-            <div class="grid grid-cols-3 gap-1.5">
+            <div class="grid grid-cols-4 gap-1.5">
               <button
                 type="button"
                 (click)="showAllCategories()"
-                class="px-2 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer"
+                class="px-1.5 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer truncate"
               >
                 {{ i18n.t('ui.menu.show_all', undefined, 'Show all') }}
               </button>
               <button
                 type="button"
                 (click)="tracking.hideAllCategories()"
-                class="px-2 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer"
+                class="px-1.5 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer truncate"
               >
                 {{ i18n.t('ui.menu.hide_all', undefined, 'Hide all') }}
               </button>
               <button
                 type="button"
+                role="switch"
+                [attr.aria-checked]="tracking.hideCollected()"
                 (click)="tracking.setHideCollected(!tracking.hideCollected())"
-                class="px-2 py-1.5 rounded-[2px] text-[11px] font-medium transition cursor-pointer"
-                [class.bg-[#7dd3fc]]="tracking.hideCollected()"
-                [class.text-white]="tracking.hideCollected()"
+                class="relative px-1.5 py-1.5 rounded-[2px] border text-[11px] font-medium transition cursor-pointer flex items-center justify-center"
+                [class.border-emerald-400]="tracking.hideCollected()"
+                [class.bg-emerald-500/15]="tracking.hideCollected()"
+                [class.text-emerald-200]="tracking.hideCollected()"
+                [class.border-white/10]="!tracking.hideCollected()"
                 [class.bg-white/8]="!tracking.hideCollected()"
+                [class.hover:bg-white/15]="!tracking.hideCollected()"
               >
-                {{ tracking.hideCollected() ? 'Hiding Done' : 'Hide Done' }}
+                <span class="truncate">Hide Done</span>
+                @if (tracking.hideCollected()) {
+                  <span
+                    class="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-[2px] bg-emerald-500 text-black flex items-center justify-center pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    <svg class="w-2.5 h-2.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3.5 8.5 6.5 11.5 12.5 4.5"></polyline>
+                    </svg>
+                  </span>
+                }
+              </button>
+              <button
+                type="button"
+                (click)="tracking.resetFilters()"
+                class="px-1.5 py-1.5 rounded-[2px] bg-white/8 hover:bg-white/15 text-[11px] font-medium transition cursor-pointer truncate"
+                title="Reset filters to default"
+              >
+                {{ i18n.t('ui.menu.reset_filters', undefined, 'Reset') }}
               </button>
             </div>
 

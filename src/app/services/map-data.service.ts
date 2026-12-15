@@ -309,6 +309,7 @@ export class MapDataService {
         seenMarkersByCat.set(rawCat.key, seen);
       }
 
+      const isRepeatableRobbery = groupKey === 'robberies';
       const mappedMarkers: MapMarker[] = [];
       for (const m of rawCat.markers) {
         if (m['hidden'] || seen.has(m.key)) continue;
@@ -345,7 +346,7 @@ export class MapDataService {
           z: m.z,
           lng,
           lat,
-          collectible: m.collectible ?? rawCat.collectible ?? false,
+          collectible: isRepeatableRobbery ? false : (m.collectible ?? rawCat.collectible ?? false),
           screenshot: m.screenshot,
           checklistKeys: Array.isArray(m.checklist) ? m.checklist : undefined,
         });
@@ -357,7 +358,7 @@ export class MapDataService {
         if (!existing.collectionSize && rawCat.collectionSize) {
           existing.collectionSize = rawCat.collectionSize;
         }
-        if (rawCat.collectible) existing.collectible = true;
+        if (!isRepeatableRobbery && rawCat.collectible) existing.collectible = true;
       } else if (mappedMarkers.length > 0) {
         catsByKey.set(rawCat.key, {
           key: rawCat.key,
@@ -365,7 +366,7 @@ export class MapDataService {
           sectionKey: section,
           label: catLabel,
           icon: catIcon,
-          collectible: rawCat.collectible ?? false,
+          collectible: isRepeatableRobbery ? false : (rawCat.collectible ?? false),
           collectionSize: rawCat.collectionSize,
           markers: mappedMarkers,
           defaultVisible,

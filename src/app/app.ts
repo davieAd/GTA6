@@ -42,6 +42,7 @@ import { PROGRESS_CARDS } from './features/progress/progress-cards.config';
 import { SaveEditComponent } from './features/save-edit/save-edit.component';
 import { TrackingService } from './services/tracking.service';
 import { LivePlayerService } from './services/live-player.service';
+import { SaveWatchService } from './services/save-watch.service';
 import { GpsService } from './services/gps.service';
 import {
   GTAVI_MAP_CONFIG,
@@ -65,6 +66,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   readonly mapData = inject(MapDataService);
   readonly tracking = inject(TrackingService);
   readonly livePlayer = inject(LivePlayerService);
+  readonly saveWatch = inject(SaveWatchService);
   readonly gps = inject(GpsService);
   readonly gpsDebugRoads = signal<boolean>(false);
   readonly gpsDebugLogs = signal<boolean>(false);
@@ -567,6 +569,20 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       if (!this.mapLoaded()) return;
       this.tracking.is3DMode();
       this.syncGpsToMap();
+    });
+
+    effect(() => {
+      const evt = this.saveWatch.lastAutoUpdate();
+      if (!evt) return;
+      const changes = evt.added + evt.removed;
+      const suffix = changes > 0 ? ` (+${evt.added} / -${evt.removed})` : '';
+      this.showToast(`Save auto-updated: ${evt.displayName}${suffix}`, false);
+    });
+
+    effect(() => {
+      const err = this.saveWatch.lastError();
+      if (!err) return;
+      this.showToast(err, true);
     });
 
     effect(() => {
@@ -1787,7 +1803,8 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       const catMatches = searchQ ? cat.label.toLowerCase().includes(searchQ) : false;
       if (!searchQ && !visibleCats.has(cat.key)) continue;
       for (const m of cat.markers) {
-        if (hideCollected && collected[m.key]) continue;
+        const isCollected = cat.groupKey !== 'robberies' && !!collected[m.key];
+        if (hideCollected && isCollected) continue;
         if (
           searchQ &&
           !catMatches &&
@@ -1842,7 +1859,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
             lat += Math.sin(angle) * offsetRadius;
           }
           const categoryLabel = catLabelMap.get(m.categoryKey) ?? '';
-          const isCollected = !!collected[m.key];
+          const isCollected = m.groupKey !== 'robberies' && !!collected[m.key];
           const merc = maplibregl.MercatorCoordinate.fromLngLat([lng, lat]);
           renderItems.push({ marker: m, lng, lat, mercX: merc.x, mercY: merc.y, categoryLabel, collected: isCollected });
           features.push({
@@ -1864,7 +1881,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     } else {
       for (const m of activeMarkers) {
         const categoryLabel = catLabelMap.get(m.categoryKey) ?? '';
-        const isCollected = !!collected[m.key];
+        const isCollected = m.groupKey !== 'robberies' && !!collected[m.key];
         const merc = maplibregl.MercatorCoordinate.fromLngLat([m.lng, m.lat]);
         renderItems.push({
           marker: m,

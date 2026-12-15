@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { aes256CtrCrypt } from './asav-crypto';
 import {
   CharacterSaveProfile,
   SaveCountEntry,
@@ -211,13 +212,10 @@ export class SaveParserService {
       throw new Error('ASAV save integrity check failed.');
     }
 
-    const key = await crypto.subtle.importKey('raw', ASAV_KEY, 'AES-CTR', false, ['decrypt']);
-    const decrypted = new Uint8Array(
-      await crypto.subtle.decrypt(
-        { name: 'AES-CTR', counter: ASAV_COUNTER, length: 128 },
-        key,
-        new Uint8Array(bytes.subarray(ASAV_HEADER_SIZE, -32))
-      )
+    const decrypted = await aes256CtrCrypt(
+      ASAV_KEY,
+      ASAV_COUNTER,
+      bytes.subarray(ASAV_HEADER_SIZE, -32)
     );
     const pad = decrypted[decrypted.length - 1];
     this.fail(pad >= 1 && pad <= 16 && decrypted.subarray(-pad).every((x) => x === pad));
@@ -601,12 +599,9 @@ export class SaveParserService {
 
     for (const [cat, entries] of Object.entries(idx.robberies)) {
       for (const [key, id] of Object.entries(entries)) {
-        const cnt = robberyCounts.get('5b5eeffe/' + id);
+        // Repeatable robberies stay active on the map and are never marked as "done".
+        markers.set(key, false);
         const mask = robberyMasks.get(id);
-        const maskHit = mask !== undefined && (mask & 3584) !== 0;
-        if (maskHit || (cnt !== undefined && cnt >= 0)) {
-          record(markers, key, cat, id, maskHit || (cnt ?? 0) > 0);
-        }
         if (mask !== undefined) {
           for (const target of idx.robberyTargets[key] ?? []) {
             record(

@@ -577,6 +577,15 @@ export class TrackingService {
     this.updateActiveProfile((p) => ({ ...p, visibleCategories: [] }));
   }
 
+  resetFilters(): void {
+    this.searchQuery.set('');
+    this.updateActiveProfile((p) => ({
+      ...p,
+      visibleCategories: [...this.defaultVisibleKeys],
+      hideCollected: false,
+    }));
+  }
+
   toggleGroupCategories(categoryKeys: string[]): void {
     const vis = this.visibleCategoriesSet();
     const allVisible = categoryKeys.every((k) => vis.has(k));

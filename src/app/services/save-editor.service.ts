@@ -6,6 +6,7 @@ import {
   ASAV_HMAC_OUTER,
   ASAV_KEY,
   MAX_SAVE_BYTES,
+  aes256CtrCrypt,
   encodeLz4Block,
   hashAsavHeader,
   resumeSha256,
@@ -168,13 +169,10 @@ export class SaveEditorService {
       throw new Error('ASAV save integrity check failed.');
     }
 
-    const key = await crypto.subtle.importKey('raw', ASAV_KEY, 'AES-CTR', false, ['decrypt']);
-    const decrypted = new Uint8Array(
-      await crypto.subtle.decrypt(
-        { name: 'AES-CTR', counter: ASAV_COUNTER, length: 128 },
-        key,
-        new Uint8Array(bytes.subarray(ASAV_HEADER_SIZE, -32))
-      )
+    const decrypted = await aes256CtrCrypt(
+      ASAV_KEY,
+      ASAV_COUNTER,
+      bytes.subarray(ASAV_HEADER_SIZE, -32)
     );
     const pad = decrypted[decrypted.length - 1];
     const jsav = this.expandLz4Block(
@@ -444,14 +442,7 @@ export class SaveEditorService {
     padded.set(compressed, 0);
     padded.fill(pad, compressed.length);
 
-    const key = await crypto.subtle.importKey('raw', ASAV_KEY, 'AES-CTR', false, ['encrypt']);
-    const encrypted = new Uint8Array(
-      await crypto.subtle.encrypt(
-        { name: 'AES-CTR', counter: ASAV_COUNTER, length: 128 },
-        key,
-        padded
-      )
-    );
+    const encrypted = await aes256CtrCrypt(ASAV_KEY, ASAV_COUNTER, padded);
 
     const totalLen = ASAV_HEADER_SIZE + encrypted.length + 32;
     const out = new Uint8Array(totalLen);

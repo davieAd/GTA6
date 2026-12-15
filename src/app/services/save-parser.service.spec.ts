@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ASAV_COUNTER, ASAV_KEY, aes256CtrCryptSync } from './asav-crypto';
 import { SaveParserService } from './save-parser.service';
 
 describe('SaveParserService', () => {
@@ -28,5 +29,24 @@ describe('SaveParserService', () => {
     await expect(service.parseSaveBytes(fakeAsav, '0')).rejects.toThrow(
       'ASAV header checksum mismatch.'
     );
+  });
+
+  it('pure-JS AES-256-CTR matches WebCrypto AES-CTR for multi-block payloads', async () => {
+    const sample = new Uint8Array(53);
+    for (let i = 0; i < sample.length; i++) sample[i] = (i * 17 + 5) & 0xff;
+
+    const jsEncrypted = aes256CtrCryptSync(ASAV_KEY, ASAV_COUNTER, sample);
+    const key = await crypto.subtle.importKey('raw', ASAV_KEY, 'AES-CTR', false, ['encrypt']);
+    const webEncrypted = new Uint8Array(
+      await crypto.subtle.encrypt(
+        { name: 'AES-CTR', counter: ASAV_COUNTER, length: 128 },
+        key,
+        sample
+      )
+    );
+
+    expect(Array.from(jsEncrypted)).toEqual(Array.from(webEncrypted));
+    const jsDecrypted = aes256CtrCryptSync(ASAV_KEY, ASAV_COUNTER, jsEncrypted);
+    expect(Array.from(jsDecrypted)).toEqual(Array.from(sample));
   });
 });
