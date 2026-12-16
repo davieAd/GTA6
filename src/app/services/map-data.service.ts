@@ -395,10 +395,14 @@ export class MapDataService {
         groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
       const isHelicopter = groupKey === 'native_vehicle_helicopters';
       const isMotorbike = groupKey === 'native_vehicle_motorbikes';
+      const isPlane = groupKey === 'native_vehicle_planes';
+      const isBoat = groupKey === 'native_vehicle_boats';
       const resolveVehicleIcon = (icon: string): string => {
         if (!isNormalVehicle || icon !== 'standout_vehicles_blip') return icon;
         if (isHelicopter) return 'blip_helicopter';
         if (isMotorbike) return 'blip_motorcycle';
+        if (isPlane) return 'blip_plane';
+        if (isBoat) return 'blip_boat';
         return 'blip_car';
       };
       const rawCatIcon = rawCat.icon ?? i18nKey;
@@ -420,7 +424,7 @@ export class MapDataService {
 
         const [lng, lat] = gameWorldToLngLat(m.x, m.y);
         const mI18nKey = m.i18nKey ?? rawCat.markerNameI18nKey ?? m.key;
-        const title = this.i18n.t(`base.${mI18nKey}.name`, undefined, catLabel);
+        const title = this.i18n.t(`base.${mI18nKey}.name`, undefined, (m['title'] as string) || catLabel);
         const descKey = m.defaultDescriptionI18nKey ?? rawCat.defaultDescriptionI18nKey;
         let desc = '';
         if (this.i18n.has(`base.${mI18nKey}.description`)) {
@@ -429,6 +433,8 @@ export class MapDataService {
           desc = this.i18n.t(`base.${descKey}`);
         } else if (this.i18n.has(`base.${i18nKey}.description`)) {
           desc = this.i18n.t(`base.${i18nKey}.description`);
+        } else if (typeof m['description'] === 'string' && m['description']) {
+          desc = m['description'];
         }
 
         const rawIcon = resolveVehicleIcon((m.icon ?? catIconRaw) as string);
