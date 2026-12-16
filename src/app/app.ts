@@ -325,8 +325,39 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
     return `${h}:${m} ${ampm}`;
   }
   readonly vehicleSearch = signal<string>('');
+  readonly wildlifeSearch = signal<string>('');
   readonly selectedWildlifeKey = signal<string | null>(null);
   readonly wildlifeCount = signal<number>(0);
+  private selectedWildlifeCoords: [number, number][] = [];
+
+  readonly filteredWildlifeGroups = computed(() => {
+    const q = this.wildlifeSearch().trim().toLowerCase();
+    const groups = this.mapData.wildlifeGroups();
+    if (!q) return groups;
+
+    return groups
+      .map((wg) => {
+        if (wg.sets && wg.sets.length > 0) {
+          const sets = wg.sets
+            .map((s) => {
+              const setMatch =
+                s.badge.toLowerCase().includes(q) || s.title.toLowerCase().includes(q);
+              if (setMatch) return s;
+              const species = s.species.filter((sp) => sp.label.toLowerCase().includes(q));
+              return species.length > 0 ? { ...s, species } : null;
+            })
+            .filter((s): s is NonNullable<typeof s> => s !== null);
+          if (sets.length === 0) return null;
+          const species = sets.flatMap((s) => s.species);
+          return { ...wg, sets, species };
+        }
+
+        if (wg.label.toLowerCase().includes(q)) return wg;
+        const species = wg.species.filter((sp) => sp.label.toLowerCase().includes(q));
+        return species.length > 0 ? { ...wg, species } : null;
+      })
+      .filter((wg): wg is NonNullable<typeof wg> => wg !== null);
+  });
 
   // Selected Marker / Hover
   readonly selectedMarker = signal<MapMarker | null>(null);
@@ -1519,11 +1550,11 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       id: 'wildlife-points',
       type: 'circle',
       source: 'wildlife-source',
-      minzoom: 12,
+      minzoom: 9.2,
       paint: {
-        'circle-radius': 4,
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.2, 3.5, 13.5, 5.5],
         'circle-color': '#38bdf8',
-        'circle-stroke-width': 1,
+        'circle-stroke-width': 1.5,
         'circle-stroke-color': '#0f172a',
       },
     });
@@ -3794,20 +3825,54 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Wildlife Selection
+  clearSelectedWildlife(): void {
+    this.selectedWildlifeKey.set(null);
+    this.wildlifeCount.set(0);
+    this.selectedWildlifeCoords = [];
+    const src = this.map?.getSource('wildlife-source') as maplibregl.GeoJSONSource | undefined;
+    src?.setData({ type: 'FeatureCollection', features: [] });
+  }
+
+  focusSelectedWildlife(): void {
+    if (!this.map || this.selectedWildlifeCoords.length === 0) return;
+    if (this.selectedWildlifeCoords.length === 1) {
+      this.map.flyTo({
+        center: this.selectedWildlifeCoords[0],
+        zoom: Math.max(this.map.getZoom(), 12.8),
+        duration: 650,
+      });
+      return;
+    }
+    let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+    for (const [lng, lat] of this.selectedWildlifeCoords) {
+      if (lng < minLng) minLng = lng;
+      if (lat < minLat) minLat = lat;
+      if (lng > maxLng) maxLng = lng;
+      if (lat > maxLat) maxLat = lat;
+    }
+    this.map.fitBounds(
+      [
+        [minLng, minLat],
+        [maxLng, maxLat],
+      ],
+      { padding: 90, maxZoom: 13.2, duration: 650 }
+    );
+  }
+
   async selectWildlife(speciesKey: string): Promise<void> {
     if (!this.map) return;
     const src = this.map.getSource('wildlife-source') as maplibregl.GeoJSONSource | undefined;
     if (!src) return;
 
     if (this.selectedWildlifeKey() === speciesKey) {
-      this.selectedWildlifeKey.set(null);
-      this.wildlifeCount.set(0);
-      src.setData({ type: 'FeatureCollection', features: [] });
+      this.clearSelectedWildlife();
       return;
     }
 
     this.selectedWildlifeKey.set(speciesKey);
     const coords = await this.mapData.loadWildlifeSpecies(speciesKey);
+    if (this.selectedWildlifeKey() !== speciesKey) return;
+    this.selectedWildlifeCoords = coords;
     this.wildlifeCount.set(coords.length);
     src.setData({
       type: 'FeatureCollection',
@@ -3817,6 +3882,7 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
         properties: {},
       })),
     });
+    this.focusSelectedWildlife();
   }
 
   // Sidebar Category Helpers

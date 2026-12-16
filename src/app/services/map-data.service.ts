@@ -8,10 +8,111 @@ import {
   RawCategory,
   RegionItem,
   WildlifeGroup,
+  WildlifeHuntingSet,
+  WildlifeSpecies,
 } from '../models/gtavi-map.model';
 import { gameWorldToLngLat } from '../utils/coordinates';
 import { BlipIconService } from './blip-icon.service';
 import { I18nService } from './i18n.service';
+
+export const BRET_HUNTING_SETS: { id: string; badge: string; title: string; species: string[] }[] = [
+  {
+    id: 'hunting-1',
+    badge: 'Hunting 1',
+    title: 'Adrenal Glands and Venison',
+    species: ['deer_whitetailed'],
+  },
+  {
+    id: 'hunting-2',
+    badge: 'Hunting 2',
+    title: 'Hog Endocrine Glands',
+    species: ['turkey_wild_male_rare_white', 'skunk_easternspotted', 'boar_wild'],
+  },
+  {
+    id: 'hunting-3',
+    badge: 'Hunting 3',
+    title: 'Cane Toad Venom Glands',
+    species: ['toad_cane', 'nutria', 'monitor_nile'],
+  },
+  {
+    id: 'hunting-4',
+    badge: 'Hunting 4',
+    title: 'Rattlesnake Venom and an Armadillo Shell',
+    species: ['fox_americanred_rare_golden', 'snake_easterndiamondbackrattle', 'armadillo_ninebanded'],
+  },
+  {
+    id: 'hunting-5',
+    badge: 'Hunting 5',
+    title: 'Black Fur and Predator Glands',
+    species: ['coyote_rare_black', 'fox_gray_rare_black', 'panther_florida_rare_black'],
+  },
+  {
+    id: 'hunting-6',
+    badge: 'Hunting 6',
+    title: 'Crocodile Meat and Cottonmouth Glands',
+    species: ['crocodile_american', 'snake_cottonmouth', 'rabbit_marsh'],
+  },
+  {
+    id: 'hunting-7',
+    badge: 'Hunting 7',
+    title: 'White Fur and Feathers',
+    species: ['raccoon_northern_rare_albino', 'goose_canada', 'otter_river_rare_white'],
+  },
+  {
+    id: 'hunting-8',
+    badge: 'Hunting 8',
+    title: 'Boar Meat and Bear Meat',
+    species: ['opossum_virginia', 'boar_rare_spotted', 'bear_americanblack'],
+  },
+  {
+    id: 'hunting-9',
+    badge: 'Hunting 9',
+    title: 'Turtle Shells and Iguana Genes',
+    species: ['turtle_rare_gulfcoast', 'iguana_green_rare_blue', 'bobcat_florida_rare_black'],
+  },
+  {
+    id: 'hunting-10',
+    badge: 'Hunting 10',
+    title: 'Musk Glands and Gator Skin',
+    species: ['muskrat_roundtailed', 'alligator_rare_albino', 'duck_rare_colorful'],
+  },
+  {
+    id: 'hunting-11',
+    badge: 'Hunting 11',
+    title: 'Iguana Glands and Turtle Meat',
+    species: ['iguana_green_rare_red', 'turtle_softshell', 'deer_whitetailed_male_rare_piebald'],
+  },
+  {
+    id: 'hunting-12',
+    badge: 'Hunting 12',
+    title: 'Rare Pelts and Rarer Glands',
+    species: ['coyote_rare_northernsilver', 'rabbit_rare_whiteblack', 'caiman_spectacled_rare_albino'],
+  },
+  {
+    id: 'hunting-13',
+    badge: 'Hunting 13',
+    title: 'Snapmatic Panther',
+    species: ['panther_legendary'],
+  },
+  {
+    id: 'hunting-14',
+    badge: 'Hunting 14',
+    title: 'Snapmatic Coyote',
+    species: ['coyote_legendary'],
+  },
+  {
+    id: 'hunting-15',
+    badge: 'Hunting 15',
+    title: 'Snapmatic White Fox',
+    species: ['fox_legendary'],
+  },
+];
+
+// shortcut: rare variants without separate game dump files reuse shared parent spawn pools, upgrade if dedicated variant coordinates are dumped
+const SPECIES_FILE_FALLBACK: Record<string, string> = {
+  duck_rare_colorful: 'duck_mottled',
+  iguana_green_rare_red: 'iguana_green_rare_blue',
+};
 
 export const WILDLIFE_GROUP_DEFS: { key: string; species: string[] }[] = [
   {
@@ -274,7 +375,6 @@ export class MapDataService {
 
     this.rawCategories = fetched.flat();
     this.rebuildLocalizedData();
-    this.buildWildlifeGroups();
     this.loaded.set(true);
   }
 
@@ -294,9 +394,12 @@ export class MapDataService {
       const isNormalVehicle =
         groupKey.startsWith('native_vehicle') || rawCat.key.startsWith('native_vehicle_');
       const isHelicopter = groupKey === 'native_vehicle_helicopters';
+      const isMotorbike = groupKey === 'native_vehicle_motorbikes';
       const resolveVehicleIcon = (icon: string): string => {
         if (!isNormalVehicle || icon !== 'standout_vehicles_blip') return icon;
-        return isHelicopter ? 'blip_helicopter' : 'blip_car';
+        if (isHelicopter) return 'blip_helicopter';
+        if (isMotorbike) return 'blip_motorcycle';
+        return 'blip_car';
       };
       const rawCatIcon = rawCat.icon ?? i18nKey;
       const catIconRaw = resolveVehicleIcon(rawCatIcon);
@@ -378,25 +481,85 @@ export class MapDataService {
     const markersList = cats.flatMap((c) => c.markers);
     this.categories.set(cats);
     this.allMarkers.set(markersList);
+    this.buildWildlifeGroups();
+  }
+
+  private resolveSpeciesLabel(sp: string): string {
+    if (this.i18n.has(`ui.wildlife.${sp}`)) return this.i18n.t(`ui.wildlife.${sp}`);
+    if (this.i18n.has(`wildlife.${sp}.name`)) return this.i18n.t(`wildlife.${sp}.name`);
+    return this.i18n.t(`base.${sp}.name`);
+  }
+
+  private toWildlifeSpecies(sp: string, groupKey: string, note?: string): WildlifeSpecies {
+    return {
+      key: sp,
+      groupKey,
+      label: this.resolveSpeciesLabel(sp),
+      count: 0,
+      ...(note ? { note } : {}),
+    };
   }
 
   private buildWildlifeGroups(): void {
-    const groups: WildlifeGroup[] = WILDLIFE_GROUP_DEFS.map((def) => ({
-      key: def.key,
-      label: this.i18n.t(`ui.wildlife.groups.${def.key}`, undefined, def.key),
-      species: def.species.map((sp) => ({
-        key: sp,
-        groupKey: def.key,
-        label: this.i18n.t(`wildlife.${sp}.name`, undefined, this.i18n.t(`base.${sp}.name`)),
-        count: 0,
-      })),
-    }));
+    const groups: WildlifeGroup[] = WILDLIFE_GROUP_DEFS.map((def) => {
+      const species = def.species.map((sp) => this.toWildlifeSpecies(sp, def.key));
+      if (def.key !== 'hunting') {
+        return {
+          key: def.key,
+          label: this.i18n.t(`ui.wildlife.groups.${def.key}`, undefined, def.key),
+          species,
+        };
+      }
+
+      const assigned = new Set<string>();
+      const sets: WildlifeHuntingSet[] = BRET_HUNTING_SETS.map((s) => {
+        for (const sp of s.species) assigned.add(sp);
+        return {
+          id: s.id,
+          badge: s.badge,
+          title: s.title,
+          species: s.species.map((sp) =>
+            this.toWildlifeSpecies(sp, 'hunting', sp === 'deer_whitetailed' ? 'Buck & Doe' : undefined)
+          ),
+        };
+      });
+
+      const general = def.species.filter((sp) => !assigned.has(sp));
+      if (general.length > 0) {
+        sets.push({
+          id: 'hunting-general',
+          badge: 'General',
+          title: 'Other Hunting Animals',
+          species: general.map((sp) => this.toWildlifeSpecies(sp, 'hunting')),
+        });
+      }
+
+      // Ensure every species referenced across Bret's sets is also searchable in group.species
+      const allKeys = new Set(def.species);
+      const mergedSpecies = [...species];
+      for (const s of BRET_HUNTING_SETS) {
+        for (const sp of s.species) {
+          if (!allKeys.has(sp)) {
+            allKeys.add(sp);
+            mergedSpecies.push(this.toWildlifeSpecies(sp, 'hunting'));
+          }
+        }
+      }
+
+      return {
+        key: def.key,
+        label: this.i18n.t(`ui.wildlife.groups.${def.key}`, undefined, def.key),
+        species: mergedSpecies,
+        sets,
+      };
+    });
     this.wildlifeGroups.set(groups);
   }
 
   async loadWildlifeSpecies(speciesKey: string): Promise<[number, number][]> {
+    const fileKey = SPECIES_FILE_FALLBACK[speciesKey] ?? speciesKey;
     try {
-      const resp = await fetch(`assets/data/gtavi/wildlife/${speciesKey}.json`);
+      const resp = await fetch(`assets/data/gtavi/wildlife/${fileKey}.json`);
       if (!resp.ok) return [];
       const data = await resp.json();
       const positions: number[][] = Array.isArray(data?.positions) ? data.positions : [];

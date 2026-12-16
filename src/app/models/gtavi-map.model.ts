@@ -110,10 +110,18 @@ export interface WildlifeSpecies {
   note?: string;
 }
 
+export interface WildlifeHuntingSet {
+  id: string;
+  badge: string;
+  title: string;
+  species: WildlifeSpecies[];
+}
+
 export interface WildlifeGroup {
   key: string;
   label: string;
   species: WildlifeSpecies[];
+  sets?: WildlifeHuntingSet[];
 }
 
 export interface CustomMarker {

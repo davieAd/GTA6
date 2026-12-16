@@ -2198,54 +2198,179 @@
 
           <!-- Wildlife Section -->
           @if (showWildlifeSection()) {
-          <section class="border-b border-white/15 pb-2">
-            <div
-              role="button"
-              tabindex="0"
-              (click)="toggleSection('wildlife')"
-              (keydown.enter)="toggleSection('wildlife')"
-              class="w-full flex items-center justify-between py-1.5 font-artdeco text-[15px] tracking-[0.06em] uppercase text-white/90 hover:text-white transition cursor-pointer"
-            >
-              <span>{{ i18n.t('ui.wildlife.title', undefined, 'Wildlife') }}</span>
-              <span class="text-xs font-sans text-white/60">{{ expandedSections()['wildlife'] ? '▾' : '▸' }}</span>
-            </div>
+          <section class="border-b border-white/15 pb-3 space-y-2.5 text-xs">
+            @if (activeLeftTab() !== 'wildlife') {
+              <div
+                role="button"
+                tabindex="0"
+                (click)="toggleSection('wildlife')"
+                (keydown.enter)="toggleSection('wildlife')"
+                class="w-full flex items-center justify-between py-1.5 font-artdeco text-[15px] tracking-[0.06em] uppercase text-white/90 hover:text-white transition cursor-pointer"
+              >
+                <span>{{ i18n.t('ui.wildlife.title', undefined, 'Wildlife') }}</span>
+                <span class="text-xs font-sans text-white/60">{{ expandedSections()['wildlife'] ? '▾' : '▸' }}</span>
+              </div>
+            }
             @if (expandedSections()['wildlife'] || activeLeftTab() === 'wildlife') {
-              <div class="grid grid-cols-1 gap-1 mt-1">
-                @if (selectedWildlifeKey()) {
-                  <div class="flex items-center justify-between px-2 py-1 rounded bg-emerald-500/15 border border-emerald-400/30 text-xs">
-                    <span class="text-emerald-300 truncate">{{ wildlifeLabel(selectedWildlifeKey()!) }} ({{ wildlifeCount() }} pts)</span>
-                    <button type="button" (click)="selectWildlife(selectedWildlifeKey()!)" class="text-white underline ml-2 cursor-pointer">Clear</button>
-                  </div>
-                }
-                @for (wg of mapData.wildlifeGroups(); track wg.key) {
-                  <div class="rounded bg-white/4 px-1.5 py-1">
-                    <div
-                      role="button"
-                      tabindex="0"
-                      (click)="toggleWildlifeGroup(wg.key)"
-                      (keydown.enter)="toggleWildlifeGroup(wg.key)"
-                      class="w-full flex items-center justify-between px-1 py-0.5 text-xs font-medium text-white hover:text-[#7dd3fc] cursor-pointer"
-                    >
-                      <span>{{ wg.label }}</span>
-                      <span class="flex items-center gap-2 shrink-0">
-                        <span class="text-[10px] text-[#c5b1cd]">{{ wg.species.length }}</span>
-                        <span class="text-[10px] text-[#c5b1cd]">{{ expandedWildlifeGroups()[wg.key] ? '▾' : '▸' }}</span>
+              <div class="space-y-2.5">
+                <!-- Search Filter -->
+                <div class="relative">
+                  <input
+                    type="search"
+                    [ngModel]="wildlifeSearch()"
+                    (ngModelChange)="wildlifeSearch.set($event)"
+                    [placeholder]="i18n.t('ui.wildlife.search', undefined, 'Search animals or Hunting 1-15…')"
+                    class="w-full px-2.5 py-1.5 rounded-[2px] bg-[#0e1117] border border-white/15 text-xs text-white placeholder-white/45 focus:outline-none focus:border-[#7dd3fc]"
+                  />
+                </div>
+
+                <!-- Active Tracked Animal Card (Live-Mod box style) -->
+                @if (selectedWildlifeKey(); as activeKey) {
+                  <div class="rounded-[2px] bg-[#38bdf8]/12 border border-[#7dd3fc]/50 p-2.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-[10px] font-semibold uppercase tracking-wider text-[#7dd3fc] flex items-center gap-1.5">
+                          <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_6px_rgba(56,189,248,0.9)]"></span>
+                          <span>Tracking Locations</span>
+                        </div>
+                        <div class="font-medium text-white truncate mt-0.5">{{ wildlifeLabel(activeKey) }}</div>
+                      </div>
+                      <span class="px-1.5 py-0.5 rounded-[2px] bg-black/35 border border-white/15 text-[10px] font-semibold text-[#7dd3fc] tabular-nums shrink-0">
+                        {{ wildlifeCount() }} pts
                       </span>
                     </div>
-                    @if (expandedWildlifeGroups()[wg.key]) {
-                      <div class="pl-2 mt-1 space-y-0.5 max-h-48 overflow-y-auto">
-                        @for (sp of wg.species; track sp.key) {
-                          <button
-                            type="button"
-                            (click)="selectWildlife(sp.key)"
-                            class="w-full flex items-center justify-between px-1.5 py-1 rounded hover:bg-white/8 text-xs text-left transition cursor-pointer text-white"
-                            [class.bg-emerald-500/20]="selectedWildlifeKey() === sp.key"
-                            [class.text-emerald-300]="selectedWildlifeKey() === sp.key"
-                          >
-                            <span class="truncate">{{ sp.label }}</span>
-                          </button>
-                        }
-                      </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button
+                        type="button"
+                        (click)="focusSelectedWildlife()"
+                        class="px-2 py-1 rounded-[2px] bg-white/10 hover:bg-white/18 border border-white/15 text-[11px] font-medium text-white transition cursor-pointer"
+                      >
+                        Locate on Map
+                      </button>
+                      <button
+                        type="button"
+                        (click)="clearSelectedWildlife()"
+                        class="px-2 py-1 rounded-[2px] bg-white/8 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/40 text-[11px] font-medium text-white/85 hover:text-rose-200 transition cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                }
+
+                <!-- Wildlife Groups -->
+                @for (wg of filteredWildlifeGroups(); track wg.key) {
+                  <div class="rounded-[2px] bg-white/5 border border-white/10 p-2.5 space-y-2.5">
+                    <button
+                      type="button"
+                      (click)="toggleWildlifeGroup(wg.key)"
+                      class="w-full flex items-center justify-between gap-2 text-left cursor-pointer group"
+                    >
+                      <span class="font-semibold uppercase tracking-wider text-white/90 group-hover:text-[#7dd3fc] transition">
+                        {{ wg.label }}
+                      </span>
+                      <span class="flex items-center gap-1.5 shrink-0">
+                        <span class="px-1.5 py-0.5 rounded-[2px] bg-black/30 border border-white/10 text-[10px] text-[#c5b1cd] tabular-nums">
+                          {{ wg.species.length }}
+                        </span>
+                        <span class="text-[11px] text-white/60">
+                          {{ (wildlifeSearch().trim() || expandedWildlifeGroups()[wg.key]) ? '▾' : '▸' }}
+                        </span>
+                      </span>
+                    </button>
+
+                    @if (wildlifeSearch().trim() || expandedWildlifeGroups()[wg.key]) {
+                      @if (wg.sets && wg.sets.length > 0) {
+                        <!-- Bret's 15 Hunting Sets + General Hunting (Live-Mod card & clickable box style) -->
+                        <div class="space-y-2 pt-1 border-t border-white/10">
+                          @for (set of wg.sets; track set.id) {
+                            <div class="rounded-[2px] bg-black/25 border border-white/10 p-2.5 space-y-2">
+                              <div class="flex items-center justify-between gap-2">
+                                <span
+                                  class="px-1.5 py-0.5 rounded-[2px] border text-[9px] font-semibold uppercase tracking-wider shrink-0 tabular-nums"
+                                  [ngClass]="
+                                    set.id === 'hunting-general'
+                                      ? 'bg-white/10 border-white/20 text-white/75'
+                                      : set.id === 'hunting-13' || set.id === 'hunting-14' || set.id === 'hunting-15'
+                                        ? 'bg-amber-400/15 border-amber-400/40 text-amber-300'
+                                        : 'bg-[#38bdf8]/15 border-[#7dd3fc]/40 text-[#7dd3fc]'
+                                  "
+                                >
+                                  {{ set.badge }}
+                                </span>
+                                <span class="text-[11px] font-medium text-white/80 truncate text-right" [title]="set.title">
+                                  {{ set.title }}
+                                </span>
+                              </div>
+
+                              <div class="space-y-1.5">
+                                @for (sp of set.species; track sp.key) {
+                                  <button
+                                    type="button"
+                                    (click)="selectWildlife(sp.key)"
+                                    class="w-full rounded-[2px] border px-2.5 py-2 text-left transition cursor-pointer flex items-center justify-between gap-2"
+                                    [ngClass]="
+                                      selectedWildlifeKey() === sp.key
+                                        ? 'bg-[#38bdf8]/20 border-[#7dd3fc]/65 text-white shadow-[0_0_10px_rgba(56,189,248,0.12)]'
+                                        : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/90'
+                                    "
+                                  >
+                                    <div class="min-w-0">
+                                      <div class="text-[11px] font-medium truncate">{{ sp.label }}</div>
+                                      @if (sp.note) {
+                                        <div class="text-[10px] text-white/50">{{ sp.note }}</div>
+                                      }
+                                    </div>
+                                    <span
+                                      class="px-1.5 py-0.5 rounded-[2px] text-[9px] font-semibold uppercase tracking-wider shrink-0 flex items-center gap-1"
+                                      [ngClass]="
+                                        selectedWildlifeKey() === sp.key
+                                          ? 'bg-[#38bdf8]/25 text-[#7dd3fc] border border-[#7dd3fc]/40'
+                                          : 'bg-black/30 text-white/55 border border-white/10'
+                                      "
+                                    >
+                                      @if (selectedWildlifeKey() === sp.key) {
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>
+                                        <span>Active</span>
+                                      } @else {
+                                        <span>Track</span>
+                                      }
+                                    </span>
+                                  </button>
+                                }
+                              </div>
+                            </div>
+                          }
+                        </div>
+                      } @else {
+                        <!-- Standard Wildlife Group Species Boxes -->
+                        <div class="space-y-1.5 pt-1 border-t border-white/10">
+                          @for (sp of wg.species; track sp.key) {
+                            <button
+                              type="button"
+                              (click)="selectWildlife(sp.key)"
+                              class="w-full rounded-[2px] border px-2.5 py-1.5 text-left transition cursor-pointer flex items-center justify-between gap-2"
+                              [ngClass]="
+                                selectedWildlifeKey() === sp.key
+                                  ? 'bg-[#38bdf8]/20 border-[#7dd3fc]/65 text-white'
+                                  : 'bg-black/25 hover:bg-white/10 border-white/10 text-white/90'
+                              "
+                            >
+                              <span class="text-[11px] font-medium truncate">{{ sp.label }}</span>
+                              <span
+                                class="px-1.5 py-0.5 rounded-[2px] text-[9px] font-semibold uppercase tracking-wider shrink-0"
+                                [ngClass]="
+                                  selectedWildlifeKey() === sp.key
+                                    ? 'bg-[#38bdf8]/25 text-[#7dd3fc] border border-[#7dd3fc]/40'
+                                    : 'bg-white/5 text-white/50 border border-white/10'
+                                "
+                              >
+                                {{ selectedWildlifeKey() === sp.key ? 'Active' : 'Track' }}
+                              </span>
+                            </button>
+                          }
+                        </div>
+                      }
                     }
                   </div>
                 }

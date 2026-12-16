@@ -2,7 +2,9 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { gameWorldToLngLat, lngLatToGameWorld } from './utils/coordinates';
 import { TrackingService } from './services/tracking.service';
 import { SaveParserService } from './services/save-parser.service';
+import { BRET_HUNTING_SETS } from './services/map-data.service';
 import { MapCategory } from './models/gtavi-map.model';
+import enLocale from '../assets/locales/en.json';
 
 describe('GTAVI Map Core Logic', () => {
   it('converts game-world coordinates to LngLat and back accurately', () => {
@@ -145,5 +147,17 @@ describe('GTAVI Map Core Logic', () => {
     expect(earlySvc.visibleCategoriesSet().size).toBe(0);
     expect(earlySvc.ssaoMode()).toBe('off');
     expect(earlySvc.ssaoDebug()).toBe(true);
+  });
+
+  it('defines all 15 Bret hunting sets with localized ui.wildlife species keys', () => {
+    expect(BRET_HUNTING_SETS).toHaveLength(15);
+    const dict = enLocale as Record<string, string>;
+    BRET_HUNTING_SETS.forEach((set, idx) => {
+      expect(set.badge).toBe(`Hunting ${idx + 1}`);
+      expect(set.species.length).toBeGreaterThan(0);
+      for (const sp of set.species) {
+        expect(dict[`ui.wildlife.${sp}`]).toBeTruthy();
+      }
+    });
   });
 });

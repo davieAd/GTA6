@@ -79,6 +79,7 @@ export const DEFAULT_SIDEBAR_STATE = {
   } as { [key: string]: boolean },
   expandedWildlifeGroups: {
     unique: true,
+    hunting: true,
   } as { [key: string]: boolean },
   expandedVehicleTypes: {} as { [key: string]: boolean },
 };
