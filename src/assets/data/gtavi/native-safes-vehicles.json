@@ -3,6 +3,7 @@
     "key": "native_vehicle_spawns",
     "group": "vehicles",
     "icon": "standout_vehicles_blip",
+    "color": "#77d777",
     "scale": 0.46875,
     "collectible": false,
     "mapRegion": "main",

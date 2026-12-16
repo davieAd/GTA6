@@ -407,7 +407,8 @@ export class MapDataService {
       };
       const rawCatIcon = rawCat.icon ?? i18nKey;
       const catIconRaw = resolveVehicleIcon(rawCatIcon);
-      const catIcon = this.blipIcons.buildIconId(catIconRaw, rawCat.color);
+      const catColor = groupKey === 'native_vehicle_unique' && !rawCat.color ? '#77d777' : rawCat.color;
+      const catIcon = this.blipIcons.buildIconId(catIconRaw, catColor);
       const defaultVisible = !DEFAULT_HIDDEN_GROUPS.has(groupKey) && !isNormalVehicle;
 
       let seen = seenMarkersByCat.get(rawCat.key);
@@ -438,7 +439,7 @@ export class MapDataService {
         }
 
         const rawIcon = resolveVehicleIcon((m.icon ?? catIconRaw) as string);
-        const markerColor = (m['color'] ?? rawCat.color) as string | number | undefined;
+        const markerColor = (m['color'] ?? catColor) as string | number | undefined;
         const composedIcon = this.blipIcons.buildIconId(rawIcon, markerColor);
 
         mappedMarkers.push({
