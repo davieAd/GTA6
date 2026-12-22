@@ -1,0 +1,13 @@
+{
+  "name": "GTA VI Map",
+  "short_name": "GTA VI",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#18121e",
+  "theme_color": "#211829",
+  "icons": [
+    { "src": "assets/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
