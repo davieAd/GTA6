@@ -23,6 +23,7 @@ import {
   getDefaultFoveatedShape,
   getDefaultFoveatedSize,
   getDeviceClass,
+  isPhone,
 } from '../config/settings-defaults';
 
 const STORAGE_KEY = 'gtavi_offline_map_state_v1';
@@ -150,6 +151,8 @@ export class TrackingService {
 
   constructor() {
     this.loadFromLocalStorageSync();
+    // На телефоні завжди стартуємо в 2D; 3D можна ввімкнути кнопкою.
+    if (isPhone()) this.is3DMode.set(false);
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       const mq = window.matchMedia('(max-width: 639px)');
       const onDeviceChange = () => {

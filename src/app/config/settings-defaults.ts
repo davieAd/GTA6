@@ -18,6 +18,16 @@ export function getDeviceClass(): DeviceClass {
   return typeof window !== 'undefined' && window.innerWidth < 640 ? 'mobile' : 'desktop';
 }
 
+/** Сенсорний телефон (у будь-якій орієнтації). Йому бракує пам'яті для 3D. */
+export function isPhone(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches &&
+    Math.min(window.screen.width, window.screen.height) < 600
+  );
+}
+
 export function getDefaultFoveatedSettings(
   device: DeviceClass = getDeviceClass()
 ): FoveatedDeviceSettings {

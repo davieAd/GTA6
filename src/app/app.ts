@@ -35,7 +35,7 @@ import {
   Native3DService,
   RegionHoverWallHandle,
 } from './services/native-3d.service';
-import { DEFAULT_SIDEBAR_STATE, getDeviceClass } from './config/settings-defaults';
+import { DEFAULT_SIDEBAR_STATE, getDeviceClass, isPhone } from './config/settings-defaults';
 import { JasonLuciaComponent } from './features/jason-lucia/jason-lucia.component';
 import { ProgressComponent } from './features/progress/progress.component';
 import { PROGRESS_CARDS } from './features/progress/progress-cards.config';
@@ -942,11 +942,13 @@ export class App implements OnInit, AfterViewInit, OnDestroy {
       },
       center: this.tracking.mapCenter() ?? GTAVI_MAP_CONFIG.center,
       zoom: this.tracking.mapZoom() ?? GTAVI_MAP_CONFIG.zoom,
-      pitch: this.tracking.mapPitch() ?? (this.tracking.is3DMode() ? 50 : 0),
+      pitch: this.tracking.is3DMode() ? (this.tracking.mapPitch() ?? 50) : 0,
       bearing: this.tracking.mapBearing() ?? 0,
       minZoom: GTAVI_MAP_CONFIG.minZoom,
       maxZoom: GTAVI_MAP_CONFIG.maxZoom,
-      maxTileCacheSize: 512,
+      // iPhone закриває сторінку, якщо карта забирає забагато пам'яті.
+      maxTileCacheSize: isPhone() ? 48 : 512,
+      ...(isPhone() ? { pixelRatio: Math.min(window.devicePixelRatio || 1, 2) } : {}),
       fadeDuration: 150,
       refreshExpiredTiles: false,
       renderWorldCopies: false,
